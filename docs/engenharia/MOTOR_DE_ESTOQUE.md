@@ -1,0 +1,203 @@
+# NoEstoque — Motor de estoque
+
+**Versão:** 0.1 | **Data:** 01/12/2026  
+**Status:** proposta de especificação técnica para alinhamento da equipe; não implementada.
+
+## 1. Objetivo e autoridade
+
+Centralizar as alterações de saldo no backend Java/Spring Boot, garantindo consistência entre saldo, movimentações e decisões de aprovação. O PRD v0.6 (`../produto/PRD.md`) prevalece sobre esta proposta. Consultar também `REGRAS_DE_NEGOCIO.md`, `DIRETRIZES_ENGENHARIA.md` e `GUIA_PESQUISA_E_ADAPTACAO_OPEN_SOURCE.md`.
+
+As regras oficiais RN01–RN10 continuam válidas. Nomes de classes, contratos, estratégia de bloqueio e persistência abaixo são propostas, não decisões definitivas nem funcionalidades existentes.
+
+## 2. Escopo da V1
+
+Um local de estoque por empresa. Saldo inicial zero. Toda alteração posterior deve decorrer de movimentação confirmada. Entradas, saídas, perdas, avarias, devoluções e ajustes de contagem seguem as permissões e aprovações do PRD.
+
+Fora do escopo: reservas, saldo bloqueado, lotes, validade, transferências entre depósitos, custos, produção, compras completas e previsões. Não importar a fórmula de disponibilidade do StockYard com reservas e bloqueios para a V1.
+
+## 3. Arquitetura proposta
+
+```text
+Angular — formulário e confirmação
+        |
+Spring REST Controller — DTO e autenticação
+        |
+Serviço de aplicação — autorização e classificação
+        |
+Motor de estoque — validação e transação
+        |
+PostgreSQL — saldo + movimentação + decisão + idempotência
+        |
+Resposta confirmada após commit
+```
+
+| Componente conceitual | Responsabilidade |
+|---|---|
+| StockMovementController | Receber requisição, validar formato, devolver contrato HTTP. |
+| StockMovementService | Coordenar operação, permissões e fluxo de aprovação. |
+| StockEngine | Aplicar regras de quantidade, direção e saldo em fluxo central. |
+| InventoryBalanceRepository | Consultar e bloquear saldo no escopo da empresa. |
+| StockMovementRepository | Persistir e consultar histórico confirmado. |
+| ApprovalService | Registrar propostas e decisões; chamar o motor na confirmação. |
+| IdempotencyRepository | Controlar repetição de solicitações de escrita. |
+
+Não é obrigatório criar todas essas classes imediatamente. Um serviço transacional simples pode concentrar responsabilidades inicialmente, desde que não haja caminhos alternativos de alteração de saldo. Evitar microserviços, filas e plugins no MVP.
+
+## 4. Contrato conceitual de operação
+
+Entrada: identificador do produto, tipo e motivo, quantidade positiva, data/hora da ocorrência, chave de idempotência e referência à aprovação ou correção quando aplicável. Empresa e usuário são derivados do contexto autenticado e da associação autorizada, nunca aceitos como autoridade apenas por virem do cliente.
+
+Saída confirmada: identificador da movimentação, produto, quantidade, tipo, saldo anterior e posterior, data de registro e resultado. Os campos exatos e endpoints serão definidos no contrato de API. Proposta pendente retorna estado pendente, não confirmação de movimento.
+
+| Operação | Efeito no saldo confirmado |
+|---|---|
+| Recebimento/entrada comum | + quantidade |
+| Venda/uso interno/saída comum | − quantidade |
+| Perda/avaria | − quantidade quando confirmada conforme regra aplicável |
+| Devolução de cliente | + quantidade quando apta a retornar ao estoque; tratamento de avaria pendente |
+| Devolução ao fornecedor | − quantidade |
+| Ajuste de contagem | Delta calculado e revalidado segundo método ainda a definir |
+| Correção | Efeito compensatório proposto; fluxo e autorização pendentes |
+
+O backend determina direção pelo tipo permitido. O cliente não fornece delta arbitrário. Quantidade zero ou negativa é inválida para movimentos comuns. Contagem física igual ao saldo pode ser registrada sem gerar movimento de quantidade zero.
+
+## 5. Fluxo transacional
+
+Proposta de sequência para uma operação que altera saldo:
+
+1. Autenticar e autorizar usuário e empresa; validar formato e tipo.
+2. Abrir transação de banco; reivindicar chave de idempotência com restrição única persistente.
+3. Se a operação já foi confirmada, validar equivalência do conteúdo e autorização atual; devolver resultado original sem novo efeito.
+4. Bloquear registros relevantes em ordem consistente, incluindo proposta quando aplicável e produto/saldo; verificar novamente situação do produto e estado da aprovação.
+5. Validar unidade, precisão, quantidade, motivo, permissões e regras do tipo.
+6. Ler saldo atualizado sob bloqueio; calcular novo saldo usando aritmética decimal exata.
+7. Rejeitar integralmente se saldo resultante for negativo ou qualquer regra falhar.
+8. Persistir saldo, movimento imutável, decisão pertinente, auditoria necessária e resultado idempotente na mesma transação.
+9. Confirmar transação; só então responder sucesso ao cliente.
+
+Se qualquer gravação falhar, desfazer todas as alterações da operação. Não capturar exceções e retornar sucesso dentro de uma transação inválida. Configurar rollback para as exceções relevantes do Spring e testar esse comportamento. Logs operacionais de falhas não devem ser confundidos com movimentos confirmados.
+
+```text
+Pseudocódigo (não executável)
+executar(comando, contexto):
+  autorizar(contexto, comando)
+  emTransacao:
+    repeticao = reivindicarOuConsultarChave(contexto, comando)
+    se repeticao.confirmada: retornarResultadoOriginal(repeticao)
+    bloquearRegistrosNecessariosEmOrdemConsistente()
+    validarEstadoAtualERegras(comando, contexto)
+    saldoAnterior = lerSaldoBloqueado()
+    saldoNovo = saldoAnterior + deltaDeterminadoPeloMotor(comando)
+    exigir(saldoNovo >= 0)
+    gravarSaldoEMovimentoEDecisaoPertinente()
+    gravarResultadoIdempotente()
+  retornarResultadoAposCommit()
+```
+
+## 6. Concorrência e integridade (RN05, ENG-RN02/03/06)
+
+Avaliar `@Transactional` com JPA/Hibernate e bloqueio pessimista de escrita (`PESSIMISTIC_WRITE`, equivalente conceitual a `SELECT FOR UPDATE`). O PostgreSQL deve ser a autoridade do saldo; não confiar em variável Angular, cache ou sincronização em memória Java.
+
+Exemplo: Café 500g, saldo 10. A e B solicitam 7 simultaneamente. A bloqueia saldo, grava saída e confirma saldo 3. B aguarda, lê 3 e é rejeitado. Resultado: um movimento confirmado, saldo 3. A ordem dos vencedores não é garantida.
+
+Propor criação do registro de saldo zero na mesma transação de cadastro do produto, unicidade por empresa/produto e restrição de saldo não negativo. Usar `BigDecimal` e `NUMERIC`, sem `double` para quantidades. Precisão final depende do PRD e da modelagem; três casas para unidades fracionáveis ainda é proposta. Validar excesso antes de persistir para evitar arredondamento silencioso.
+
+Definir ordem global de bloqueios também para edição/inativação e aprovação, evitando corrida entre mudança de unidade, inativação e movimentação. Definir timeout e tratamento de deadlock; retries limitados apenas para falhas transitórias e com a mesma chave idempotente. Nunca repetir automaticamente uma recusa de negócio.
+
+## 7. Idempotência (RN07, ENG-RN04)
+
+Uma tentativa lógica recebe uma chave estável, reutilizada em caso de timeout ou resposta incerta. Nova operação intencional recebe nova chave.
+
+Proposta: unicidade no banco por empresa, ator e escopo da operação mais chave; guardar representação canônica ou hash do conteúdo e referência ao resultado confirmado. Validar acesso também no replay. A escolha final de escopo, formato e retenção fica pendente.
+
+- Mesma chave e conteúdo: devolver resultado original, sem novo movimento.
+- Mesma chave e conteúdo diferente: conflito, sem alteração.
+- Requisições simultâneas com mesma chave: restrição única e coordenação transacional impedem duplicação. Em conflito de inserção, resolver em transação válida, não continuar uma transação PostgreSQL abortada.
+- Falha antes do commit: nenhuma alteração confirmada; tentativa pode ser repetida conforme contrato.
+- Falha de rede após commit: consultar/repetir com a mesma chave; não criar nova saída.
+
+O frontend deve bloquear cliques repetidos por usabilidade, mas a garantia é do backend. Persistência da chave e do resultado deve acompanhar o movimento atomicamente. Política de expiração não pode permitir replay tardio que duplique operação.
+
+## 8. Aprovações e contagem (RN06/RN10)
+
+Proposta pendente não altera saldo nem aparece como movimento confirmado. Rejeição preserva autoria, motivo e decisão, sem efeito no saldo. Aprovação autorizada revalida estado da proposta e saldo atual, registra decisor e data e confirma exatamente uma movimentação quando houver efeito de estoque. Duas aprovações concorrentes da mesma proposta não podem gerar duas movimentações.
+
+Gerente pode aprovar ocorrência própria conforme PRD v0.6; registrar essa condição no relatório do dono. Não importar a proibição de autoaprovação do StockYard. Abrangência das aprovações obrigatórias e tratamento de falha de revalidação precisam de decisão funcional. Não marcar aprovação como concluída quando o movimento correspondente falhar.
+
+Contagem: guardar saldo de referência, quantidade contada, autor e momento. Exemplo: referência 10, contagem 8, saída posterior 3, saldo atual 7. Não substituir 7 por 8 automaticamente. O método de conciliação, tratamento de movimentos posteriores e eventual nova contagem devem ser aprovados antes de implementar ajustes. Não assumir que o delta −2 é sempre válido sem verificar o contexto temporal.
+
+## 9. Histórico, correções e diagnóstico
+
+Movimentação confirmada não pode ser apagada ou editada para corrigir saldo (RN08). Registrar tipo, quantidade, motivo, produto, empresa, autor, ocorrência e registro; saldo anterior/posterior são campos técnicos propostos. Preservar autoria mesmo após desativação de usuário/produto.
+
+Estorno compensatório é proposta inspirada no StockYard. Exemplo: saída errada de 3, correção +3 vinculada à original. Uma correção inversa que deixaria saldo negativo deve ser recusada. Definir autorização, correções parciais, duplicidade e vínculo antes de implementar. Não habilitar endpoint genérico de edição de saldo.
+
+Reconciliação técnica proposta: comparar saldo armazenado com soma dos deltas confirmados desde saldo inicial zero, usando leitura consistente. Divergência gera diagnóstico, não alteração automática. Isso não substitui inventário físico. Implementação e periodicidade ainda não aprovadas.
+
+## 10. Falhas, API e observabilidade
+
+| Situação | Comportamento esperado |
+|---|---|
+| Quantidade inválida | Recusar sem efeito; indicar campo inválido. |
+| Saldo insuficiente | Recusar integralmente; informar motivo. |
+| Usuário sem permissão | Recusar no backend; não revelar dados de outra empresa. |
+| Chave reutilizada com outro conteúdo | Recusar por conflito. |
+| Falha de persistência | Rollback; erro controlado, sem sucesso falso. |
+| Bloqueio expirado/deadlock | Tratar como falha transitória; retry limitado quando seguro. |
+| Resposta incerta | Consultar resultado ou repetir com mesma chave. |
+
+Definir códigos HTTP e formato padronizado de erros no contrato de API antes da integração. Registrar identificador de correlação, operação, resultado e duração; evitar senhas, tokens, payloads sensíveis e exposição de stack trace ao usuário. Auditoria de negócio deve preservar ator, empresa e vínculos pertinentes; logs técnicos não substituem histórico. Indicadores do dashboard usam dados confirmados e classificação única do saldo (zero, baixo, adequado), conforme RF06/RF07.
+
+## 11. Plano de testes proposto
+
+| ID | Cenário | Resultado esperado |
+|---|---|---|
+| ME-T01 | Cadastro novo e entrada 10 | Saldo inicial zero; depois 10 e um movimento. |
+| ME-T02 | Saída 3 sobre 10 | Saldo 7, histórico consistente. |
+| ME-T03 | Saída 8 sobre 7 | Recusa, saldo 7, sem novo movimento confirmado. |
+| ME-T04 | Duas saídas concorrentes de 7 sobre 10 | Uma confirma; saldo 3. |
+| ME-T05 | Mesma chave e payload em sequência e em paralelo | Um único efeito. |
+| ME-T06 | Mesma chave, payload diferente | Conflito, sem novo efeito. |
+| ME-T07 | Falha injetada entre gravações | Rollback de saldo, movimento e decisão. |
+| ME-T08 | Quantidade zero, negativa, fração incompatível | Recusa sem alteração. |
+| ME-T09 | Operação decimal válida | Resultado exato na precisão aprovada. |
+| ME-T10 | Proposta pendente e rejeitada | Saldo inalterado. |
+| ME-T11 | Aprovação válida concorrente | Um movimento, uma decisão efetiva. |
+| ME-T12 | Gerente aprova própria ocorrência | Permitido conforme PRD, com rastreabilidade. |
+| ME-T13 | Acesso cruzado entre empresas | Recusa sem exposição ou alteração. |
+| ME-T14 | Resposta perdida após commit | Replay recupera resultado sem duplicar. |
+| ME-T15 | Produto inativo ou inativação concorrente | Respeitar estado e regras aprovadas. |
+| ME-T16 | Contagem com movimentos posteriores | Não sobrescrever saldo; validar método aprovado. |
+| ME-T17 | Correção compensatória, se aprovada | Original preservado; não gerar negativo. |
+
+Testes unitários para regras puras; testes de integração com PostgreSQL real de teste para transações, constraints e concorrência (conexões/transações independentes); testes de API para autorização, erros e replay. Não considerar banco em memória prova de comportamento de bloqueio PostgreSQL. Nenhum teste foi executado na elaboração deste documento.
+
+## 12. Sequência de implementação sugerida
+
+1. Alinhar PRD, regras, modelagem, contrato API e decisões pendentes; relacionar cards existentes no Trello.
+2. Preparar PostgreSQL/Flyway, isolamento de empresa, catálogo persistente e saldo inicial.
+3. Implementar autenticação e autorização necessárias às operações reais.
+4. Construir entrada e saída centralizadas com transação, histórico, idempotência e concorrência desde o primeiro incremento funcional do motor.
+5. Integrar frontend e testar cenários de falha e resposta incerta.
+6. Acrescentar aprovações, perdas, devoluções e contagem conforme regras fechadas; correções e diagnóstico conforme aprovação.
+7. Integrar indicadores reais, revisar segurança e validar MVP.
+
+Não expor endpoints de escrita a usuários reais antes das garantias de segurança e integridade. A ordem detalhada deve respeitar dependências e planejamento acordado com João.
+
+## 13. Referências e limites da pesquisa
+
+- StockYard-MVP — revisão analisada `a46187cf50825dae908822270553321075920bbb`: `src/domain/services.ts`, função `postStock()` (aprox. linha 250), estorno (aprox. 470), reconciliação (aprox. 914). Inspiração: centralização, deltas, histórico e idempotência. Não reutilizar localStorage como persistência real, bypass de perfil ou idempotência sem validação de conteúdo.
+- InvenTree — revisão analisada `819231c342e2631defbb687fbde0532a07f0b134`: `src/backend/InvenTree/stock/models.py`, `lock_quantity()` (3338–3367 conforme relatório), operações atômicas e bloqueios; testes de concorrência em `stock/tests.py` (aprox. 2444). Inspiração: transações reais e revalidação de saldo. Não importar retirada parcial silenciosa, arquitetura de plugins ou complexidade desnecessária.
+- PRD v0.6 e `REGRAS_DE_NEGOCIO.md`: autoridade funcional e critérios de aceitação.
+
+As referências vêm dos relatórios estáticos anteriores, não de nova inspeção dos repositórios nesta sessão. Confirmar caminhos, linhas, licenças e comportamento no Codex antes de implementar. Ambos os projetos tiveram licença MIT identificada; preservar licença e copyright quando adaptar código protegido. Não há garantia de segurança integral nem validação por execução.
+
+## 14. Decisões pendentes
+
+- Precisão e unidades definitivas; permissões em revisão no PRD.
+- Modelo de isolamento, chaves, constraints e ordem de bloqueio.
+- Contratos HTTP, escopo/retenção de idempotência, timeout e retries.
+- Aprovações obrigatórias, conciliação de contagem, devolução avariada e correções.
+- Estratégia de auditoria, diagnóstico de divergências e testes de integração.
+
+Registrar decisões aprovadas nos documentos correspondentes antes da implementação. Este documento não altera o PRD nem autoriza mudanças de código por si só.
