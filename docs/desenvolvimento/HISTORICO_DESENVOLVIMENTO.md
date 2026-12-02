@@ -1,4 +1,4 @@
-# NoEstoque — Histórico de desenvolvimento
+﻿# NoEstoque — Histórico de desenvolvimento
 
 Registro acumulativo iniciado em 01/12/2026. Não é um histórico completo de todos os commits anteriores; consultar Git para isso. Acrescentar entradas sem apagar registros anteriores.
 
@@ -64,3 +64,196 @@ Integração Git confirmada pelo terminal. Não houve execução das migrations,
 - Validação (comandos, resultados e limitações):
 - Commits e situação do push:
 - Pendências e ponto de retomada:
+
+---
+
+## 01/12 a 02/12/2026 — Segurança, manutenção e retomada do PWA
+
+### Objetivo da sessão
+
+Retomar a tarefa #15 do Trello, referente à configuração do Angular como PWA, seguindo o novo procedimento de desenvolvimento orientado pela documentação.
+
+Durante a análise das dependências, foram identificadas vulnerabilidades que justificaram interromper temporariamente o desenvolvimento do PWA.
+
+### Diagnóstico inicial
+
+A auditoria npm identificou sete vulnerabilidades:
+
+- 1 de gravidade baixa.
+- 1 de gravidade moderada.
+- 5 de gravidade alta.
+
+Foram analisadas dependências relacionadas ao Angular CLI, MCP, fast-uri, undici, Vite e Zod.
+
+A auditoria de dependências de produção também identificou uma vulnerabilidade de gravidade alta relacionada ao Zod.
+
+Comandos utilizados durante o diagnóstico:
+
+- npm audit
+- npm audit --omit=dev
+- npm explain
+- npm audit fix --dry-run --ignore-scripts
+
+Simulações de atualização direta identificaram conflitos de dependências.
+
+Nenhuma instalação foi forçada para contornar esses conflitos.
+
+### Estratégia de manutenção
+
+Foi decidido separar a manutenção de segurança do desenvolvimento funcional.
+
+Procedimento adotado:
+
+1. Conferir o estado da develop e do repositório remoto.
+2. Preservar alterações locais utilizando git stash.
+3. Criar uma branch específica para manutenção.
+4. Atualizar dependências utilizando mecanismos oficiais.
+5. Executar novas auditorias.
+6. Validar build, testes e funcionalidades.
+7. Revisar e versionar somente os arquivos da manutenção.
+8. Integrar a correção à develop.
+9. Recuperar seletivamente o trabalho anterior.
+
+Branch criada:
+
+fix/frontend-dependency-security
+
+Backup criado:
+
+WIP frontend antes da manutencao de seguranca
+
+### Atualização do Angular
+
+Comandos utilizados:
+
+- npx --no-install ng update
+- npx --no-install ng update @angular/core@22.2.5 @angular/cli@22.2.5
+
+As versões efetivamente instaladas após a resolução das dependências foram:
+
+- Angular Core: 22.3.2.
+- Angular Compiler CLI: 22.3.2.
+- Angular CLI: 22.3.0.
+- Angular Build: 22.3.0.
+
+Após a atualização, restou uma vulnerabilidade de gravidade alta relacionada ao undici.
+
+A análise confirmou que essa dependência era utilizada indiretamente pelo ambiente de testes, por meio do jsdom.
+
+### Correção da vulnerabilidade restante
+
+Comandos utilizados:
+
+- npm explain undici
+- npm update undici --dry-run --ignore-scripts
+- npm update undici --ignore-scripts
+
+Undici atualizado de 8.11.2 para 8.14.0.
+
+Resultado da auditoria após a manutenção:
+
+- 300 pacotes auditados.
+- Zero vulnerabilidades reportadas.
+
+Não foram utilizados --force ou --legacy-peer-deps.
+
+### Validação da manutenção
+
+- npm run build: aprovado.
+- npm test -- --watch=false: aprovado.
+- 3 arquivos de testes.
+- 4 testes aprovados.
+- Aplicação executada localmente.
+- Dashboard e catálogo conferidos visualmente.
+- Cadastro e edição de produtos testados manualmente.
+
+A revisão do Git confirmou que somente package.json e package-lock.json faziam parte da manutenção.
+
+Foram observados avisos de conversão LF/CRLF, sem impedir o versionamento.
+
+### Commit e integração
+
+Commit confirmado:
+
+cf5dee5 — fix(frontend): corrige vulnerabilidades nas dependencias
+
+A branch de manutenção foi integrada à develop utilizando fast-forward.
+
+Push confirmado para origin/develop.
+
+A correção de segurança foi publicada sem incluir alterações funcionais pendentes do PWA.
+
+### Recuperação do trabalho anterior
+
+As alterações locais foram recuperadas seletivamente a partir do stash.
+
+Os arquivos antigos de dependências não foram restaurados, evitando reintroduzir versões vulneráveis.
+
+O Service Worker foi instalado na versão compatível com Angular Core:
+
+- @angular/service-worker: 22.3.2.
+
+A instalação foi precedida de simulação.
+
+Também foi recuperada a alteração pendente do dashboard, que deverá ser tratada separadamente.
+
+Resultado após a recuperação:
+
+- 301 pacotes auditados.
+- Zero vulnerabilidades reportadas.
+- Build de produção aprovado.
+- 4 testes aprovados em 3 arquivos.
+
+As alterações do PWA permanecem locais, sem commit.
+
+Os dois stashes foram preservados como medida de segurança.
+
+### Aprendizados e decisões
+
+- Segurança deve ser considerada desde o início do desenvolvimento.
+- Vulnerabilidades devem ser analisadas antes de atualizações automáticas.
+- Manutenção de dependências deve ser separada de mudanças funcionais quando necessário.
+- Dependências transitivas também precisam ser acompanhadas.
+- Simulações ajudam a identificar conflitos antes de modificar o ambiente.
+- Build aprovado não substitui testes funcionais.
+- Zero vulnerabilidades reportadas não representa garantia absoluta de segurança.
+- Dependabot e GitHub Actions deverão ser avaliados para manutenção preventiva.
+
+### Evolução da documentação compartilhada
+
+CONTEXTO_IA.md atualizado para a versão 0.2.
+
+Foram incorporados:
+
+- Ordem de consulta para retomada do desenvolvimento.
+- Procedimento de segurança e manutenção.
+- Responsabilidades de cada documento.
+- Preservação de assuntos aguardando alinhamento.
+- Orientações para encerramento das sessões.
+
+Foi definido que STATUS_ATUAL.md deve representar o estado consolidado de todo o projeto, e não somente a última sessão.
+
+Informações anteriores que continuam relevantes devem ser preservadas.
+
+HISTORICO_DESENVOLVIMENTO.md permanece acumulativo.
+
+As decisões duradouras devem ser registradas nos documentos de produto e engenharia correspondentes.
+
+O procedimento permanece sujeito ao alinhamento conjunto com João.
+
+### Pendências e ponto de retomada
+
+- Revisar e versionar a documentação desta sessão.
+- Atualizar Trello conforme o progresso confirmado.
+- Avaliar criação de tarefa específica de manutenção preventiva.
+- Retomar tarefa #15: configuração e validação do PWA.
+- Revisar Service Worker, manifest, ícones e identidade visual.
+- Validar instalação e atualização do aplicativo.
+- Tratar alteração pendente do dashboard separadamente.
+- Alinhar documentação e decisões técnicas com João.
+
+Nenhuma alteração no backend foi realizada nesta sessão.
+
+Nenhum código de projetos open source foi incorporado.
+
+A instalação e o comportamento de atualização do PWA ainda não foram validados.

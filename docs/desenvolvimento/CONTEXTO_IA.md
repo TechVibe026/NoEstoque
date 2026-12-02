@@ -1,32 +1,208 @@
-# NoEstoque — Contexto compartilhado para IAs
+﻿# NoEstoque — Contexto compartilhado para IAs
 
-Versão 0.1 | 01/12/2026 | Proposta de procedimento da equipe
+Versão 0.2 | 02/12/2026 | Proposta de procedimento da equipe
 
-## Projeto e objetivo
-NoEstoque é um sistema de gestão de estoque para pequenos negócios da TechVibe. A V1 prioriza catálogo, movimentações, contagem, aprovações, permissões, histórico, dashboard descritivo e PWA conectada. Stack: Angular/TypeScript, Java/Spring Boot e PostgreSQL/Flyway (persistência planejada).
+## 1. Projeto e objetivo
 
-## Ordem de consulta
-1. `../produto/PRD.md` (v0.6): referência principal de produto.
-2. `../produto/FLUXOS_APLICATIVO.md` e `../produto/NAVEGACAO.md`: referências de fluxo anteriores; divergências com o PRD precisam de revisão.
-3. `../engenharia/DIRETRIZES_ENGENHARIA.md` e `../engenharia/REGRAS_DE_NEGOCIO.md`.
-4. `../engenharia/MOTOR_DE_ESTOQUE.md` e `../engenharia/MODELAGEM_DE_DADOS.md`: propostas técnicas, não descrição de código já implementado.
-5. `../engenharia/REFERENCIAS_OPEN_SOURCE.md` e `../engenharia/GUIA_PESQUISA_E_ADAPTACAO_OPEN_SOURCE.md`.
-6. `STATUS_ATUAL.md` para o ponto de retomada; `HISTORICO_DESENVOLVIMENTO.md` para decisões anteriores.
-7. Código, Git e [Trello compartilhado]) para confirmar a situação real.
+NoEstoque é um sistema de gestão de estoque para pequenos negócios da TechVibe.
 
-Em caso de conflito, não inventar uma resolução: sinalizar a divergência e solicitar alinhamento. O PRD v0.6 prevalece sobre fluxos anteriores para requisitos de produto. Propostas de engenharia não são automaticamente aprovadas.
+A V1 prioriza catálogo, movimentações, contagem, aprovações, permissões, histórico, dashboard descritivo e PWA conectada.
 
-## Procedimento de trabalho
-- Antes de alterar código, conferir branch, status, tarefa e arquivos relevantes. Não sobrescrever trabalho de outro colaborador.
-- Trabalhar em mudanças pequenas, explicar objetivo e critérios de aceitação. Preservar a stack e o escopo da V1.
-- Backend é autoridade para saldo, permissões e integridade; frontend não substitui validações do servidor.
-- Não expor segredos, executar scripts desconhecidos, instalar dependências sem autorização ou publicar mudanças sem acordo.
-- Consultar StockYard e InvenTree sob demanda, com análise local somente leitura pelo Codex. Solicitar relatório com caminhos, evidências, riscos, licença e sugestões; fornecer o relatório à IA da sessão NoEstoque. Não importar código automaticamente.
-- Validar mudanças com testes e build pertinentes; registrar comandos executados e resultados reais, inclusive falhas e testes não realizados.
-- Usar commits específicos; não incluir alterações alheias com `git add .` sem revisão.
-- Ao encerrar, atualizar status, acrescentar histórico e alinhar Trello. Não afirmar que houve push, teste ou aprovação sem evidência.
+Stack oficial:
+- Frontend: Angular e TypeScript.
+- Backend: Java e Spring Boot.
+- Banco de dados: PostgreSQL.
+- Migrations: Flyway.
 
-## Manutenção dos documentos
-`STATUS_ATUAL.md` deve ser reescrito para representar o estado mais recente. `HISTORICO_DESENVOLVIMENTO.md` recebe novas entradas, preservando as antigas. Este contexto muda quando o procedimento ou as referências mudarem. Registrar decisões relevantes nos documentos de produto/engenharia correspondentes, não apenas no histórico.
+Preservar a stack e o escopo aprovado da V1.
 
-Este arquivo é uma referência a ser fornecida à IA junto aos documentos pertinentes; não garante carregamento automático por todas as ferramentas.
+## 2. Ordem de consulta e retomada
+
+Antes de iniciar uma sessão de desenvolvimento:
+
+1. Ler este arquivo para compreender o procedimento da equipe.
+2. Ler STATUS_ATUAL.md para compreender o estado geral do projeto.
+3. Consultar HISTORICO_DESENVOLVIMENTO.md, especialmente as sessões recentes e aquelas ainda não acompanhadas pelo desenvolvedor.
+4. Conferir branch, Git status, commits recentes e situação do repositório remoto.
+5. Consultar o Trello compartilhado, incluindo tarefas em andamento, revisões e backlog.
+6. Consultar os documentos de produto e engenharia pertinentes à tarefa.
+7. Inspecionar o código real antes de propor alterações.
+
+Trello compartilhado:
+https://trello.com/b/APnLOWO2/noestoque-copia
+
+Não depender exclusivamente da memória de conversas anteriores.
+
+Não assumir que uma funcionalidade está implementada apenas porque aparece na documentação ou no Trello.
+
+## 3. Referências de produto e engenharia
+
+### Produto
+
+- ../produto/PRD.md — referência principal de produto, atualmente v0.6.
+- ../produto/FLUXOS_APLICATIVO.md — referência de fluxos.
+- ../produto/NAVEGACAO.md — referência de navegação.
+
+Os documentos de fluxo e navegação anteriores podem apresentar divergências com o PRD vigente.
+
+### Engenharia
+
+- ../engenharia/DIRETRIZES_ENGENHARIA.md
+- ../engenharia/REGRAS_DE_NEGOCIO.md
+- ../engenharia/MOTOR_DE_ESTOQUE.md
+- ../engenharia/MODELAGEM_DE_DADOS.md
+- ../engenharia/REFERENCIAS_OPEN_SOURCE.md
+- ../engenharia/GUIA_PESQUISA_E_ADAPTACAO_OPEN_SOURCE.md
+
+Propostas técnicas não representam automaticamente funcionalidades implementadas ou decisões aprovadas.
+
+Em caso de conflito, sinalizar a divergência e solicitar alinhamento. O PRD vigente prevalece sobre documentos anteriores para requisitos de produto.
+
+## 4. Procedimento de desenvolvimento
+
+- Conferir tarefa, branch, status e arquivos relevantes antes de alterar código.
+- Não sobrescrever trabalho de outro colaborador.
+- Trabalhar em mudanças pequenas e controladas.
+- Explicar objetivos, decisões e critérios de aceitação.
+- Não avançar para alterações relevantes sem alinhamento com o desenvolvedor.
+- Backend é autoridade para saldo, permissões e integridade.
+- Frontend não substitui validações do servidor.
+- Não expor segredos ou executar scripts desconhecidos.
+- Não instalar dependências ou publicar alterações sem autorização.
+- Validar mudanças com build e testes pertinentes.
+- Registrar resultados reais, incluindo falhas e limitações.
+- Utilizar commits específicos e revisar os arquivos antes do staging.
+- Evitar git add . sem revisão.
+- Ao encerrar, atualizar documentação e alinhar Trello.
+
+## 5. Pesquisa e adaptação open source
+
+StockYard-MVP e InvenTree são referências técnicas selecionadas.
+
+Consultar esses projetos somente quando houver necessidade relacionada à tarefa.
+
+Priorizar análise local e estática, utilizando ferramentas como Codex em modo somente leitura.
+
+Solicitar relatórios contendo caminhos, evidências, riscos, licenças e sugestões de adaptação.
+
+Fornecer os relatórios à IA responsável pela sessão do NoEstoque.
+
+Não importar código automaticamente.
+Compreender, adaptar, respeitar licenças e validar.
+
+## 6. Segurança e manutenção de dependências
+
+Adotar segurança desde as primeiras etapas do desenvolvimento.
+
+Ao identificar vulnerabilidades:
+
+1. Registrar o resultado da auditoria.
+2. Identificar dependências diretas e transitivas afetadas.
+3. Avaliar gravidade, exposição e compatibilidade.
+4. Preservar alterações locais antes da manutenção.
+5. Isolar correções em branch específica quando necessário.
+6. Priorizar mecanismos oficiais de atualização.
+7. Simular alterações quando a ferramenta permitir.
+8. Não utilizar --force ou --legacy-peer-deps para contornar conflitos sem análise e aprovação.
+9. Executar nova auditoria, build e testes.
+10. Validar funcionalidades afetadas.
+11. Revisar alterações antes do commit e integração.
+12. Registrar resultados e pendências.
+
+Zero vulnerabilidades reportadas por uma auditoria não representa garantia absoluta de segurança.
+
+Dependabot, GitHub Actions e outras automações de segurança devem ser avaliados e implementados mediante alinhamento da equipe.
+
+## 7. Responsabilidade dos documentos
+
+### CONTEXTO_IA.md
+
+Define como as IAs devem compreender, consultar e trabalhar no projeto.
+
+Atualizar quando houver mudanças no procedimento, referências ou diretrizes compartilhadas.
+
+### STATUS_ATUAL.md
+
+Representa o estado geral e consolidado do projeto, não apenas a última sessão.
+
+Deve conter, quando pertinente:
+
+- Estado do frontend e backend.
+- Funcionalidades existentes e nível de implementação.
+- Versões e configurações relevantes.
+- Entregas recentes.
+- Decisões técnicas vigentes.
+- Tarefas em andamento.
+- Pendências e bloqueios.
+- Alterações locais ainda não publicadas.
+- Resultados de validação.
+- Assuntos aguardando alinhamento entre desenvolvedores.
+- Próximos passos e ponto de retomada.
+
+Reescrever e consolidar a cada atualização.
+
+Preservar informações anteriores que continuam relevantes, mesmo quando não foram trabalhadas na sessão mais recente.
+
+Retirar informações obsoletas ou resolvidas quando não forem mais necessárias para compreender o estado atual.
+
+Não impor limite artificial de linhas.
+Priorizar clareza, precisão e contexto suficiente.
+
+### HISTORICO_DESENVOLVIMENTO.md
+
+Registro acumulativo e cronológico das sessões.
+
+Acrescentar novas entradas sem apagar as anteriores.
+
+Registrar:
+
+- Data e objetivo.
+- Tarefas relacionadas.
+- Entregas e arquivos alterados.
+- Problemas encontrados.
+- Decisões e justificativas.
+- Estratégias utilizadas.
+- Comandos e resultados relevantes.
+- Testes, auditorias e limitações.
+- Commits e situação da publicação.
+- Aprendizados e pendências.
+
+Consultar o histórico para recuperar acontecimentos e decisões de sessões anteriores.
+
+### Documentos de produto e engenharia
+
+Concentram requisitos, regras de negócio, arquitetura, modelagem e decisões técnicas duradouras.
+
+Decisões relevantes devem ser registradas nos documentos correspondentes, não apenas no status ou histórico.
+
+## 8. Alinhamento entre desenvolvedores
+
+Preservar no STATUS_ATUAL.md os assuntos que ainda precisam de discussão ou aprovação conjunta.
+
+Não considerar uma decisão alinhada apenas porque foi documentada por um desenvolvedor ou sugerida por uma IA.
+
+Quando um colaborador retornar após um período de ausência, consultar o histórico das sessões que ele ainda não acompanhou.
+
+Após confirmação do alinhamento, registrar as decisões nos documentos pertinentes e retirar as pendências resolvidas do status.
+
+## 9. Encerramento de sessão
+
+Antes de encerrar:
+
+1. Conferir alterações locais e situação do Git.
+2. Registrar validações efetivamente realizadas.
+3. Atualizar o status consolidado.
+4. Acrescentar a sessão ao histórico.
+5. Atualizar documentos técnicos quando necessário.
+6. Alinhar o Trello com o progresso real.
+7. Informar claramente o ponto de retomada.
+
+Não afirmar que houve commit, push, teste, implementação ou aprovação sem evidência.
+
+## 10. Limitações do contexto compartilhado
+
+Este arquivo orienta o trabalho das IAs, mas não garante carregamento automático por todas as ferramentas.
+
+O desenvolvedor deve fornecer ou solicitar explicitamente a leitura dos documentos necessários.
+
+A documentação não substitui a inspeção do código, do Git, dos testes e das tarefas reais.

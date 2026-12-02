@@ -1,39 +1,215 @@
-# NoEstoque — Status atual
+﻿# NoEstoque — Status atual
 
-Atualização: 01/12/2026 | Sessão de documentação e integração | Branch develop
+Atualização: 02/12/2026 | Branch develop
 
-## Estado confirmado nesta sessão
-- PRD v0.6, fluxos, navegação e duas imagens versionados.
-- Seis documentos de engenharia e três documentos de desenvolvimento versionados. Propostas técnicas ainda sujeitas a alinhamento.
-- Quatro commits de documentação publicados: `181e4e7`, `344eef7`, `cf3ccd9`, `e30b073`.
-- Seis commits remotos de backend integrados sem conflitos. Merge `e6979a2` publicado com sucesso em `origin/develop`.
-- Total da documentação publicada nesta sessão: 12 novos documentos, 2.076 linhas e duas imagens, antes desta atualização de status e histórico.
+## 1. Visão geral do projeto
 
-## Backend — avanços integrados
-- `80a4201`: configuração PostgreSQL e Flyway.
-- `c05cb1f`: V1 — organizações, usuários e membros.
-- `4c40c72`: V2 — perfis e permissões.
-- `ff9920a`: V3 — configurações, produtos e unidades.
-- `7489b47`: V4 — locais, saldos e movimentações.
-- `0817b27`: V5 — aprovações e auditoria.
+Sistema de gestão de estoque para pequenos negócios da TechVibe.
 
-A existência dos commits e arquivos foi confirmada pelo Git. O conteúdo das migrations, a execução do Flyway, a segurança das configurações e a compatibilidade com a modelagem proposta ainda precisam ser validados. As tarefas #5 e #6 do Trello não devem ser consideradas concluídas apenas pelos commits.
+Stack:
+- Angular e TypeScript.
+- Java e Spring Boot.
+- PostgreSQL e Flyway.
 
-## Estado funcional conhecido (revalidar no código)
-Frontend Angular: catálogo com cadastro/edição, busca, filtros e inativação; layout responsivo e dashboard com dados demonstrativos. Backend Spring Boot: estrutura inicial e endpoint de saúde, agora com configuração de persistência e migrations integradas. Integração real de catálogo, autenticação e motor de estoque não confirmadas como concluídas. Não houve build ou testes nesta sessão.
+PRD v0.6 permanece como referência principal de produto.
+Preservar o escopo da V1.
 
-## Alterações locais a preservar
-Alterações restauradas sem conflitos após `git stash apply`: `frontend/angular.json`, `frontend/package-lock.json`, `frontend/package.json`, `frontend/src/app/app.config.ts`, `frontend/src/app/pages/dashboard/dashboard.scss`, `frontend/src/index.html`; novos `frontend/ngsw-config.json`, `frontend/public/icons/` e `frontend/public/manifest.webmanifest`. Permanecem fora dos commits publicados. Cópia de segurança mantida no stash `WIP frontend antes da integracao develop`. Revalidar com Git antes de qualquer ação; não descartar nem misturar essas alterações com documentação.
+## 2. Documentação e engenharia
 
-## Pendências e próximos passos
-1. Versionar esta atualização de status e histórico e confirmar o push.
-2. Alinhar com João a documentação de engenharia e as divergências dos fluxos antigos com o PRD v0.6, especialmente gerente e aprovações.
-3. Comparar as migrations integradas com o PRD e a modelagem proposta, em análise somente de leitura inicialmente; não modificar migrations já versionadas sem avaliar seu estado de aplicação.
-4. Revisar Trello e código real, preservando o planejamento original.
-5. Diagnosticar alterações pendentes do frontend/PWA separadamente.
-6. Priorizar contratos de API, validação da persistência, isolamento por empresa, catálogo persistente e segurança conforme dependências e divisão de trabalho. Motor de estoque após as fundações necessárias.
+Documentação estruturada e versionada:
 
-Decisões abertas incluem precisão, identificadores, permissões detalhadas, reconciliação de contagem e demais itens registrados na engenharia. Nenhuma implementação do motor foi realizada nesta sessão.
+- docs/produto: PRD, fluxos e navegação.
+- docs/engenharia: diretrizes, regras de negócio, modelagem de dados, motor de estoque e referências open source.
+- docs/desenvolvimento: contexto IA, status atual e histórico.
 
-## Referências
-Consultar `CONTEXTO_IA.md`, documentos de produto e engenharia e o histórico. Este arquivo deve ser substituído na próxima atualização, não acumular sessões.
+StockYard-MVP e InvenTree foram selecionados como referências técnicas após análises estáticas locais.
+
+StockYard-MVP: referência para regras operacionais, movimentações, estornos e idempotência.
+
+InvenTree: referência para arquitetura, modelagem, transações, concorrência e rastreabilidade.
+
+Nenhum código desses projetos foi integrado ao NoEstoque nesta sessão.
+
+As propostas de engenharia ainda precisam de alinhamento entre os desenvolvedores.
+
+CONTEXTO_IA.md atualizado para v0.2, incorporando procedimentos de retomada, manutenção de segurança e documentação consolidada.
+
+## 3. Estado do frontend
+
+Funcionalidades existentes:
+
+- Layout base e navegação lateral.
+- Identidade visual e tokens centralizados.
+- Dashboard com dados demonstrativos.
+- Catálogo de produtos.
+- Cadastro e edição de produtos.
+- Busca por nome e SKU.
+- Filtros por situação do estoque.
+- Inativação de produtos.
+- Validações de formulário.
+- Ajustes de responsividade e acessibilidade.
+
+Os dados ainda são demonstrativos.
+Integração com backend não confirmada.
+
+Dashboard e catálogo apresentam informações demonstrativas que ainda precisam ser unificadas futuramente.
+
+## 4. Estado do backend
+
+Estrutura inicial Spring Boot e endpoint de saúde registrados anteriormente.
+
+Commits de backend integrados:
+
+- 80a4201: configuração PostgreSQL e Flyway.
+- c05cb1f: V1 — organizações, usuários e membros.
+- 4c40c72: V2 — perfis e permissões.
+- ff9920a: V3 — configurações, produtos e unidades.
+- 7489b47: V4 — locais, saldos e movimentações.
+- 0817b27: V5 — aprovações e auditoria.
+
+A existência dos commits e arquivos foi confirmada pelo Git.
+
+Ainda é necessário validar:
+- Conteúdo e execução das migrations.
+- Configurações de persistência e segurança.
+- Compatibilidade com o PRD e a modelagem proposta.
+- Isolamento de dados por empresa.
+- Contratos de API.
+
+As tarefas #5 e #6 do Trello permanecem em revisão.
+
+Autenticação, catálogo persistente e motor de estoque não estão confirmados como concluídos.
+
+Nenhuma alteração no backend realizada na sessão de 02/12.
+
+## 5. Segurança e dependências
+
+Manutenção de segurança do frontend realizada em 02/12/2026.
+
+Resultado:
+- Sete vulnerabilidades inicialmente reportadas corrigidas.
+- Angular Core e Compiler CLI: 22.3.2.
+- Angular CLI e Build: 22.3.0.
+- Undici: atualizado de 8.11.2 para 8.14.0.
+- Service Worker local: 22.3.2.
+- Auditoria final: 301 pacotes e zero vulnerabilidades reportadas.
+- Build de produção aprovado.
+- Quatro testes aprovados em três arquivos.
+- Dashboard e catálogo validados visualmente.
+- Cadastro e edição testados manualmente.
+
+Correção realizada em branch isolada, sem forçar instalações ou ignorar conflitos.
+
+Commit publicado:
+cf5dee5 — fix(frontend): corrige vulnerabilidades nas dependencias
+
+Integração à develop por fast-forward.
+Push confirmado para origin/develop.
+
+Zero vulnerabilidades reportadas não representa garantia absoluta de segurança.
+
+## 6. Trabalho em andamento — PWA
+
+Tarefa #15 do Trello: Criar projeto Angular com PWA.
+
+Alterações anteriores recuperadas seletivamente após a manutenção de segurança.
+
+Arquivos modificados localmente:
+
+- frontend/angular.json
+- frontend/package.json
+- frontend/package-lock.json
+- frontend/src/app/app.config.ts
+- frontend/src/index.html
+- frontend/src/app/pages/dashboard/dashboard.scss
+
+Novos arquivos locais:
+
+- frontend/ngsw-config.json
+- frontend/public/icons/
+- frontend/public/manifest.webmanifest
+
+Service Worker instalado na versão compatível com Angular Core.
+
+Build e testes aprovados após a recuperação.
+
+As alterações do PWA e dashboard ainda não foram commitadas nem publicadas.
+
+Pendências do PWA:
+
+- Revisar configuração do Service Worker.
+- Revisar manifest, nome e cores.
+- Validar ícones e identidade visual.
+- Revisar textos do index.html.
+- Testar instalação como aplicativo.
+- Testar comportamento de atualização.
+- Confirmar requisitos de funcionamento conectado.
+- Validar responsividade e experiência de instalação.
+
+Não implementar movimentações de estoque offline na V1.
+
+A alteração do dashboard deve ser tratada separadamente.
+
+## 7. Backups locais
+
+Dois stashes preservados:
+
+- WIP frontend antes da manutencao de seguranca
+- WIP frontend antes da integracao develop
+
+Não descartar sem verificar a recuperação completa.
+
+Conferir Git status antes de qualquer alteração.
+
+## 8. Assuntos aguardando alinhamento entre desenvolvedores
+
+- Documentação de engenharia e metodologia de desenvolvimento.
+- Procedimento de contexto compartilhado para IAs v0.2.
+- Utilização de StockYard-MVP e InvenTree como referências.
+- Divergências entre fluxos antigos e PRD v0.6.
+- Permissões do gerente e regras de aprovação.
+- Modelagem de dados e compatibilidade das migrations.
+- Precisão de quantidades e identificadores.
+- Regras de reconciliação de contagem.
+- Contratos de integração frontend/backend.
+- Estratégia de manutenção contínua de dependências.
+- Adoção futura de Dependabot e GitHub Actions.
+
+Esses assuntos permanecem registrados até confirmação do alinhamento.
+
+Não considerar propostas técnicas automaticamente aprovadas.
+
+## 9. Próximos passos
+
+Frontend:
+1. Retomar desenvolvimento e validação do PWA.
+2. Revisar alterações pendentes do dashboard.
+3. Prosseguir conforme prioridades e dependências do Trello.
+
+Backend e integração:
+1. Revisar migrations existentes sem modificá-las inicialmente.
+2. Alinhar decisões de modelagem e regras de negócio.
+3. Definir contratos de API.
+4. Validar autenticação, persistência e isolamento por empresa.
+5. Avançar para catálogo persistente e motor de estoque após as fundações necessárias.
+
+Organização:
+1. Versionar documentação desta sessão.
+2. Atualizar Trello conforme progresso confirmado.
+3. Alinhar decisões pendentes entre desenvolvedores.
+4. Planejar manutenção preventiva e automações de segurança.
+
+## 10. Ponto de retomada
+
+Manutenção de segurança concluída e publicada.
+
+Ambiente local recuperado, com build e testes aprovados.
+
+Retomar tarefa #15, revisando a configuração do Service Worker e os demais arquivos do PWA.
+
+Consultar CONTEXTO_IA.md, histórico recente, Trello e código antes de iniciar alterações.
+
+Este documento representa o estado consolidado do projeto.
+Reescrever a cada atualização, preservando informações vigentes e pendências não resolvidas.
+
+O histórico detalhado das sessões permanece em HISTORICO_DESENVOLVIMENTO.md.
