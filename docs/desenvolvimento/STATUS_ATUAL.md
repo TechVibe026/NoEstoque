@@ -108,47 +108,68 @@ Push confirmado para origin/develop.
 
 Zero vulnerabilidades reportadas não representa garantia absoluta de segurança.
 
-## 6. Trabalho em andamento — PWA
+## 6. Estado do PWA — implementação publicada
 
 Tarefa #15 do Trello: Criar projeto Angular com PWA.
 
-Alterações anteriores recuperadas seletivamente após a manutenção de segurança.
+Implementação realizada em 02/12/2026.
 
-Arquivos modificados localmente:
+Commit publicado:
+d7a7f2e — feat(frontend): configura PWA do NoEstoque
 
-- frontend/angular.json
-- frontend/package.json
-- frontend/package-lock.json
-- frontend/src/app/app.config.ts
-- frontend/src/index.html
-- frontend/src/app/pages/dashboard/dashboard.scss
+Alterações implementadas:
 
-Novos arquivos locais:
+- Service Worker oficial do Angular na versão 22.3.2.
+- Configuração do Service Worker no build de produção.
+- Manifesto com identidade NoEstoque e idioma pt-BR.
+- Cores integradas à identidade visual existente.
+- Oito ícones PNG e um ícone SVG provisório.
+- Suporte a ícone maskable.
+- Modo de exibição standalone.
+- Registro do Service Worker fora do modo de desenvolvimento.
+- Mensagem em português para navegadores com JavaScript desativado.
 
-- frontend/ngsw-config.json
-- frontend/public/icons/
-- frontend/public/manifest.webmanifest
+Validações realizadas:
 
-Service Worker instalado na versão compatível com Angular Core.
+- Instalação do aplicativo no Windows.
+- Abertura em janela independente do navegador.
+- Navegação entre dashboard e catálogo.
+- Cadastro, edição, busca e filtros com dados demonstrativos.
+- Integridade dos arquivos servidos.
+- Inicialização do Service Worker em estado NORMAL.
+- Detecção e gerenciamento de duas versões da aplicação.
+- Atualização do aplicativo sem reinstalação ou limpeza manual do cache.
+- Restauração do título original após teste temporário.
+- Build definitivo aprovado.
+- Quatro testes aprovados em três arquivos.
+- Auditoria npm sem vulnerabilidades reportadas.
 
-Build e testes aprovados após a recuperação.
+Durante os testes, foi identificada uma divergência entre os hashes esperados pelo Service Worker e os arquivos entregues pelo ng serve.
 
-As alterações do PWA e dashboard ainda não foram commitadas nem publicadas.
+O problema foi resolvido utilizando um servidor estático para servir diretamente os arquivos compilados.
 
-Pendências do PWA:
+O http-server 14.1.1 foi instalado em ambiente temporário, fora do repositório, após auditoria de dependências. Não foi incorporado às dependências do NoEstoque.
 
-- Revisar configuração do Service Worker.
-- Revisar manifest, nome e cores.
-- Validar ícones e identidade visual.
-- Revisar textos do index.html.
-- Testar instalação como aplicativo.
-- Testar comportamento de atualização.
-- Confirmar requisitos de funcionamento conectado.
-- Validar responsividade e experiência de instalação.
+Nenhuma proteção de integridade do Service Worker foi desativada.
+
+Pendências:
+
+- Validar instalação e funcionamento em dispositivos móveis.
+- Validar comportamento conectado após integração com o backend.
+- Definir identidade visual definitiva do aplicativo.
+- Validar configuração de hospedagem, HTTPS e rotas em produção.
+- Avaliar experiência de atualização para o usuário.
+- Atualizar a situação da tarefa #15 no Trello.
+
+Não existe configuração de cache de dados da API no Service Worker atual.
 
 Não implementar movimentações de estoque offline na V1.
 
-A alteração do dashboard deve ser tratada separadamente.
+A alteração local em frontend/src/app/pages/dashboard/dashboard.scss foi preservada e não entrou no commit do PWA.
+
+A rolagem horizontal identificada no dashboard deverá ser investigada separadamente.
+
+
 
 ## 7. Backups locais
 
@@ -182,8 +203,8 @@ Não considerar propostas técnicas automaticamente aprovadas.
 ## 9. Próximos passos
 
 Frontend:
-1. Retomar desenvolvimento e validação do PWA.
-2. Revisar alterações pendentes do dashboard.
+1. Validar instalação e funcionamento do PWA em dispositivos móveis.
+2. Investigar a rolagem horizontal e revisar as alterações pendentes do dashboard.
 3. Prosseguir conforme prioridades e dependências do Trello.
 
 Backend e integração:
@@ -194,22 +215,38 @@ Backend e integração:
 5. Avançar para catálogo persistente e motor de estoque após as fundações necessárias.
 
 Organização:
-1. Versionar documentação desta sessão.
+1. Consolidar e versionar a documentação desta sessão.
 2. Atualizar Trello conforme progresso confirmado.
 3. Alinhar decisões pendentes entre desenvolvedores.
 4. Planejar manutenção preventiva e automações de segurança.
+5. Atualizar a documentação antes de publicar novos commits no repositório remoto.
 
 ## 10. Ponto de retomada
 
-Manutenção de segurança concluída e publicada.
+Manutenção de segurança e implementação do PWA concluídas e publicadas na branch develop.
 
-Ambiente local recuperado, com build e testes aprovados.
+Commits de referência:
 
-Retomar tarefa #15, revisando a configuração do Service Worker e os demais arquivos do PWA.
+- cf5dee5 — Correção de vulnerabilidades nas dependências.
+- f27d3c7 — Consolidação da documentação de desenvolvimento.
+- d7a7f2e — Configuração do PWA do NoEstoque.
+
+Build de produção aprovado, quatro testes aprovados e auditoria npm sem vulnerabilidades reportadas.
+
+Instalação no Windows e atualização pelo Service Worker validadas.
+
+A instalação em dispositivos móveis permanece pendente.
+
+Retomar a validação mobile e a revisão do dashboard conforme prioridades do Trello.
+
+Existe uma alteração local não commitada no dashboard.scss, no ambiente de Daniel. Investigar a rolagem horizontal antes de modificar ou descartar essa alteração.
 
 Consultar CONTEXTO_IA.md, histórico recente, Trello e código antes de iniciar alterações.
 
+Atualizar a documentação antes do push, permitindo que os desenvolvedores recebam código e contexto atualizados juntos.
+
 Este documento representa o estado consolidado do projeto.
+
 Reescrever a cada atualização, preservando informações vigentes e pendências não resolvidas.
 
 O histórico detalhado das sessões permanece em HISTORICO_DESENVOLVIMENTO.md.

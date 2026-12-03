@@ -257,3 +257,137 @@ Nenhuma alteração no backend foi realizada nesta sessão.
 Nenhum código de projetos open source foi incorporado.
 
 A instalação e o comportamento de atualização do PWA ainda não foram validados.
+
+
+
+## 02/12/2026 — Implementação e validação do PWA
+
+### Objetivo
+
+Avançar na tarefa #15 do Trello, configurando o NoEstoque como aplicativo instalável e validando seu mecanismo de atualização.
+
+### Implementação
+
+- Configuração do Service Worker oficial do Angular 22.3.2.
+- Habilitação do Service Worker no build de produção.
+- Revisão do ngsw-config.json.
+- Configuração do manifesto com nome, idioma, cores e modo standalone.
+- Criação de identidade visual provisória com oito ícones PNG e um SVG.
+- Configuração de ícone maskable.
+- Atualização do index.html.
+
+### Instalação e testes funcionais
+
+- Instalação do NoEstoque pelo Chrome no Windows.
+- Confirmação de abertura em janela independente.
+- Validação da navegação entre dashboard e catálogo.
+- Testes manuais de cadastro, edição, busca e filtros.
+- Identificação de rolagem horizontal no dashboard, mantida como tarefa separada.
+
+Os dados continuam demonstrativos e sem persistência real integrada ao backend.
+
+### Investigação da falha de integridade
+
+Durante os testes, o Service Worker apresentou estado EXISTING_CLIENTS_ONLY devido à divergência de hash do index.html.
+
+A investigação comparou:
+
+- Hash esperado pelo manifesto do Service Worker.
+- Hash do arquivo compilado em disco.
+- Hash do arquivo entregue pelo servidor de desenvolvimento.
+
+Os arquivos compilados apresentaram integridade correta, enquanto os arquivos entregues pelo ng serve apresentaram divergência.
+
+Foi adotado um servidor estático para reproduzir melhor o ambiente de produção.
+
+### Ambiente temporário de testes
+
+- Consulta das dependências e scripts do http-server 14.1.1.
+- Criação de ambiente isolado na pasta temporária do Windows.
+- Geração do package-lock.json sem instalação inicial.
+- Auditoria de 49 pacotes, sem vulnerabilidades reportadas.
+- Instalação utilizando npm ci --ignore-scripts.
+- Nova auditoria sem vulnerabilidades reportadas.
+- Identificação de aviso de dependência descontinuada.
+- Execução restrita ao endereço local 127.0.0.1, porta 8080.
+
+O http-server não foi incorporado às dependências do NoEstoque.
+
+Após servir diretamente os arquivos compilados, os hashes esperados e recebidos coincidiram.
+
+O Service Worker retornou ao estado NORMAL, sem erros registrados no diagnóstico final.
+
+Nenhuma proteção de integridade foi desativada.
+
+### Validação de atualização entre versões
+
+Foi realizada uma alteração temporária no título do dashboard.
+
+A segunda versão foi compilada separadamente em dist/pwa-test-v2, preservando a primeira versão.
+
+O servidor estático passou a entregar a nova versão utilizando o mesmo endereço e porta.
+
+O aplicativo instalado recebeu a atualização sem reinstalação ou limpeza manual do cache.
+
+O diagnóstico do Service Worker confirmou:
+
+- Estado NORMAL.
+- Versão anterior: 64e5be084e928b7caa86421582793aa015e09144.
+- Nova versão: bd1f318d53d8ff0f0abc829c1b27441b97995055.
+- Clientes associados às duas versões.
+- Verificação de atualização executada.
+- Ausência de erros no diagnóstico apresentado.
+
+Após a validação, o título original foi restaurado e o build definitivo foi gerado.
+
+### Validações finais
+
+- Build de produção aprovado em aproximadamente 4,9 segundos.
+- Quatro testes automatizados aprovados em três arquivos.
+- npm audit: zero vulnerabilidades reportadas.
+- Revisão dos arquivos modificados e adicionados.
+- git diff --cached --check sem erros.
+- Alterações temporárias do título removidas.
+
+### Versionamento
+
+Commit:
+
+d7a7f2e — feat(frontend): configura PWA do NoEstoque
+
+- 16 arquivos.
+- 162 linhas adicionadas.
+- 10 linhas removidas.
+
+Commit publicado em origin/develop.
+
+A alteração local do dashboard.scss foi preservada fora do commit.
+
+Nenhuma alteração no backend foi realizada.
+
+### Aprendizados e melhoria de processo
+
+- Testar o Service Worker utilizando arquivos estáticos do build de produção.
+- Investigar divergências de integridade antes de modificar mecanismos de proteção.
+- Isolar ferramentas temporárias das dependências oficiais do projeto.
+- Validar atualizações por evidências técnicas, além da confirmação visual.
+- Separar alterações de funcionalidades diferentes em commits independentes.
+
+Foi identificado que o commit do PWA foi publicado antes da atualização da documentação.
+
+Para as próximas sessões, atualizar e versionar a documentação antes do push, permitindo que código e contexto sejam disponibilizados juntos aos desenvolvedores.
+
+### Pendências
+
+- Validar instalação e funcionamento em dispositivos móveis.
+- Validar hospedagem, HTTPS e rotas em produção.
+- Definir identidade visual definitiva.
+- Validar comportamento conectado após integração com o backend.
+- Investigar a rolagem horizontal do dashboard.
+- Encerrar o servidor temporário de testes e organizar o ambiente local.
+- Atualizar o Trello.
+- Manter os assuntos anteriores de alinhamento entre desenvolvedores.
+
+Não considerar o PWA integralmente validado em todos os dispositivos.
+
+Não implementar movimentações de estoque offline na V1.
