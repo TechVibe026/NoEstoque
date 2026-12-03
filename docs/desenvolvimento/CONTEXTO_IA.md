@@ -1,6 +1,6 @@
 ﻿# NoEstoque — Contexto compartilhado para IAs
 
-Versão 0.2 | 02/12/2026 | Proposta de procedimento da equipe
+Versão 0.3 | 02/12/2026 | Proposta de procedimento da equipe
 
 ## 1. Projeto e objetivo
 
@@ -186,6 +186,30 @@ Quando um colaborador retornar após um período de ausência, consultar o hist�
 Após confirmação do alinhamento, registrar as decisões nos documentos pertinentes e retirar as pendências resolvidas do status.
 
 ## 9. Encerramento de sessão
+
+Seguir esta ordem:
+
+1. Conferir alterações locais e situação do Git.
+2. Executar as validações pertinentes à funcionalidade.
+3. Revisar os arquivos e criar commits específicos da implementação.
+4. Atualizar o STATUS_ATUAL.md, preservando o contexto vigente.
+5. Acrescentar a sessão ao HISTORICO_DESENVOLVIMENTO.md.
+6. Atualizar o CONTEXTO_IA.md e documentos técnicos quando necessário.
+7. Revisar e criar o commit da documentação.
+8. Conferir a situação do repositório remoto.
+9. Publicar os commits de implementação e documentação juntos, mediante autorização.
+10. Confirmar a publicação.
+11. Atualizar o Trello conforme o progresso real.
+12. Informar claramente o ponto de retomada.
+13. Encerrar servidores e ferramentas temporárias que não sejam mais necessários.
+
+A documentação deve ser atualizada e versionada antes do push, permitindo que os colaboradores recebam código e contexto atualizados juntos.
+
+Não publicar alterações sem autorização do desenvolvedor.
+
+Não afirmar que houve commit, push, teste, implementação ou aprovação sem evidência.
+
+Preservar alterações locais não relacionadas à tarefa e não descartar backups sem validação.
 
 Antes de encerrar:
 
