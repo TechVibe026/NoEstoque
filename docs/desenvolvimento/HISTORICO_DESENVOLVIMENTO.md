@@ -257,3 +257,79 @@ Nenhuma alteração no backend foi realizada nesta sessão.
 Nenhum código de projetos open source foi incorporado.
 
 A instalação e o comportamento de atualização do PWA ainda não foram validados.
+
+## 02/12/2026 — Complementação do card #04 da API
+
+- Escopo solicitado: estrutura de pacotes, validação Jakarta e tratamento global de erros.
+- Antes das edições: develop limpa, HEAD f27d3c7, origin TechVibe026/NoEstoque;
+  referências locais develop/origin/develop coincidentes, sem consulta remota por fetch.
+- Lidos contexto IA, status, histórico, diretrizes e regras de engenharia, com consulta
+  às seções pertinentes de modelagem, motor de estoque e PRD. Nenhum AGENTS.md encontrado.
+- Confirmado pacote br.com.techvibe.noestoque. Service, config e exception já existiam;
+  repository foi registrado por package-info.java, sem antecipar persistência de domínio.
+- ApiError ganhou fields como mapa de listas de mensagens, preservando os cinco campos
+  anteriores e o construtor de cinco argumentos.
+- GlobalExceptionHandler passou a estender ResponseEntityExceptionHandler: validação de
+  corpo e parâmetros, erros MVC com status/cabeçalhos preservados e falhas internas sanitizadas.
+- Foram adicionados 13 testes MVC: corpo inválido com múltiplas mensagens, corpo válido,
+  JSON malformado, corpo ausente, parâmetro com constraint, parâmetro ausente/tipo inválido,
+  ResourceNotFoundException, rota inexistente, 405/Allow, 415, falha interna sem vazamento,
+  retorno inválido como 500 e regressão do health com advice ativo.
+- NoestoqueApplicationTests usa profile test e exclusões de datasource/JPA/Flyway somente
+  no teste. Assim, a suíte não acessa o banco dev nem aplica migrations.
+- HealthControllerTest passou antes das alterações. A suíte completa passou com 15 testes,
+  zero falhas, zero erros e zero ignorados, usando Spring Boot 4.1.1, Spring 7.0.9,
+  Hibernate Validator 9.1.3.Final, Maven 3.9.16 e JDK 22.0.2 (compilação release 21).
+- A primeira execução completa foi interrompida após ficar sem progresso na inicialização
+  dinâmica do Mockito. A repetição usou agente explícito, sem alterar pom.xml:
+  `mvn -o "-DargLine=-javaagent:C:\Users\Joao\.m2\repository\org\mockito\mockito-core\5.23.0\mockito-core-5.23.0.jar" verify`.
+- Nessa repetição, os 15 testes passaram, mas o empacotamento offline falhou por ausência
+  do POM/dependências do maven-jar-plugin 3.5.1 no cache. Download dos artefatos já definidos
+  pelo projeto autorizado para repetir verify sem -o. Nenhuma versão foi alterada.
+- Resultado final de verify com agente explícito e acesso ao Maven Central: BUILD SUCCESS,
+  15 testes aprovados e JAR executável gerado. O aviso de compartilhamento de classes da JVM
+  com agente permaneceu informativo. Não foi necessária alteração permanente no Maven/Mockito.
+- Diff revisado e busca de padrões de credenciais nos arquivos alterados/novos sem achados.
+  Não houve mudança em pom.xml, health, service/config existentes, profiles, banco,
+  Flyway, migrations V1–V5 ou frontend.
+- Na entrega inicial, sem staging, commit, push ou alterações no Trello. Integração PostgreSQL e execução das
+  migrations não foram testadas nesta sessão e continuam fora do escopo deste card.
+
+Referência consultada para os pontos de extensão do Spring MVC:
+https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/web/servlet/mvc/method/annotation/ResponseEntityExceptionHandler.html
+
+### Validação complementar e versionamento do card #04
+
+O JAR gerado foi iniciado localmente com profile test, porta aleatória em 127.0.0.1
+e exclusões de datasource/JPA/Flyway apenas nos argumentos dessa execução.
+
+Checklist confirmado por requisições HTTP reais:
+- [x] GET /api/v1/health: 200, status UP e application NoEstoque API.
+- [x] Rota inexistente: 404 no formato padronizado.
+- [x] POST /api/v1/health: 405 com cabeçalho Allow contendo GET.
+- [x] Preflight CORS: origem http://localhost:4200 aceita.
+- [x] /test/errors: 404; endpoints exclusivos dos testes ausentes do JAR.
+- [x] Processo da API encerrado após as verificações.
+- [x] Build completo e 15 testes aprovados; evidências revisadas antes dos commits.
+- [x] Diff revisado e busca de padrões de credenciais sem achados nas alterações.
+- [x] Health, profiles, PostgreSQL/Flyway, migrations V1–V5 e frontend preservados.
+
+O usuário solicitou commits separados por alteração e informou que fará o push.
+Commits locais realizados em develop, um por arquivo, na ordem de dependência:
+
+| Commit | Arquivo / entrega |
+|---|---|
+| ed277e5 | repository/package-info.java — responsabilidade do pacote |
+| a6bf272 | ApiError.java — mensagens por campo |
+| 08d275a | GlobalExceptionHandler.java — validação e erros HTTP |
+| fc063fd | NoestoqueApplicationTests.java — isolamento do banco dev |
+| b30b1ec | GlobalExceptionHandlerTest.java — 13 testes MVC |
+| 314782a | STATUS_ATUAL.md — estado consolidado e evidências |
+
+Esta atualização do HISTORICO_DESENVOLVIMENTO.md compõe o sétimo commit separado.
+Nenhum commit vazio foi necessário. A escrita em .git exigiu liberação específica;
+a primeira tentativa falhou por permissão antes de preparar qualquer arquivo.
+
+Parte técnica do card #04 concluída localmente. Sem push ou alterações no Trello.
+Publicação fica com o desenvolvedor. Integração PostgreSQL e execução de migrations
+continuam não validadas nesta sessão e pertencem às tarefas de banco.
