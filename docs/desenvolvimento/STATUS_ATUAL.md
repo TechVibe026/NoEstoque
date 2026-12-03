@@ -80,7 +80,46 @@ As tarefas #5 e #6 do Trello permanecem em revisão.
 
 Autenticação, catálogo persistente e motor de estoque não estão confirmados como concluídos.
 
-Nenhuma alteração no backend realizada na sessão de 02/12.
+### Card #04 — complementação local em 02/12/2026
+
+Inspeção inicial: branch `develop`, árvore limpa, HEAD `f27d3c7` e
+origin `https://github.com/TechVibe026/NoEstoque.git`. Nenhum AGENTS.md encontrado.
+As referências locais de develop e origin/develop coincidiam; não houve fetch.
+
+Pacote base confirmado: `br.com.techvibe.noestoque`. Já existiam HealthController,
+HealthService, WebConfig, ApiError, ResourceNotFoundException e GlobalExceptionHandler.
+O handler anterior tratava somente ResourceNotFoundException.
+
+Entregas do card:
+- Pacote repository documentado em package-info.java, sem entidade ou repository fictício.
+- ApiError preserva timestamp/status/error/message/path e acrescenta `fields`, mapa
+  de nomes de campos para listas de mensagens; erros sem campos retornam mapa vazio.
+- Validação Jakarta de corpos e parâmetros HTTP; múltiplas mensagens por campo são preservadas.
+- Erros de corpo ausente/JSON inválido, 404, 405, 415 e demais erros MVC padronizados,
+  preservando status e cabeçalhos do Spring. Falhas inesperadas e validação do retorno
+  respondem 500 sem detalhes internos. Valores rejeitados e query strings não são incluídos.
+- Testes HTTP em contexto MVC real, incluindo regressão do health com advice ativo.
+- Teste de inicialização usa profile test e exclui infraestrutura de banco somente nesse
+  teste, para não conectar ao PostgreSQL dev nem executar migrations durante a suíte.
+
+Health, WebConfig, HealthService, pom.xml, profiles dev/test, PostgreSQL/Flyway,
+migrations V1–V5 e frontend permanecem sem alterações.
+Validação final: Maven verify com BUILD SUCCESS, 15 testes aprovados e JAR executável gerado.
+Foi usado agente Mockito explícito; detalhes e falhas de ambiente resolvidas estão no histórico.
+Validação adicional do JAR em execução: health 200/UP, rota inexistente 404,
+método inválido 405 com Allow, CORS para localhost:4200 e ausência das rotas de teste.
+API encerrada ao final; profile test com banco desabilitado somente por argumentos.
+
+Código e testes versionados localmente em commits separados, conforme solicitado:
+- ed277e5 — documentação do pacote repository.
+- a6bf272 — mensagens por campo em ApiError.
+- 08d275a — validação e tratamento global de erros.
+- fc063fd — isolamento do teste de inicialização.
+- b30b1ec — testes de validação e erros HTTP.
+
+Parte técnica do card #04 concluída localmente. Push fica a cargo do desenvolvedor.
+Trello permanece sem alterações; este documento e o histórico registram a entrega.
+Execução das migrations e integração com banco continuam pendentes fora do card #04.
 
 ## 5. Segurança e dependências
 
@@ -200,6 +239,11 @@ Organização:
 4. Planejar manutenção preventiva e automações de segurança.
 
 ## 10. Ponto de retomada
+
+Backend: card #04 implementado, validado e versionado localmente em commits separados.
+Próximo passo: o desenvolvedor publicar os commits e alinhar o encerramento no Trello.
+O estado limpo inicial desta sessão difere do relato anterior de arquivos PWA pendentes;
+o frontend e os stashes não foram alterados ou recuperados nesta sessão.
 
 Manutenção de segurança concluída e publicada.
 
