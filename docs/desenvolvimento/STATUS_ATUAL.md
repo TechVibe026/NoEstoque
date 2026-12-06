@@ -1,6 +1,6 @@
 ﻿# NoEstoque — Status atual
 
-Atualização: 02/12/2026 | Branch develop
+Atualização: 06/12/2026 | Branch develop
 
 ## 1. Visão geral do projeto
 
@@ -69,14 +69,17 @@ Commits de backend integrados:
 
 A existência dos commits e arquivos foi confirmada pelo Git.
 
-Ainda é necessário validar:
-- Conteúdo e execução das migrations.
+Execução das migrations V1–V5 validada em 06/12/2026; detalhes abaixo.
+
+Ainda é necessário validar e alinhar:
+- Divergências de modelagem e garantias adicionais de integridade.
 - Configurações de persistência e segurança.
 - Compatibilidade com o PRD e a modelagem proposta.
 - Isolamento de dados por empresa.
 - Contratos de API.
 
-As tarefas #5 e #6 do Trello permanecem em revisão.
+Último registro conhecido: tarefas #5 e #6 em revisão. Trello não consultado
+nesta sessão; a conclusão técnica e as pendências do #06 estão registradas abaixo.
 
 Autenticação, catálogo persistente e motor de estoque não estão confirmados como concluídos.
 
@@ -120,7 +123,57 @@ Código e testes versionados localmente em commits separados, conforme solicitad
 Parte técnica do card #04 concluída. Após rejeição por divergência do remoto,
 o usuário autorizou a integração dos commits do PWA e o push pelo assistente.
 Trello permanece sem alterações; este documento e o histórico registram a entrega.
-Execução das migrations e integração com banco continuam pendentes fora do card #04.
+Execução das migrations foi validada em 06/12/2026 no escopo do card #06;
+a integração funcional com persistência continua pendente.
+
+### Card #06 — validação real em 06/12/2026
+
+Execução das migrations iniciais aprovada em PostgreSQL 17.11 no banco
+`noestoque_test`, inicialmente sem tabelas no schema public. A conexão direta por
+psql autenticou; as regras locais consultadas em pg_hba_file_rules usam scram-sha-256.
+
+Backend compilado e executado com profile dev em cópia temporária dos fontes,
+conferida por SHA-256 contra develop. Maven offline, dependências já disponíveis;
+URL de banco e credencial definidas somente no ambiente dos processos de validação.
+Servidor restrito a 127.0.0.1:18086. Nenhum arquivo de configuração foi alterado.
+
+Evidências:
+- Flyway validou e aplicou V1, V2, V3, V4 e V5 em banco vazio.
+- flyway_schema_history contém cinco entradas, todas com success=true.
+- Segunda inicialização: cinco migrations validadas, schema na versão 5,
+  sem migration pendente ou reaplicação. Health HTTP 200/UP nas duas execuções.
+- 14 tabelas de domínio e flyway_schema_history; no domínio, 14 PK, 19 FK,
+  nove UNIQUE e cinco CHECK, todas as constraints marcadas como validadas.
+- 11 testes negativos confirmaram rejeição por PK, FK, UNIQUE e pelos cinco CHECK.
+  SKU igual em empresas diferentes foi aceito; duplicado na mesma empresa, rejeitado.
+- Seeds: dois perfis, oito permissões, cinco unidades; role_permissions vazio.
+- Testes de integridade e de lacunas executados em BEGIN/ROLLBACK, com IDs explícitos.
+  As dez tabelas operacionais verificadas voltaram a zero registros.
+- Processos de aplicação iniciados para a validação encerrados ao final.
+
+Pendências constatadas, sem alteração das migrations:
+- Isolamento: saldo aceita produto de uma empresa com local de outra; movimento
+  aceita empresa diferente da empresa do produto/local. Aprovações e auditoria
+  aceitam usuários sem vínculo com a empresa. As FKs atuais validam existência,
+  mas não coerência entre empresas; não há RLS habilitada nas tabelas.
+- Perfil do membro aceita valor inexistente em roles. Seed não inclui MANAGER
+  e não atribui permissões aos perfis. Autorização efetiva ainda não implementada.
+- NUMERIC(15,3) aceita fração para UN e arredonda 1.23456 para 1.235;
+  política de escala/unidade precisa ser validada antes da persistência.
+- Mais de um local por empresa é permitido, embora o PRD V1 preveja um só.
+- Aprovação aceita APPROVED sem reviewed_at; entity_id é referência polimórfica
+  sem FK e não há vínculo estrutural de aprovação com movimento confirmado.
+- Revisão estática: exclusões em cascata e SET NULL podem apagar histórico ou
+  autoria; alinhar política de exclusão/retenção. Contagens, idempotência e demais
+  diferenças da proposta conceitual continuam como evolução, sem ampliar este card.
+
+Conclusão: validação de execução V1–V5 concluída, com integridade básica comprovada.
+O card #06 não deve ser considerado integralmente aprovado como modelagem/isolamento
+até haver tratamento ou delimitação explícita dessas pendências. A execução bem-sucedida
+não aprova o uso por múltiplas empresas. Não foram realizados testes de concorrência,
+backup/restauração, autorização por API ou uma nova execução da suíte do card #04.
+Não há entidades/repositories JPA de domínio; ddl-auto=validate não comprova ainda
+compatibilidade de mapeamentos de domínio. Trello não consultado nem alterado.
 
 ## 5. Segurança e dependências
 
@@ -248,7 +301,8 @@ Frontend:
 3. Prosseguir conforme prioridades e dependências do Trello.
 
 Backend e integração:
-1. Revisar migrations existentes sem modificá-las inicialmente.
+1. Alinhar as pendências de modelagem e isolamento constatadas no card #06,
+   preservando V1–V5 e planejando evolução versionada quando aprovada.
 2. Alinhar decisões de modelagem e regras de negócio.
 3. Definir contratos de API.
 4. Validar autenticação, persistência e isolamento por empresa.
@@ -267,7 +321,11 @@ Backend: card #04 implementado, validado e versionado em sete commits separados.
 Integração dos commits remotos d7a7f2e e f60fb6c realizada por merge, preservando
 os hashes do backend e os registros do PWA. Conflitos restritos ao status e histórico
 resolvidos mantendo as duas frentes. Publicação autorizada pelo usuário.
-Próximo passo após publicar: alinhar o encerramento do card #04 no Trello.
+A develop e sua referência local origin/develop estavam em 89728d9 no início
+da validação de 06/12/2026. Não houve fetch ou push nesta sessão.
+Próximo passo do backend: tratar/delimitar as pendências do card #06 antes
+de aprovar modelagem e isolamento; execução de V1–V5 já comprovada.
+Somente status e histórico serão versionados localmente, um arquivo por commit.
 
 Manutenção de segurança e implementação do PWA concluídas e publicadas na branch develop.
 
