@@ -1,0 +1,14 @@
+# Copie para application-local.properties na pasta backend.
+# Carregue com SPRING_CONFIG_ADDITIONAL_LOCATION=file:./application-local.properties
+# A senha deve existir somente na variavel de ambiente da sessao.
+server.address=127.0.0.1
+server.port=8080
+
+spring.datasource.url=jdbc:postgresql://localhost:5432/noestoque
+spring.datasource.username=postgres
+spring.datasource.password=${POSTGRES_PASSWORD}
+
+spring.jpa.hibernate.ddl-auto=validate
+spring.jpa.show-sql=true
+spring.flyway.enabled=true
+spring.flyway.locations=classpath:db/migration

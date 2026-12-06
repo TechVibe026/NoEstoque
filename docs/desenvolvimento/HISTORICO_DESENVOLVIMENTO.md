@@ -1,4 +1,4 @@
-# NoEstoque — Histórico de desenvolvimento
+﻿# NoEstoque — Histórico de desenvolvimento
 
 Registro acumulativo iniciado em 01/12/2026. Não é um histórico completo de todos os commits anteriores; consultar Git para isso. Acrescentar entradas sem apagar registros anteriores.
 
@@ -645,3 +645,38 @@ Hospedagem definitiva, HTTPS de produção, identidade visual definitiva, integr
 - STATUS_ATUAL.md passou a apontar para o CONTEXTO_IA.md v0.3 e consolida o estado do PWA, os próximos passos e o ponto de retomada.
 - As informações do backend, as pendências de modelagem, segurança e isolamento e os dois stashes existentes foram preservados.
 - Próximo passo proposto: revisar o card #20 e prosseguir conforme prioridades do Trello.
+
+## 06/12/2026 — Fechamento do card #05: PostgreSQL/Flyway e ambiente local
+
+### Escopo e estado inicial
+
+O usuário forneceu a descrição do #05: conexão PostgreSQL, Flyway, migrations, ambiente local e arquivo de configuração de exemplo; aceite de execução em banco limpo. Autorizou completar o trabalho pelo Work. Develop em e81648f, árvore limpa, referência local origin/develop no mesmo commit. Os quatro commits do #06 haviam sido publicados pelo próprio usuário, conforme saída de push fornecida no chat.
+
+Configuração original 80a4201 inspecionada: driver PostgreSQL e módulos Flyway no pom.xml; profile dev com URL local, usuário postgres, referência POSTGRES_PASSWORD, ddl-auto=validate e migrations em classpath:db/migration. Nenhuma senha fixa nessa configuração. Não existia exemplo versionado nem guia específico do backend.
+
+### Alterações
+
+1. `.gitignore`: correção de UTF-16 LE com BOM para UTF-8, preservando as mesmas regras e comentários. O Git não reconhecia as exclusões de .env e configuração local; git check-ignore confirmou o defeito antes e a proteção depois.
+2. `backend/application-local.properties.example`: exemplo sem credenciais reais, senha referenciada por variável, conexão local, Hibernate validate, Flyway e bind em loopback. A cópia application-local.properties continua fora do Git.
+3. `backend/README.md`: preparação do PostgreSQL e bancos, carga explícita do arquivo, senha por Read-Host -AsSecureString, psql, execução dev, health, histórico Flyway, limpeza da sessão e diagnóstico. Explica que .env não é carregado automaticamente e evita sobrescrever a cópia local existente ou apagar bancos para repetir testes.
+4. `docs/desenvolvimento/STATUS_ATUAL.md`: aceite do #05 e evidências consolidadas.
+5. `docs/desenvolvimento/HISTORICO_DESENVOLVIMENTO.md`: este registro.
+
+### Validações e resultados
+
+- Fontes e pom.xml da cópia temporária comparados por SHA-256 com o repositório.
+- Exemplo copiado para application-local.properties; carregamento por SPRING_CONFIG_ADDITIONAL_LOCATION=file:./application-local.properties.
+- POSTGRES_PASSWORD presente somente no ambiente dos processos de validação; SPRING_DATASOURCE_PASSWORD ausente, exercitando o placeholder do exemplo.
+- Maven 3.9.16 offline, Java 22.0.2, Spring Boot 4.1.1, PostgreSQL 17.11; profile dev e URL jdbc:postgresql://localhost:5432/noestoque_test.
+- Flyway: cinco migrations validadas, schema na versão 5, nenhuma reaplicação.
+- Inicialização comprovada por Started NoestoqueApplication e health HTTP 200/UP em 127.0.0.1:18085. Aplicação encerrada ao final. Maven terminou com erro de processo encerrado intencionalmente; não foi usado como evidência de falha de inicialização nem de sucesso de build completo.
+- Seis blocos PowerShell do README analisados pelo parser sem erro de sintaxe.
+- git check-ignore verificou .env, .env.production, backend/.env, backend/application-local.properties e .yml; o .example não é ignorado.
+- A transformação de .gitignore preserva exatamente o texto decodificado, normalizando somente codificação e quebras de linha.
+- Aceite em banco vazio sustentado pela execução anterior do #06 nesta mesma data: zero tabelas antes, aplicação de V1–V5, cinco success=true e health 200/UP. O teste desta etapa validou a configuração de exemplo no banco existente; não recriou banco nem afirmou nova execução do zero.
+
+### Conclusão e limites
+
+Card #05 tecnicamente concluído, incluindo o exemplo e as instruções locais antes ausentes. Não houve alteração de migrations, código Java, pom.xml, profiles, frontend/PWA ou trabalho do Daniel; não foi criada V6. Pendências de integridade, autorização e operação em produção permanecem separadas deste aceite.
+
+Cinco arquivos, cinco commits locais, sempre conferindo develop, status, diff do arquivo, destino, arquivos sensíveis e segredos antes de cada commit. Nenhum push, force-push ou operação no Trello nesta etapa. Credencial real ausente dos arquivos preparados, logs de execução e commits. Não foi executada novamente a suíte do #04.
