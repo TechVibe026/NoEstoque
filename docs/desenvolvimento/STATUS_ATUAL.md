@@ -78,8 +78,10 @@ Ainda é necessário validar e alinhar:
 - Isolamento de dados por empresa.
 - Contratos de API.
 
-Último registro conhecido: tarefas #5 e #6 em revisão. Trello não consultado
-nesta sessão; a conclusão técnica e as pendências do #06 estão registradas abaixo.
+Card #06 concluído tecnicamente em 06/12/2026 conforme checklist fornecido pelo
+usuário: cinco migrations iniciais e validação em banco limpo. Último registro
+conhecido do #5: em revisão. Trello não consultado nem alterado; o estado visual
+dos cards e checklists não foi atualizado por esta sessão.
 
 Autenticação, catálogo persistente e motor de estoque não estão confirmados como concluídos.
 
@@ -126,7 +128,7 @@ Trello permanece sem alterações; este documento e o histórico registram a ent
 Execução das migrations foi validada em 06/12/2026 no escopo do card #06;
 a integração funcional com persistência continua pendente.
 
-### Card #06 — validação real em 06/12/2026
+### Card #06 — concluído tecnicamente em 06/12/2026
 
 Execução das migrations iniciais aprovada em PostgreSQL 17.11 no banco
 `noestoque_test`, inicialmente sem tabelas no schema public. A conexão direta por
@@ -151,7 +153,7 @@ Evidências:
   As dez tabelas operacionais verificadas voltaram a zero registros.
 - Processos de aplicação iniciados para a validação encerrados ao final.
 
-Pendências constatadas, sem alteração das migrations:
+Pendências de evolução fora do checklist do card #06, sem alteração das migrations:
 - Isolamento: saldo aceita produto de uma empresa com local de outra; movimento
   aceita empresa diferente da empresa do produto/local. Aprovações e auditoria
   aceitam usuários sem vínculo com a empresa. As FKs atuais validam existência,
@@ -167,13 +169,29 @@ Pendências constatadas, sem alteração das migrations:
   autoria; alinhar política de exclusão/retenção. Contagens, idempotência e demais
   diferenças da proposta conceitual continuam como evolução, sem ampliar este card.
 
-Conclusão: validação de execução V1–V5 concluída, com integridade básica comprovada.
-O card #06 não deve ser considerado integralmente aprovado como modelagem/isolamento
-até haver tratamento ou delimitação explícita dessas pendências. A execução bem-sucedida
-não aprova o uso por múltiplas empresas. Não foram realizados testes de concorrência,
-backup/restauração, autorização por API ou uma nova execução da suíte do card #04.
-Não há entidades/repositories JPA de domínio; ddl-auto=validate não comprova ainda
-compatibilidade de mapeamentos de domínio. Trello não consultado nem alterado.
+Checklist de aceite informado pelo usuário e conferido:
+
+- [x] Organizations, users e members — V1__create_organizations_users_members.sql.
+- [x] Roles e permissions — V2__create_roles_permissions.sql.
+- [x] Settings, products e units — V3__create_settings_products_units.sql.
+- [x] Locations, balances e movements — V4__create_locations_balances_movements.sql.
+- [x] Approvals e audit_logs — V5__create_approvals_audit_logs.sql.
+- [x] Validar migrations em banco limpo — execução real, inicialmente sem tabelas,
+  com cinco entradas success=true e health 200/UP; segunda subida sem reaplicação.
+
+O checklist colado contém 11 entradas, sendo cinco atividades de criação repetidas.
+São seis critérios distintos, todos atendidos; as repetições apontam para as mesmas
+entregas. O percentual visual de 45% não foi atualizado, pois o Trello não foi alterado.
+
+Conclusão: card #06 tecnicamente concluído dentro do checklist efetivamente informado.
+A conclusão anterior condicionava o aceite a modelagem/isolamento além desse escopo
+e foi corrigida após o recebimento dos critérios. Não é necessária uma migration V6
+para atender este card. As lacunas acima continuam reais, registradas separadamente
+para evolução e devem ser tratadas antes das funcionalidades que dependem delas.
+Este aceite não aprova uso por múltiplas empresas ou segurança integral da aplicação.
+Não foram realizados testes de concorrência, backup/restauração, autorização por API
+ou uma nova execução da suíte do card #04. Não há entidades/repositories JPA de domínio;
+ddl-auto=validate não comprova ainda compatibilidade de mapeamentos de domínio.
 
 ## 5. Segurança e dependências
 
@@ -323,9 +341,11 @@ os hashes do backend e os registros do PWA. Conflitos restritos ao status e hist
 resolvidos mantendo as duas frentes. Publicação autorizada pelo usuário.
 A develop e sua referência local origin/develop estavam em 89728d9 no início
 da validação de 06/12/2026. Não houve fetch ou push nesta sessão.
-Próximo passo do backend: tratar/delimitar as pendências do card #06 antes
-de aprovar modelagem e isolamento; execução de V1–V5 já comprovada.
-Somente status e histórico serão versionados localmente, um arquivo por commit.
+Card #06 concluído tecnicamente: os seis critérios distintos do checklist foram
+atendidos. As pendências de modelagem e isolamento permanecem fora desse aceite e
+devem orientar o planejamento das próximas entregas, sem mudança de prioridades
+ou de cards no Trello nesta sessão. Somente status e histórico recebem registros
+de fechamento, em commits locais separados por arquivo; sem push.
 
 Manutenção de segurança e implementação do PWA concluídas e publicadas na branch develop.
 
