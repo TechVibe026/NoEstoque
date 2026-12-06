@@ -32,7 +32,7 @@ Nenhum código desses projetos foi integrado ao NoEstoque nesta sessão.
 
 As propostas de engenharia ainda precisam de alinhamento entre os desenvolvedores.
 
-CONTEXTO_IA.md atualizado para v0.2, incorporando procedimentos de retomada, manutenção de segurança e documentação consolidada.
+CONTEXTO_IA.md atualizado para v0.3, incorporando procedimentos de retomada, manutenção de segurança e documentação consolidada.
 
 ## 3. Estado do frontend
 
@@ -219,7 +219,7 @@ Push confirmado para origin/develop.
 
 Zero vulnerabilidades reportadas não representa garantia absoluta de segurança.
 
-## 6. Estado do PWA — implementação publicada
+## 6. Estado do PWA — card #15 tecnicamente concluído
 
 Tarefa #15 do Trello: Criar projeto Angular com PWA.
 
@@ -263,14 +263,25 @@ O http-server 14.1.1 foi instalado em ambiente temporário, fora do repositório
 
 Nenhuma proteção de integridade do Service Worker foi desativada.
 
-Pendências:
+### Validação mobile em 06/12/2026
 
-- Validar instalação e funcionamento em dispositivos móveis.
-- Validar comportamento conectado após integração com o backend.
-- Definir identidade visual definitiva do aplicativo.
-- Validar configuração de hospedagem, HTTPS e rotas em produção.
-- Avaliar experiência de atualização para o usuário.
-- Atualizar a situação da tarefa #15 no Trello.
+- Daniel validou o PWA em um Redmi Note 14 com Android. Usou o Android SDK Platform-Tools oficial, instalado fora do repositório.
+- A conexão ADB foi feita por Wi-Fi, sem cabo USB. O ADB reverse redirecionou a porta 8080 para o servidor estático local, restrito ao loopback.
+- O build de produção foi aprovado em 4,306 segundos. O PWA foi instalado pelo Chrome e abriu de forma independente pelo ícone.
+- Navegação, cadastro, busca, edição e retorno ao dashboard foram testados manualmente com sucesso.
+- O build temporário V2 foi aprovado em 3,450 segundos, em diretório separado. Daniel confirmou a atualização do aplicativo instalado sem reinstalação ou limpeza manual do cache.
+- O HTML original foi restaurado automaticamente. O Git status confirmou apenas a alteração preexistente em dashboard.scss.
+- Daniel desativou a depuração sem fio ao final. A primeira tentativa de encerrar o ADB falhou porque a variável PowerShell não estava disponível. A limpeza do ADB no computador ficou sem confirmação.
+
+Card #15 tecnicamente concluído. A atualização no Trello está pendente.
+
+Pendências nos respectivos escopos:
+
+- Hospedagem definitiva e validação de HTTPS e rotas em produção.
+- Identidade visual definitiva do aplicativo.
+- Integração com o backend, validação do comportamento conectado e demais validações finais.
+- Avaliar a experiência de atualização para o usuário em produção.
+- Atualizar a situação do card #15 no Trello.
 
 Não existe configuração de cache de dados da API no Service Worker atual.
 
@@ -296,7 +307,7 @@ Conferir Git status antes de qualquer alteração.
 ## 8. Assuntos aguardando alinhamento entre desenvolvedores
 
 - Documentação de engenharia e metodologia de desenvolvimento.
-- Procedimento de contexto compartilhado para IAs v0.2.
+- Procedimento de contexto compartilhado para IAs v0.3.
 - Utilização de StockYard-MVP e InvenTree como referências.
 - Divergências entre fluxos antigos e PRD v0.6.
 - Permissões do gerente e regras de aprovação.
@@ -314,9 +325,9 @@ Não considerar propostas técnicas automaticamente aprovadas.
 ## 9. Próximos passos
 
 Frontend:
-1. Validar instalação e funcionamento do PWA em dispositivos móveis.
+1. Revisar o card #20 e prosseguir conforme prioridades do Trello.
 2. Investigar a rolagem horizontal e revisar as alterações pendentes do dashboard.
-3. Prosseguir conforme prioridades e dependências do Trello.
+3. Planejar as validações finais do PWA nos escopos de hospedagem, identidade visual e integração.
 
 Backend e integração:
 1. Alinhar as pendências de modelagem e isolamento constatadas no card #06,
@@ -339,13 +350,13 @@ Backend: card #04 implementado, validado e versionado em sete commits separados.
 Integração dos commits remotos d7a7f2e e f60fb6c realizada por merge, preservando
 os hashes do backend e os registros do PWA. Conflitos restritos ao status e histórico
 resolvidos mantendo as duas frentes. Publicação autorizada pelo usuário.
-A develop e sua referência local origin/develop estavam em 89728d9 no início
-da validação de 06/12/2026. Não houve fetch ou push nesta sessão.
+No início da validação do backend em 06/12/2026, develop e origin/develop
+estavam em 89728d9. Não houve fetch ou push naquela etapa.
 Card #06 concluído tecnicamente: os seis critérios distintos do checklist foram
 atendidos. As pendências de modelagem e isolamento permanecem fora desse aceite e
 devem orientar o planejamento das próximas entregas, sem mudança de prioridades
-ou de cards no Trello nesta sessão. Somente status e histórico recebem registros
-de fechamento, em commits locais separados por arquivo; sem push.
+ou de cards no Trello na etapa de fechamento do #06. Os registros daquele
+fechamento foram versionados localmente em commits separados, sem push.
 
 Manutenção de segurança e implementação do PWA concluídas e publicadas na branch develop.
 
@@ -359,9 +370,11 @@ Build de produção aprovado, quatro testes aprovados e auditoria npm sem vulner
 
 Instalação no Windows e atualização pelo Service Worker validadas.
 
-A instalação em dispositivos móveis permanece pendente.
+Daniel sincronizou a develop por fast-forward, integrando 12 commits remotos de f60fb6c até e81648f. O trabalho do João e a alteração local em dashboard.scss foram preservados. Os cards #04 e #06 estão tecnicamente concluídos conforme os registros existentes.
 
-Retomar a validação mobile e a revisão do dashboard conforme prioridades do Trello.
+A instalação, a abertura independente e a atualização do PWA foram validadas no Redmi Note 14. O card #15 está tecnicamente concluído e aguarda atualização no Trello.
+
+Próximo passo proposto: revisar o card #20 e prosseguir conforme prioridades do Trello.
 
 Existe uma alteração local não commitada no dashboard.scss, no ambiente de Daniel. Investigar a rolagem horizontal antes de modificar ou descartar essa alteração.
 

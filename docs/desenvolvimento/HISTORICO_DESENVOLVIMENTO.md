@@ -618,3 +618,30 @@ empresas. Não foi criada uma V6 ou ampliado o escopo para fechar este card.
 - V1–V5, configurações, frontend/PWA e trabalho do Daniel preservados.
 - Sem push, force-push, consulta ou alteração no Trello. O fechamento aqui é técnico;
   a marcação administrativa do card/checklist permanece fora desta execução.
+
+
+## 06/12/2026 — Daniel — Sincronização e validação mobile do card #15
+
+### Sincronização do repositório
+
+Daniel sincronizou a develop por fast-forward, integrando 12 commits remotos de f60fb6c até e81648f. O trabalho do João e a alteração local em dashboard.scss foram preservados. Os cards #04 e #06 estão tecnicamente concluídos conforme os registros existentes.
+
+### Card #15 — Angular PWA
+
+- Daniel validou o PWA em um Redmi Note 14 com Android. Usou o Android SDK Platform-Tools oficial, instalado fora do repositório.
+- A conexão ADB foi feita por Wi-Fi, sem cabo USB. O ADB reverse redirecionou a porta 8080 para o servidor estático local, restrito ao loopback.
+- O build de produção foi aprovado em 4,306 segundos. O PWA foi instalado pelo Chrome e abriu de forma independente pelo ícone.
+- Navegação, cadastro, busca, edição e retorno ao dashboard foram testados manualmente com sucesso.
+- O build temporário V2 foi aprovado em 3,450 segundos, em diretório separado. Daniel confirmou a atualização do aplicativo instalado sem reinstalação ou limpeza manual do cache.
+- O HTML original foi restaurado automaticamente. O Git status confirmou apenas a alteração preexistente em dashboard.scss.
+- Daniel desativou a depuração sem fio ao final. A primeira tentativa de encerrar o ADB falhou porque a variável PowerShell não estava disponível. A limpeza do ADB no computador ficou sem confirmação.
+
+Card #15 tecnicamente concluído. A atualização no Trello está pendente.
+
+Hospedagem definitiva, HTTPS de produção, identidade visual definitiva, integração com o backend e validações finais permanecem pendentes em seus respectivos escopos.
+
+### Documentação e retomada
+
+- STATUS_ATUAL.md passou a apontar para o CONTEXTO_IA.md v0.3 e consolida o estado do PWA, os próximos passos e o ponto de retomada.
+- As informações do backend, as pendências de modelagem, segurança e isolamento e os dois stashes existentes foram preservados.
+- Próximo passo proposto: revisar o card #20 e prosseguir conforme prioridades do Trello.
