@@ -78,10 +78,10 @@ Ainda é necessário validar e alinhar:
 - Isolamento de dados por empresa.
 - Contratos de API.
 
-Card #06 concluído tecnicamente em 06/12/2026 conforme checklist fornecido pelo
-usuário: cinco migrations iniciais e validação em banco limpo. Último registro
-conhecido do #5: em revisão. Trello não consultado nem alterado; o estado visual
-dos cards e checklists não foi atualizado por esta sessão.
+Cards #05 e #06 concluídos tecnicamente em 06/12/2026 no escopo informado:
+configuração PostgreSQL/Flyway, ambiente local, exemplo sem credenciais, cinco
+migrations iniciais e validação em banco limpo. Trello não consultado nem alterado
+nesta conclusão; o estado visual dos cards/checklists não foi atualizado.
 
 Autenticação, catálogo persistente e motor de estoque não estão confirmados como concluídos.
 
@@ -127,6 +127,44 @@ o usuário autorizou a integração dos commits do PWA e o push pelo assistente.
 Trello permanece sem alterações; este documento e o histórico registram a entrega.
 Execução das migrations foi validada em 06/12/2026 no escopo do card #06;
 a integração funcional com persistência continua pendente.
+
+### Card #05 — concluído tecnicamente em 06/12/2026
+
+Conexão PostgreSQL/Flyway já implementada em 80a4201. A configuração dev mantém
+`spring.datasource.password=${POSTGRES_PASSWORD}`, sem senha fixa. Não houve
+alteração no pom.xml, profiles, código Java ou migrations V1–V5.
+
+Complementação do ambiente local:
+- `backend/application-local.properties.example`: referência versionada com
+  PostgreSQL local, senha por variável, Hibernate validate, Flyway habilitado e
+  servidor restrito a 127.0.0.1. A cópia real não contém a senha.
+- `backend/README.md`: pré-requisitos, criação dos bancos, leitura protegida da
+  credencial, conexão psql, carga explícita do exemplo, execução, health,
+  histórico Flyway e remoção das variáveis de sessão.
+- `.gitignore`: conteúdo e regras preservados, codificação corrigida de UTF-16
+  para UTF-8. Antes, git check-ignore não reconhecia as regras de ambiente local;
+  após a correção, .env, .env.production e application-local.properties/yml são
+  ignorados, enquanto o arquivo .example continua versionável.
+
+Validações:
+- Exemplo copiado para application-local.properties em cópia temporária do backend,
+  fontes/pom comparados por SHA-256; carregado explicitamente por
+  SPRING_CONFIG_ADDITIONAL_LOCATION com profile dev e POSTGRES_PASSWORD na sessão.
+  Nenhum SPRING_DATASOURCE_PASSWORD foi usado para substituir o placeholder.
+- Maven offline; conexão a noestoque_test; Flyway validou cinco migrations,
+  versão 5, sem reaplicação; health HTTP 200/UP em 127.0.0.1:18085.
+- Processo de teste encerrado. A saída não zero do Maven corresponde ao encerramento
+  intencional do processo Java, depois da inicialização e do health comprovados.
+- Seis blocos PowerShell do guia passaram pela análise de sintaxe; regras de
+  exclusão verificadas com git check-ignore e conteúdo do exemplo revisado.
+- O aceite de migrations em banco limpo reutiliza a execução real do card #06
+  nesta data: banco inicialmente vazio, V1–V5 aplicadas e success=true nas cinco
+  entradas. Este teste adicional do exemplo não recriou ou limpou o banco.
+
+Aceite do #05 atendido. A configuração é de desenvolvimento local; autorização,
+isolamento entre empresas e configuração de produção continuam com validações
+próprias. Frontend/PWA e trabalho do Daniel preservados. Cinco arquivos alterados,
+um commit por arquivo; sem push nem mudança no Trello nesta etapa.
 
 ### Card #06 — concluído tecnicamente em 06/12/2026
 
@@ -339,13 +377,16 @@ Backend: card #04 implementado, validado e versionado em sete commits separados.
 Integração dos commits remotos d7a7f2e e f60fb6c realizada por merge, preservando
 os hashes do backend e os registros do PWA. Conflitos restritos ao status e histórico
 resolvidos mantendo as duas frentes. Publicação autorizada pelo usuário.
-A develop e sua referência local origin/develop estavam em 89728d9 no início
-da validação de 06/12/2026. Não houve fetch ou push nesta sessão.
+Os quatro commits de validação/fechamento do #06 foram publicados pelo usuário,
+com push de 89728d9 para e81648f confirmado. A etapa do #05 começou em e81648f,
+develop limpa e alinhada à referência local origin/develop. Os commits do #05
+permanecem locais; não houve fetch ou push nesta etapa.
 Card #06 concluído tecnicamente: os seis critérios distintos do checklist foram
 atendidos. As pendências de modelagem e isolamento permanecem fora desse aceite e
 devem orientar o planejamento das próximas entregas, sem mudança de prioridades
-ou de cards no Trello nesta sessão. Somente status e histórico recebem registros
-de fechamento, em commits locais separados por arquivo; sem push.
+ou de cards no Trello nesta sessão. O card #05 também está concluído: exemplo,
+guia do backend e correção da codificação do .gitignore validados; registros em
+status/histórico. Cada arquivo recebe commit local próprio, sem push.
 
 Manutenção de segurança e implementação do PWA concluídas e publicadas na branch develop.
 
