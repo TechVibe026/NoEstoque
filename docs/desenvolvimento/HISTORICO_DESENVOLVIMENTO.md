@@ -479,3 +479,92 @@ e do PWA preservados. CONTEXTO_IA.md v0.3 e frontend recebidos do remoto sem edi
 Código do backend permanece idêntico à versão com build, 15 testes e smoke test aprovados.
 Não houve force-push, rebase, alteração de migrations ou atualização no Trello.
 A publicação será verificada pela igualdade dos hashes local e remoto após o push.
+
+
+## 06/12/2026 — Validação do card #06: PostgreSQL e migrations V1–V5
+
+### Escopo e preparação
+
+Branch develop, árvore inicialmente limpa, HEAD e referência local origin/develop
+em 89728d9. Destino configurado: https://github.com/TechVibe026/NoEstoque.git.
+Sem fetch, push ou operações no Trello. Frontend, PWA, stashes e trabalho do Daniel
+preservados. Nenhum AGENTS.md encontrado nos caminhos aplicáveis.
+
+Fontes do backend e pom.xml copiados para área temporária fora do repositório;
+fontes comparados por SHA-256. A credencial fornecida foi carregada em memória,
+passada pelo ambiente dos processos filhos e não inserida nos comandos, arquivos
+de configuração, documentos, logs de execução da validação ou commits.
+
+### Conexão e inicialização
+
+- psql -X -w, host localhost, usuário postgres, banco noestoque_test,
+  ON_ERROR_STOP=1. SELECT current_database()/current_user() confirmou o destino.
+- PostgreSQL 17.11. Schema public inicialmente sem tabelas.
+- pg_hba_file_rules mostrou scram-sha-256 para regras locais e loopback, sem erro.
+- Maven 3.9.16 offline, Java 22.0.2 compilando release 21, Spring Boot 4.1.1.
+  Execução equivalente a mvn -o spring-boot:run -Dspring-boot.run.profiles=dev.
+- SPRING_DATASOURCE_URL apontou exclusivamente para
+  jdbc:postgresql://localhost:5432/noestoque_test; servidor 127.0.0.1:18086.
+- Flyway validou cinco migrations e aplicou V1–V5; aplicação iniciou e health
+  /api/v1/health respondeu HTTP 200 com status UP.
+- Nova inicialização validou os mesmos cinco checksums, reconheceu versão 5
+  e informou que nenhuma migration era necessária; health novamente 200/UP.
+- Encerramento explícito dos processos Java após os testes. A tentativa inicial
+  de taskkill foi negada pelo ambiente; Stop-Process funcionou. Maven reportou
+  falha por término forçado (exit -1), depois de ambas as inicializações terem
+  sido comprovadas. Isso não foi interpretado como falha de migration.
+
+### Histórico Flyway e estrutura
+
+| Versão | Checksum | Resultado |
+|---|---:|---|
+| 1 | 682556165 | success=true |
+| 2 | -1947088533 | success=true |
+| 3 | 1736564512 | success=true |
+| 4 | 136103541 | success=true |
+| 5 | -187612346 | success=true |
+
+Tabelas de domínio: organizations, users, organization_members, roles, permissions,
+role_permissions, organization_settings, units, products, locations, stock_balances,
+stock_movements, approvals e audit_logs; mais flyway_schema_history.
+No domínio: 14 PK, 19 FK, nove UNIQUE, cinco CHECK; todas validadas no catálogo.
+Seeds: dois roles, oito permissions, cinco units; role_permissions sem linhas.
+
+### Testes e divergências
+
+Onze rejeições esperadas confirmadas por SQLSTATE e nome exato da constraint:
+PK duplicada; FK inexistente; SKU repetido na mesma empresa; membro repetido;
+saldo repetido; mínimo negativo; saldo negativo; movimento zero; movimento
+negativo; tipo de movimento inválido; estado de aprovação inválido.
+SKU igual em empresas diferentes foi aceito como previsto.
+
+Provas de lacunas realizadas por SQL em transação, sem simular proteção na API:
+- Saldo com produto A/local B e movimento B/produto A/local A foram aceitos.
+- Aprovação e auditoria da empresa B aceitaram usuário vinculado somente a A.
+- APPROVED sem reviewed_at e perfil de membro INVALID foram aceitos.
+- Unidade UN aceitou fração e NUMERIC(15,3) arredondou 1.23456 para 1.235.
+- Uma empresa aceitou dois locais de estoque.
+
+Todas as fixtures usaram IDs explícitos e foram desfeitas por ROLLBACK, incluindo
+a função temporária de teste. Contagens posteriores: zero nas dez tabelas
+operacionais; apenas schema/Flyway e seeds originais permaneceram.
+
+Revisão estática adicional: ausência de RLS, de MANAGER no seed e de associações
+role_permissions; perfil de membro sem FK/CHECK; referências entity_id sem FK;
+ausência de vínculo aprovação–movimento; CASCADE/SET NULL com risco de perda de
+histórico/autoria. Diferenças da modelagem conceitual (contagem, idempotência,
+precisão e demais campos) registradas para alinhamento, sem implementação.
+
+### Conclusão, limitações e versionamento
+
+Execução V1–V5 e integridade básica aprovadas. Fechamento integral do card #06
+como modelagem/isolamento permanece pendente do tratamento ou delimitação
+explícita das divergências. Não considerar a aplicação pronta para múltiplas
+empresas. Não houve testes de concorrência, backup/restauração, autorização por
+API nem nova execução da suíte do card #04. Sem entidades/repositories de domínio,
+ddl-auto=validate não comprova a compatibilidade de futuros mapeamentos JPA.
+
+Nenhuma migration, código, configuração ou frontend alterado. Atualização apenas
+de STATUS_ATUAL.md e deste HISTORICO_DESENVOLVIMENTO.md, em commits separados,
+após conferir develop, status, diff, destino e ausência de segredos/arquivos sensíveis.
+Commits locais; nenhum push ou force-push. Trello permanece sem alterações.
