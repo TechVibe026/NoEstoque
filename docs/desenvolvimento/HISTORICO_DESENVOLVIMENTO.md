@@ -568,3 +568,53 @@ Nenhuma migration, código, configuração ou frontend alterado. Atualização a
 de STATUS_ATUAL.md e deste HISTORICO_DESENVOLVIMENTO.md, em commits separados,
 após conferir develop, status, diff, destino e ausência de segredos/arquivos sensíveis.
 Commits locais; nenhum push ou force-push. Trello permanece sem alterações.
+
+
+## 06/12/2026 — Fechamento técnico do card #06 conforme checklist informado
+
+O usuário forneceu o checklist real após a validação das migrations. Ele exige
+cinco grupos de tabelas e a validação em banco limpo. As atividades de criação
+aparecem duas vezes: 11 entradas correspondem a seis critérios distintos.
+
+### Aceite por critério
+
+| Critério | Entrega/evidência | Resultado |
+|---|---|---|
+| Organizations, users e members | V1__create_organizations_users_members.sql | Atendido |
+| Roles e permissions | V2__create_roles_permissions.sql | Atendido |
+| Settings, products e units | V3__create_settings_products_units.sql | Atendido |
+| Locations, balances e movements | V4__create_locations_balances_movements.sql | Atendido |
+| Approvals e audit_logs | V5__create_approvals_audit_logs.sql | Atendido |
+| Validar migrations em banco limpo | Banco noestoque_test inicialmente vazio; V1–V5 aplicadas com success=true, health 200/UP e nova inicialização sem reaplicação | Atendido |
+
+As cinco entradas repetidas são atendidas pelos mesmos arquivos e evidências.
+O percentual visual de 45% é do checklist fornecido; não representa uma medição
+dos testes executados e não foi alterado, pois não houve operação no Trello.
+
+### Correção da conclusão anterior
+
+Card #06 concluído tecnicamente no escopo informado. A conclusão anterior havia
+condicionado o encerramento a garantias de modelagem/isolamento que não constam
+desse checklist. Este registro substitui essa condição de aceite, preservando
+o histórico das verificações e todas as lacunas encontradas.
+
+Isolamento entre empresas, autorização/perfis, política de quantidades/unidades,
+unicidade de local, rastreabilidade de aprovações e retenção de histórico continuam
+como pendências de evolução separadas. Não foram corrigidas nem declaradas seguras.
+Devem ser tratadas antes das funcionalidades dependentes e da operação com várias
+empresas. Não foi criada uma V6 ou ampliado o escopo para fechar este card.
+
+### Verificação desta etapa e versionamento
+
+- Início na develop, HEAD 4502049, árvore limpa, dois commits locais à frente da
+  referência origin/develop. Sem fetch ou push.
+- Arquivos V1–V5 presentes; nenhuma alteração em backend/frontend desde 89728d9.
+- Consulta atual confirmou cinco migrations, todas com success=true, versão 5,
+  e zero outras conexões no banco noestoque_test.
+- Evidência de banco vazio, health e 11 testes negativos reaproveitada da validação
+  real desta data, sem reaplicar migrations ou afirmar nova execução desses testes.
+- Alterados somente STATUS_ATUAL.md e HISTORICO_DESENVOLVIMENTO.md, um commit por
+  arquivo, após revisão de develop, status, diff, destino, arquivos sensíveis e segredos.
+- V1–V5, configurações, frontend/PWA e trabalho do Daniel preservados.
+- Sem push, force-push, consulta ou alteração no Trello. O fechamento aqui é técnico;
+  a marcação administrativa do card/checklist permanece fora desta execução.
