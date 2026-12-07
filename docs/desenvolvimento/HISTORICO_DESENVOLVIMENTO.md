@@ -1,4 +1,4 @@
-﻿# NoEstoque — Histórico de desenvolvimento
+# NoEstoque — Histórico de desenvolvimento
 
 Registro acumulativo iniciado em 01/12/2026. Não é um histórico completo de todos os commits anteriores; consultar Git para isso. Acrescentar entradas sem apagar registros anteriores.
 
@@ -680,3 +680,34 @@ Configuração original 80a4201 inspecionada: driver PostgreSQL e módulos Flywa
 Card #05 tecnicamente concluído, incluindo o exemplo e as instruções locais antes ausentes. Não houve alteração de migrations, código Java, pom.xml, profiles, frontend/PWA ou trabalho do Daniel; não foi criada V6. Pendências de integridade, autorização e operação em produção permanecem separadas deste aceite.
 
 Cinco arquivos, cinco commits locais, sempre conferindo develop, status, diff do arquivo, destino, arquivos sensíveis e segredos antes de cada commit. Nenhum push, force-push ou operação no Trello nesta etapa. Credencial real ausente dos arquivos preparados, logs de execução e commits. Não foi executada novamente a suíte do #04.
+
+## 06/12/2026 — Daniel — Validação da identidade visual
+
+### Card #16 — Identidade visual e tokens
+
+Validação realizada por Daniel em 06/12/2026:
+
+- Revisão dos tokens globais, estilos do layout, Dashboard e Produtos.
+- Consistência visual entre as telas existentes.
+- Dashboard validado visualmente em desktop e mobile.
+- Overflow horizontal investigado e correção validada.
+- box-sizing: border-box confirmado no HEAD da develop.
+- Menu mobile e navegação testados.
+- Cadastro, edição, detalhes, busca e filtros testados no mobile.
+- Navegação por teclado, foco visível e mensagens de validação testados.
+- Build de produção aprovado em 3,344 segundos.
+- Bundle inicial de 293,44 kB, com transferência estimada de 75 kB.
+- Três arquivos de teste e quatro testes automatizados aprovados.
+- git diff --check sem erros.
+
+A identidade visual existente foi preservada.
+
+Não foi realizada auditoria completa de contraste ou acessibilidade.
+
+Pendência: formalizar com a equipe a decisão sobre o logo oficial.
+
+Proposta: manter a identidade provisória e planejar o logo definitivo separadamente.
+
+As validações de Produtos também contribuem para o card #20, cujo aceite completo permanece pendente.
+
+Foi identificada uma divergência na classificação de estoque baixo entre Dashboard e Produtos. Conferir a regra de negócio antes de corrigir.

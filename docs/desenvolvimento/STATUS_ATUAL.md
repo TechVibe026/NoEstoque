@@ -1,4 +1,4 @@
-﻿# NoEstoque — Status atual
+# NoEstoque — Status atual
 
 Atualização: 06/12/2026 | Branch develop
 
@@ -53,6 +53,36 @@ Os dados ainda são demonstrativos.
 Integração com backend não confirmada.
 
 Dashboard e catálogo apresentam informações demonstrativas que ainda precisam ser unificadas futuramente.
+
+
+### Card #16 — Identidade visual e tokens
+
+Validação realizada por Daniel em 06/12/2026:
+
+- Revisão dos tokens globais, estilos do layout, Dashboard e Produtos.
+- Consistência visual entre as telas existentes.
+- Dashboard validado visualmente em desktop e mobile.
+- Overflow horizontal investigado e correção validada.
+- box-sizing: border-box confirmado no HEAD da develop.
+- Menu mobile e navegação testados.
+- Cadastro, edição, detalhes, busca e filtros testados no mobile.
+- Navegação por teclado, foco visível e mensagens de validação testados.
+- Build de produção aprovado em 3,344 segundos.
+- Bundle inicial de 293,44 kB, com transferência estimada de 75 kB.
+- Três arquivos de teste e quatro testes automatizados aprovados.
+- git diff --check sem erros.
+
+A identidade visual existente foi preservada.
+
+Não foi realizada auditoria completa de contraste ou acessibilidade.
+
+Pendência: formalizar com a equipe a decisão sobre o logo oficial.
+
+Proposta: manter a identidade provisória e planejar o logo definitivo separadamente.
+
+As validações de Produtos também contribuem para o card #20, cujo aceite completo permanece pendente.
+
+Foi identificada uma divergência na classificação de estoque baixo entre Dashboard e Produtos. Conferir a regra de negócio antes de corrigir.
 
 ## 4. Estado do backend
 
@@ -311,7 +341,7 @@ Nenhuma proteção de integridade do Service Worker foi desativada.
 - O HTML original foi restaurado automaticamente. O Git status confirmou apenas a alteração preexistente em dashboard.scss.
 - Daniel desativou a depuração sem fio ao final. A primeira tentativa de encerrar o ADB falhou porque a variável PowerShell não estava disponível. A limpeza do ADB no computador ficou sem confirmação.
 
-Card #15 tecnicamente concluído. A atualização no Trello está pendente.
+Card #15 tecnicamente concluído e marcado como concluído no Trello.
 
 Pendências nos respectivos escopos:
 
@@ -319,7 +349,7 @@ Pendências nos respectivos escopos:
 - Identidade visual definitiva do aplicativo.
 - Integração com o backend, validação do comportamento conectado e demais validações finais.
 - Avaliar a experiência de atualização para o usuário em produção.
-- Atualizar a situação do card #15 no Trello.
+- Card #15 atualizado e concluído no Trello.
 
 Não existe configuração de cache de dados da API no Service Worker atual.
 
@@ -327,7 +357,7 @@ Não implementar movimentações de estoque offline na V1.
 
 A alteração local em frontend/src/app/pages/dashboard/dashboard.scss foi preservada e não entrou no commit do PWA.
 
-A rolagem horizontal identificada no dashboard deverá ser investigada separadamente.
+A rolagem horizontal do dashboard foi investigada e a correção validada visualmente em 06/12/2026.
 
 
 
@@ -364,7 +394,7 @@ Não considerar propostas técnicas automaticamente aprovadas.
 
 Frontend:
 1. Revisar o card #20 e prosseguir conforme prioridades do Trello.
-2. Investigar a rolagem horizontal e revisar as alterações pendentes do dashboard.
+2. Finalizar a revisão do card #16 e formalizar a decisão sobre o logo oficial.
 3. Planejar as validações finais do PWA nos escopos de hospedagem, identidade visual e integração.
 
 Backend e integração:
@@ -416,11 +446,11 @@ Instalação no Windows e atualização pelo Service Worker validadas.
 
 Daniel sincronizou a develop por fast-forward, integrando 12 commits remotos de f60fb6c até e81648f. O trabalho do João e a alteração local em dashboard.scss foram preservados. Os cards #04 e #06 estão tecnicamente concluídos conforme os registros existentes.
 
-A instalação, a abertura independente e a atualização do PWA foram validadas no Redmi Note 14. O card #15 está tecnicamente concluído e aguarda atualização no Trello.
+A instalação, a abertura independente e a atualização do PWA foram validadas no Redmi Note 14. O card #15 está tecnicamente concluído e encerrado no Trello.
 
 Próximo passo proposto: revisar o card #20 e prosseguir conforme prioridades do Trello.
 
-Existe uma alteração local não commitada no dashboard.scss, no ambiente de Daniel. Investigar a rolagem horizontal antes de modificar ou descartar essa alteração.
+A revisão do dashboard.scss confirmou que o box-sizing: border-box já consta no HEAD. O diff local apresenta apenas a remoção de duas linhas em branco.
 
 Consultar CONTEXTO_IA.md, histórico recente, Trello e código antes de iniciar alterações.
 
