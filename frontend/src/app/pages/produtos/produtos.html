@@ -317,19 +317,10 @@
                     [attr.aria-valuemin]="0"
                     [attr.aria-valuemax]="100"
                     [attr.aria-valuenow]="nivelEstoque(produto)"
-                    [class.estoque-barra--baixo]="
-                      produto.ativo &&
-                      produto.estoque > 0 &&
-                      produto.estoque <= produto.estoqueMinimo
-                    "
-                    [class.estoque-barra--zerado]="
-                      produto.ativo && produto.estoque === 0
-                    "
-                    [class.estoque-barra--adequado]="
-                      produto.ativo &&
-                      produto.estoque > produto.estoqueMinimo
-                    "
-                    [class.estoque-barra--inativo]="!produto.ativo"
+                    [class.estoque-barra--baixo]="situacaoEstoque(produto) === 'baixo'"
+                    [class.estoque-barra--zerado]="situacaoEstoque(produto) === 'zerado'"
+                    [class.estoque-barra--adequado]="situacaoEstoque(produto) === 'adequado'"
+                    [class.estoque-barra--inativo]="situacaoEstoque(produto) === 'inativo'"
                   >
                     <span [style.width.%]="nivelEstoque(produto)"></span>
                   </div>
@@ -338,14 +329,19 @@
                 <td class="col-minimo">{{ produto.estoqueMinimo }}</td>
 
                 <td class="col-status">
-                  @if (!produto.ativo) {
-                    <span class="status status-inativo">Inativo</span>
-                  } @else if (produto.estoque === 0) {
-                    <span class="status status-zerado">Sem estoque</span>
-                  } @else if (produto.estoque <= produto.estoqueMinimo) {
-                    <span class="status status-baixo">Estoque baixo</span>
-                  } @else {
-                    <span class="status status-adequado">Estoque adequado</span>
+                  @switch (situacaoEstoque(produto)) {
+                    @case ('inativo') {
+                      <span class="status status-inativo">Inativo</span>
+                    }
+                    @case ('zerado') {
+                      <span class="status status-zerado">Sem estoque</span>
+                    }
+                    @case ('baixo') {
+                      <span class="status status-baixo">Estoque baixo</span>
+                    }
+                    @case ('adequado') {
+                      <span class="status status-adequado">Estoque adequado</span>
+                    }
                   }
                 </td>
 

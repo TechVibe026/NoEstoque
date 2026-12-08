@@ -1,14 +1,14 @@
 import { ChangeDetectorRef, Component, ElementRef, inject, ViewChild } from '@angular/core';
 
-interface Produto {
-  nome: string;
-  sku: string;
-  estoque: number;
-  estoqueMinimo: number;
-  categoria: string;
-  unidade: string;
-  ativo: boolean;
-}
+import {
+  classificarEstoque,
+  SituacaoEstoque,
+} from '../../core/estoque/classificacao-estoque';
+
+import { Produto } from '../../core/estoque/produto.models';
+import { criarProdutosDemo } from '../../core/estoque/produtos-demo';
+
+
 
 @Component({
   imports: [],
@@ -32,64 +32,13 @@ export class Produtos {
     estoqueMinimo: 0,
   };
 
- produtos: Produto[] = [
-  {
-    nome: 'Arroz 5kg',
-    sku: 'ARR-001',
-    categoria: 'Alimentos',
-    unidade: 'UN',
-    estoque: 12,
-    estoqueMinimo: 5,
-    ativo: true,
-  },
-  {
-    nome: 'Feijão 1kg',
-    sku: 'FEI-002',
-    categoria: 'Alimentos',
-    unidade: 'UN',
-    estoque: 8,
-    estoqueMinimo: 10,
-    ativo: true,
-  },
-  {
-    nome: 'Café 500g',
-    sku: 'CAF-003',
-    categoria: 'Bebidas',
-    unidade: 'UN',
-    estoque: 20,
-    estoqueMinimo: 8,
-    ativo: true,
-  },
-  {
-    nome: 'Açúcar 1kg',
-    sku: 'ACU-004',
-    categoria: 'Alimentos',
-    unidade: 'UN',
-    estoque: 0,
-    estoqueMinimo: 6,
-    ativo: true,
-  },
-  {
-    nome: 'Óleo de soja 900ml',
-    sku: 'OLE-005',
-    categoria: 'Alimentos',
-    unidade: 'UN',
-    estoque: 5,
-    estoqueMinimo: 5,
-    ativo: true,
-  },
-  {
-    nome: 'Detergente 500ml',
-    sku: 'DET-006',
-    categoria: 'Limpeza',
-    unidade: 'UN',
-    estoque: 18,
-    estoqueMinimo: 7,
-    ativo: true,
-  },
-];
+produtos: Produto[] = criarProdutosDemo();
 
-  filtroStatus: 'todos' | 'adequado' | 'baixo' | 'zerado' | 'inativo' = 'todos';
+  filtroStatus: 'todos' | SituacaoEstoque = 'todos';
+
+  situacaoEstoque(produto: Produto): SituacaoEstoque {
+    return classificarEstoque(produto);
+  }
 
   get produtosFiltrados(): Produto[] {
     const termo = this.termoBusca.toLowerCase().trim();
@@ -103,54 +52,32 @@ export class Produtos {
         return false;
       }
 
-      switch (this.filtroStatus) {
-        case 'todos':
-          return true;
-
-        case 'adequado':
-          return produto.ativo && produto.estoque > produto.estoqueMinimo;
-
-        case 'baixo':
-          return (
-            produto.ativo &&
-            produto.estoque > 0 &&
-            produto.estoque <= produto.estoqueMinimo
-          );
-
-        case 'zerado':
-          return produto.ativo && produto.estoque === 0;
-
-        case 'inativo':
-          return !produto.ativo;
-
-        default:
-          return false;
-      }
+      return (
+        this.filtroStatus === 'todos' ||
+        this.situacaoEstoque(produto) === this.filtroStatus
+      );
     });
   }
 
-// Total de produtos cadastrados, incluindo os inativos.
-get totalProdutos(): number {
-  return this.produtos.length;
-}
+  // Total de produtos cadastrados, incluindo os inativos.
+  get totalProdutos(): number {
+    return this.produtos.length;
+  }
 
-// Produtos ativos que precisam de reposição.
-// Estoque zerado é contado separadamente.
-get totalEstoqueBaixo(): number {
-  return this.produtos.filter(
-    (produto) =>
-      produto.ativo &&
-      produto.estoque > 0 &&
-      produto.estoque <= produto.estoqueMinimo
-  ).length;
-}
+  // Produtos ativos com estoque baixo.
+  get totalEstoqueBaixo(): number {
+    return this.produtos.filter(
+      (produto) => this.situacaoEstoque(produto) === 'baixo',
+    ).length;
+  }
 
-// Produtos ativos sem nenhuma unidade disponível.
-get totalSemEstoque(): number {
-  return this.produtos.filter(
-    (produto) => produto.ativo && produto.estoque === 0
-  ).length;
-}
+  // Produtos ativos com estoque zerado.
+  get totalSemEstoque(): number {
+    return this.produtos.filter(
+      (produto) => this.situacaoEstoque(produto) === 'zerado',
+    ).length;
+  }
+
 
 // Barra que compara o estoque atual com o mínimo.
 // O preenchimento fica limitado a 100%.

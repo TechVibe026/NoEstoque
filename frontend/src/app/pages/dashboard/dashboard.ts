@@ -1,12 +1,12 @@
-
 import { Component } from '@angular/core';
 
-interface ProdutoResumo {
-  nome: string;
-  sku: string;
-  estoque: number;
-  estoqueMinimo: number;
-}
+import {
+  classificarEstoque,
+  SituacaoEstoque,
+} from '../../core/estoque/classificacao-estoque';
+
+import { Produto } from '../../core/estoque/produto.models';
+import { criarProdutosDemo } from '../../core/estoque/produtos-demo';
 
 @Component({
   selector: 'app-dashboard',
@@ -15,44 +15,11 @@ interface ProdutoResumo {
   styleUrl: './dashboard.scss',
 })
 export class Dashboard {
-  readonly produtos: ProdutoResumo[] = [
-    {
-      nome: 'Arroz 5kg',
-      sku: 'ARR-001',
-      estoque: 18,
-      estoqueMinimo: 10,
-    },
-    {
-      nome: 'Feijão 1kg',
-      sku: 'FEI-002',
-      estoque: 6,
-      estoqueMinimo: 12,
-    },
-    {
-      nome: 'Café 500g',
-      sku: 'CAF-003',
-      estoque: 0,
-      estoqueMinimo: 8,
-    },
-    {
-      nome: 'Açúcar 1kg',
-      sku: 'ACU-004',
-      estoque: 22,
-      estoqueMinimo: 10,
-    },
-    {
-      nome: 'Óleo de soja 900ml',
-      sku: 'OLE-005',
-      estoque: 4,
-      estoqueMinimo: 10,
-    },
-    {
-      nome: 'Detergente 500ml',
-      sku: 'DET-006',
-      estoque: 30,
-      estoqueMinimo: 10,
-    },
-  ];
+  readonly produtos: Produto[] = criarProdutosDemo();
+
+  situacaoEstoque(produto: Produto): SituacaoEstoque {
+    return classificarEstoque(produto);
+  }
 
   get totalProdutos(): number {
     return this.produtos.length;
@@ -60,23 +27,21 @@ export class Dashboard {
 
   get totalEstoqueBaixo(): number {
     return this.produtos.filter(
-      (produto) =>
-        produto.estoque > 0 &&
-        produto.estoque <= produto.estoqueMinimo,
+      (produto) => this.situacaoEstoque(produto) === 'baixo',
     ).length;
   }
 
   get totalSemEstoque(): number {
     return this.produtos.filter(
-      (produto) => produto.estoque === 0,
+      (produto) => this.situacaoEstoque(produto) === 'zerado',
     ).length;
   }
 
-  get produtosCriticos(): ProdutoResumo[] {
-    return this.produtos.filter(
-      (produto) =>
-        produto.estoque === 0 ||
-        produto.estoque <= produto.estoqueMinimo,
-    );
+  get produtosCriticos(): Produto[] {
+    return this.produtos.filter((produto) => {
+      const situacao = this.situacaoEstoque(produto);
+
+      return situacao === 'baixo' || situacao === 'zerado';
+    });
   }
 }

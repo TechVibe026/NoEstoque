@@ -24,7 +24,7 @@
       <strong class="indicador-valor indicador-alerta">
         {{ totalEstoqueBaixo }}
       </strong>
-      <span class="indicador-detalhe">Produtos abaixo do mínimo</span>
+      <span class="indicador-detalhe">Produtos no mínimo ou abaixo, com saldo positivo</span>
     </article>
 
     <article class="indicador">
@@ -56,15 +56,15 @@
               </div>
 
               <div class="critico-saldo">
-                <strong>{{ produto.estoque }}</strong>
-                <span>Mín. {{ produto.estoqueMinimo }}</span>
+                <strong>{{ produto.estoque }} {{ produto.unidade }}</strong>
+                <span>Mín. {{ produto.estoqueMinimo }} {{ produto.unidade }}</span>
               </div>
 
               <span
                 class="critico-status"
-                [class.critico-status-zerado]="produto.estoque === 0"
+                [class.critico-status-zerado]="situacaoEstoque(produto) === 'zerado'"
               >
-                {{ produto.estoque === 0 ? 'Zerado' : 'Baixo' }}
+                {{ situacaoEstoque(produto) === 'zerado' ? 'Zerado' : 'Baixo' }}
               </span>
             </li>
           }
