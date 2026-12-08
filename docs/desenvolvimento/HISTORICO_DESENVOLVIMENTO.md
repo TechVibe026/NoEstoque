@@ -620,68 +620,94 @@ empresas. Não foi criada uma V6 ou ampliado o escopo para fechar este card.
   a marcação administrativa do card/checklist permanece fora desta execução.
 
 
+## 06/12/2026 — Daniel — Sincronização e validação mobile do card #15
+
+### Sincronização do repositório
+
+Daniel sincronizou a develop por fast-forward, integrando 12 commits remotos de f60fb6c até e81648f. O trabalho do João e a alteração local em dashboard.scss foram preservados. Os cards #04 e #06 estão tecnicamente concluídos conforme os registros existentes.
+
+### Card #15 — Angular PWA
+
+- Daniel validou o PWA em um Redmi Note 14 com Android. Usou o Android SDK Platform-Tools oficial, instalado fora do repositório.
+- A conexão ADB foi feita por Wi-Fi, sem cabo USB. O ADB reverse redirecionou a porta 8080 para o servidor estático local, restrito ao loopback.
+- O build de produção foi aprovado em 4,306 segundos. O PWA foi instalado pelo Chrome e abriu de forma independente pelo ícone.
+- Navegação, cadastro, busca, edição e retorno ao dashboard foram testados manualmente com sucesso.
+- O build temporário V2 foi aprovado em 3,450 segundos, em diretório separado. Daniel confirmou a atualização do aplicativo instalado sem reinstalação ou limpeza manual do cache.
+- O HTML original foi restaurado automaticamente. O Git status confirmou apenas a alteração preexistente em dashboard.scss.
+- Daniel desativou a depuração sem fio ao final. A primeira tentativa de encerrar o ADB falhou porque a variável PowerShell não estava disponível. A limpeza do ADB no computador ficou sem confirmação.
+
+Card #15 tecnicamente concluído. A atualização no Trello está pendente.
+
+Hospedagem definitiva, HTTPS de produção, identidade visual definitiva, integração com o backend e validações finais permanecem pendentes em seus respectivos escopos.
+
+### Documentação e retomada
+
+- STATUS_ATUAL.md passou a apontar para o CONTEXTO_IA.md v0.3 e consolida o estado do PWA, os próximos passos e o ponto de retomada.
+- As informações do backend, as pendências de modelagem, segurança e isolamento e os dois stashes existentes foram preservados.
+- Próximo passo proposto: revisar o card #20 e prosseguir conforme prioridades do Trello.
+
 ## 06/12/2026 — Fechamento do card #05: PostgreSQL/Flyway e ambiente local
 
 ### Escopo e estado inicial
 
-O usuário forneceu a descrição do #05: conexão PostgreSQL, Flyway, migrations,
-ambiente local e arquivo de configuração de exemplo; aceite de execução em banco
-limpo. Autorizou completar o trabalho pelo Work. Develop em e81648f, árvore limpa,
-referência local origin/develop no mesmo commit. Os quatro commits do #06 haviam
-sido publicados pelo próprio usuário, conforme saída de push fornecida no chat.
+O usuário forneceu a descrição do #05: conexão PostgreSQL, Flyway, migrations, ambiente local e arquivo de configuração de exemplo; aceite de execução em banco limpo. Autorizou completar o trabalho pelo Work. Develop em e81648f, árvore limpa, referência local origin/develop no mesmo commit. Os quatro commits do #06 haviam sido publicados pelo próprio usuário, conforme saída de push fornecida no chat.
 
-Configuração original 80a4201 inspecionada: driver PostgreSQL e módulos Flyway no
-pom.xml; profile dev com URL local, usuário postgres, referência POSTGRES_PASSWORD,
-ddl-auto=validate e migrations em classpath:db/migration. Nenhuma senha fixa nessa
-configuração. Não existia exemplo versionado nem guia específico do backend.
+Configuração original 80a4201 inspecionada: driver PostgreSQL e módulos Flyway no pom.xml; profile dev com URL local, usuário postgres, referência POSTGRES_PASSWORD, ddl-auto=validate e migrations em classpath:db/migration. Nenhuma senha fixa nessa configuração. Não existia exemplo versionado nem guia específico do backend.
 
 ### Alterações
 
-1. `.gitignore`: correção de UTF-16 LE com BOM para UTF-8, preservando as mesmas
-   regras e comentários. O Git não reconhecia as exclusões de .env e configuração
-   local; git check-ignore confirmou o defeito antes e a proteção depois.
-2. `backend/application-local.properties.example`: exemplo sem credenciais reais,
-   senha referenciada por variável, conexão local, Hibernate validate, Flyway e
-   bind em loopback. A cópia application-local.properties continua fora do Git.
-3. `backend/README.md`: preparação do PostgreSQL e bancos, carga explícita do arquivo,
-   senha por Read-Host -AsSecureString, psql, execução dev, health, histórico Flyway,
-   limpeza da sessão e diagnóstico. Explica que .env não é carregado automaticamente
-   e evita sobrescrever a cópia local existente ou apagar bancos para repetir testes.
+1. `.gitignore`: correção de UTF-16 LE com BOM para UTF-8, preservando as mesmas regras e comentários. O Git não reconhecia as exclusões de .env e configuração local; git check-ignore confirmou o defeito antes e a proteção depois.
+2. `backend/application-local.properties.example`: exemplo sem credenciais reais, senha referenciada por variável, conexão local, Hibernate validate, Flyway e bind em loopback. A cópia application-local.properties continua fora do Git.
+3. `backend/README.md`: preparação do PostgreSQL e bancos, carga explícita do arquivo, senha por Read-Host -AsSecureString, psql, execução dev, health, histórico Flyway, limpeza da sessão e diagnóstico. Explica que .env não é carregado automaticamente e evita sobrescrever a cópia local existente ou apagar bancos para repetir testes.
 4. `docs/desenvolvimento/STATUS_ATUAL.md`: aceite do #05 e evidências consolidadas.
 5. `docs/desenvolvimento/HISTORICO_DESENVOLVIMENTO.md`: este registro.
 
 ### Validações e resultados
 
 - Fontes e pom.xml da cópia temporária comparados por SHA-256 com o repositório.
-- Exemplo copiado para application-local.properties; carregamento por
-  SPRING_CONFIG_ADDITIONAL_LOCATION=file:./application-local.properties.
-- POSTGRES_PASSWORD presente somente no ambiente dos processos de validação;
-  SPRING_DATASOURCE_PASSWORD ausente, exercitando o placeholder do exemplo.
-- Maven 3.9.16 offline, Java 22.0.2, Spring Boot 4.1.1, PostgreSQL 17.11;
-  profile dev e URL jdbc:postgresql://localhost:5432/noestoque_test.
+- Exemplo copiado para application-local.properties; carregamento por SPRING_CONFIG_ADDITIONAL_LOCATION=file:./application-local.properties.
+- POSTGRES_PASSWORD presente somente no ambiente dos processos de validação; SPRING_DATASOURCE_PASSWORD ausente, exercitando o placeholder do exemplo.
+- Maven 3.9.16 offline, Java 22.0.2, Spring Boot 4.1.1, PostgreSQL 17.11; profile dev e URL jdbc:postgresql://localhost:5432/noestoque_test.
 - Flyway: cinco migrations validadas, schema na versão 5, nenhuma reaplicação.
-- Inicialização comprovada por Started NoestoqueApplication e health HTTP 200/UP
-  em 127.0.0.1:18085. Aplicação encerrada ao final. Maven terminou com erro de
-  processo encerrado intencionalmente; não foi usado como evidência de falha de
-  inicialização nem de sucesso de build completo.
+- Inicialização comprovada por Started NoestoqueApplication e health HTTP 200/UP em 127.0.0.1:18085. Aplicação encerrada ao final. Maven terminou com erro de processo encerrado intencionalmente; não foi usado como evidência de falha de inicialização nem de sucesso de build completo.
 - Seis blocos PowerShell do README analisados pelo parser sem erro de sintaxe.
-- git check-ignore verificou .env, .env.production, backend/.env,
-  backend/application-local.properties e .yml; o .example não é ignorado.
-- A transformação de .gitignore preserva exatamente o texto decodificado,
-  normalizando somente codificação e quebras de linha.
-- Aceite em banco vazio sustentado pela execução anterior do #06 nesta mesma data:
-  zero tabelas antes, aplicação de V1–V5, cinco success=true e health 200/UP.
-  O teste desta etapa validou a configuração de exemplo no banco existente;
-  não recriou banco nem afirmou nova execução do zero.
+- git check-ignore verificou .env, .env.production, backend/.env, backend/application-local.properties e .yml; o .example não é ignorado.
+- A transformação de .gitignore preserva exatamente o texto decodificado, normalizando somente codificação e quebras de linha.
+- Aceite em banco vazio sustentado pela execução anterior do #06 nesta mesma data: zero tabelas antes, aplicação de V1–V5, cinco success=true e health 200/UP. O teste desta etapa validou a configuração de exemplo no banco existente; não recriou banco nem afirmou nova execução do zero.
 
 ### Conclusão e limites
 
-Card #05 tecnicamente concluído, incluindo o exemplo e as instruções locais antes
-ausentes. Não houve alteração de migrations, código Java, pom.xml, profiles,
-frontend/PWA ou trabalho do Daniel; não foi criada V6. Pendências de integridade,
-autorização e operação em produção permanecem separadas deste aceite.
+Card #05 tecnicamente concluído, incluindo o exemplo e as instruções locais antes ausentes. Não houve alteração de migrations, código Java, pom.xml, profiles, frontend/PWA ou trabalho do Daniel; não foi criada V6. Pendências de integridade, autorização e operação em produção permanecem separadas deste aceite.
 
-Cinco arquivos, cinco commits locais, sempre conferindo develop, status, diff do
-arquivo, destino, arquivos sensíveis e segredos antes de cada commit. Nenhum push,
-force-push ou operação no Trello nesta etapa. Credencial real ausente dos arquivos
-preparados, logs de execução e commits. Não foi executada novamente a suíte do #04.
+Cinco arquivos, cinco commits locais, sempre conferindo develop, status, diff do arquivo, destino, arquivos sensíveis e segredos antes de cada commit. Nenhum push, force-push ou operação no Trello nesta etapa. Credencial real ausente dos arquivos preparados, logs de execução e commits. Não foi executada novamente a suíte do #04.
+
+## 06/12/2026 — Daniel — Validação da identidade visual
+
+### Card #16 — Identidade visual e tokens
+
+Validação realizada por Daniel em 06/12/2026:
+
+- Revisão dos tokens globais, estilos do layout, Dashboard e Produtos.
+- Consistência visual entre as telas existentes.
+- Dashboard validado visualmente em desktop e mobile.
+- Overflow horizontal investigado e correção validada.
+- box-sizing: border-box confirmado no HEAD da develop.
+- Menu mobile e navegação testados.
+- Cadastro, edição, detalhes, busca e filtros testados no mobile.
+- Navegação por teclado, foco visível e mensagens de validação testados.
+- Build de produção aprovado em 3,344 segundos.
+- Bundle inicial de 293,44 kB, com transferência estimada de 75 kB.
+- Três arquivos de teste e quatro testes automatizados aprovados.
+- git diff --check sem erros.
+
+A identidade visual existente foi preservada.
+
+Não foi realizada auditoria completa de contraste ou acessibilidade.
+
+Pendência: formalizar com a equipe a decisão sobre o logo oficial.
+
+Proposta: manter a identidade provisória e planejar o logo definitivo separadamente.
+
+As validações de Produtos também contribuem para o card #20, cujo aceite completo permanece pendente.
+
+Foi identificada uma divergência na classificação de estoque baixo entre Dashboard e Produtos. Conferir a regra de negócio antes de corrigir.
