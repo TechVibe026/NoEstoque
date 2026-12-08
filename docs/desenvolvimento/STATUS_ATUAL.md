@@ -1,4 +1,4 @@
-# NoEstoque — Status atual
+﻿# NoEstoque — Status atual
 
 Atualização: 08/12/2026 | Branch develop
 
@@ -521,3 +521,46 @@ O histórico detalhado das sessões permanece em HISTORICO_DESENVOLVIMENTO.md.
 - Persistencia e permissoes reais dependem da integracao #27.
 - Regras pendentes de inativacao e unidade exigem alinhamento da equipe.
 - Mocks do catalogo e dashboard ainda separados.
+
+
+
+## Atualização — 08/12/2026 — Card #17
+
+### Frontend: navegação e preparação da autenticação
+
+**Responsável:** Daniel
+
+**Situação:** Em andamento — aguardando integração com o backend.
+
+### Implementações realizadas
+
+- Navegação entre as sete áreas previstas no layout.
+- Páginas provisórias para funcionalidades ainda não implementadas.
+- Modelagem dos perfis Dono, Gerente e Funcionário.
+- Matriz centralizada de permissões por área.
+- Estrutura inicial do serviço de autenticação.
+- Guards de autenticação e autorização.
+- Validação de expiração da sessão.
+- Estrutura de filtragem do menu por perfil.
+- Testes automatizados de navegação, permissões e validade da sessão.
+
+### Validação
+
+- Build aprovado em 3,484 segundos.
+- 63 de 63 testes automatizados aprovados.
+- 8 arquivos de testes.
+- Revisão visual da navegação aprovada.
+- Revisão Git sem erros de formatação.
+
+### Pendências
+
+- Definir o contrato de autenticação com o backend.
+- Implementar login e gerenciamento real da sessão.
+- Ativar os guards nas rotas da aplicação.
+- Integrar o menu dinâmico à sessão autenticada.
+- Implementar e validar a autorização no backend.
+- Confirmar as permissões ainda pendentes no PRD.
+
+As rotas demonstrativas permanecem acessíveis. Os testes de navegação protegida utilizam sessões simuladas exclusivamente no ambiente de testes.
+
+**Commit de implementação:** `0af949b`.

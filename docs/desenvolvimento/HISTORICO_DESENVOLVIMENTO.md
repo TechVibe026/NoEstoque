@@ -1,4 +1,4 @@
-# NoEstoque — Histórico de desenvolvimento
+﻿# NoEstoque — Histórico de desenvolvimento
 
 Registro acumulativo iniciado em 01/12/2026. Não é um histórico completo de todos os commits anteriores; consultar Git para isso. Acrescentar entradas sem apagar registros anteriores.
 
@@ -809,3 +809,49 @@ Joao, revisar o aceite do DevEx no Trello e retomar o card #20.
 - Persistencia e permissoes reais dependem da integracao #27.
 - Regras pendentes de inativacao e unidade exigem alinhamento da equipe.
 - Mocks do catalogo e dashboard ainda separados.
+
+
+
+## 08/12/2026 — Preparação da navegação e autenticação
+
+**Responsável:** Daniel
+
+**Card:** #17 — Criar layout base, navegação e rotas protegidas.
+
+### Entregas
+
+- Expansão das rotas do frontend.
+- Criação de páginas provisórias.
+- Centralização das permissões por perfil.
+- Preparação do serviço de autenticação e dos guards.
+- Implementação da regra de validade da sessão.
+- Preparação da filtragem do menu por perfil.
+- Ampliação dos testes automatizados.
+
+### Evolução dos testes durante a sessão
+
+| Etapa | Testes aprovados |
+|---|---:|
+| Catálogo de produtos | 28 |
+| Guards e permissões | 40 |
+| Navegação | 48 |
+| Validade da sessão e navegação protegida | 58 |
+| Menu por perfil | 63 |
+
+### Resultado
+
+- Build aprovado.
+- 63/63 testes aprovados.
+- Navegação demonstrativa revisada visualmente.
+- 13 arquivos alterados.
+- 676 inserções e 1 exclusão.
+
+### Decisão técnica
+
+Preparar a infraestrutura de autenticação do frontend sem implementar um mecanismo fictício de login ou armazenamento de credenciais.
+
+A ativação das rotas protegidas e do menu por perfil ocorrerá após a integração com o backend.
+
+O card #17 permanece em andamento.
+
+**Commit:** `0af949b` — feat(frontend): prepara navegacao, guards e permissoes por perfil.
