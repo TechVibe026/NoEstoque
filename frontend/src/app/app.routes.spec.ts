@@ -56,4 +56,25 @@ describe('Navegacao do NoEstoque', () => {
 
     expect(TestBed.inject(Router).url).toBe('/dashboard');
   });
+
+    it('deve abrir a tela de login', async () => {
+    const harness = await RouterTestingHarness.create('/login');
+
+    expect(TestBed.inject(Router).url).toBe('/login');
+
+    expect(harness.routeNativeElement?.textContent)
+      .toContain('Entre na sua conta');
+  });
+
+  it('deve abrir a tela de recuperacao de senha', async () => {
+    const harness = await RouterTestingHarness.create(
+      '/recuperar-senha',
+    );
+
+    expect(TestBed.inject(Router).url)
+      .toBe('/recuperar-senha');
+
+    expect(harness.routeNativeElement?.textContent)
+      .toContain('Esqueceu sua senha?');
+  });
 });

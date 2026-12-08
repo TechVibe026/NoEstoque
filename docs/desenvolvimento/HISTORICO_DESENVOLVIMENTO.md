@@ -899,3 +899,48 @@ a7dfdeb — refactor(frontend): centraliza regras e dados demonstrativos de esto
 9 arquivos alterados, 328 inserções e 194 exclusões.
 
 A integração real permanece pendente.
+
+## 08/12/2026 — Telas de login e recuperação de senha
+
+Responsável: Daniel
+Branch: develop
+Card: #18 — Login e recuperação de senha
+
+### Entregas
+
+- Componente de autenticação com layout responsivo.
+- Formulários reativos de login e recuperação.
+- Validação de preenchimento e mensagens de erro.
+- Controle de visibilidade da senha.
+- Estado de carregamento reativo com Angular Signals.
+- Estrutura de confirmação de recuperação.
+- Separação do layout público e interno.
+- Configuração das novas rotas.
+
+### Aprendizados técnicos
+
+- Utilização de Reactive Forms e Validators.
+- Leitura de dados das rotas com ActivatedRoute.
+- Monitoramento da navegação com NavigationEnd.
+- Utilização de Signals para atualização reativa da interface.
+- Testes de interação e renderização do HTML.
+
+### Validação
+
+- Autenticação: 10 novos testes.
+- Navegação: 2 novos testes.
+- Total do frontend: 89 testes aprovados em 10 arquivos.
+- Build aprovado em 5,120 segundos.
+- Validação manual: 8 de 8 verificações aprovadas.
+
+### Decisões técnicas
+
+- Preservar a identidade visual existente.
+- Utilizar e-mail provisoriamente como identificador.
+- Não simular autenticação ou recuperação bem-sucedida.
+- Manter o Dashboard como rota inicial até a integração.
+- Não armazenar credenciais.
+- Aguardar os contratos e serviços reais do backend.
+
+Implementação, testes e documentação fazem parte
+da mesma entrega lógica.

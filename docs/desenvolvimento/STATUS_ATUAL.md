@@ -605,3 +605,45 @@ mas cada componente utiliza uma cópia independente.
 
 A alteração preexistente em dashboard.scss foi preservada
 fora do commit.
+
+
+## Atualização — 08/12/2026 — Telas de autenticação
+
+### Implementação realizada
+
+- Criação das telas de login e recuperação de senha.
+- Separação entre layout público e layout interno.
+- Reutilização dos tokens da identidade visual.
+- Implementação de formulários reativos do Angular.
+- Validação de campos obrigatórios e formato de e-mail.
+- Controle de visibilidade da senha.
+- Estado de carregamento utilizando Angular Signals.
+- Estrutura de confirmação de recuperação.
+- Mensagens de erro e atributos de acessibilidade.
+- Criação das rotas /login e /recuperar-senha.
+
+### Validação
+
+- Build aprovado em 5,120 segundos.
+- 89 testes aprovados em 10 arquivos.
+- 12 novos testes automatizados.
+- 8 verificações manuais aprovadas.
+- Responsividade desktop e mobile verificada.
+
+### Pendências
+
+- Definição do contrato de autenticação.
+- Confirmação do e-mail como identificador de acesso.
+- Integração com a API de autenticação.
+- Recuperação real de senha.
+- Ativação das rotas protegidas.
+- Redirecionamento conforme o perfil autenticado.
+
+As telas são demonstrativas. Não há autenticação simulada,
+envio de e-mail ou armazenamento de credenciais.
+
+A confirmação de recuperação está preparada, mas depende
+de resposta real do backend.
+
+Card #18: implementação demonstrativa validada,
+aguardando integração para o aceite definitivo.

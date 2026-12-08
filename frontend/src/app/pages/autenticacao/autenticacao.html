@@ -1,0 +1,232 @@
+<main class="auth-layout">
+  <aside class="auth-apresentacao">
+    <div class="auth-marca">
+      <span class="auth-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path
+            d="m3 7 9-4 9 4-9 4-9-4Z
+               M3 7v10l9 4 9-4V7
+               M12 11v10"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </span>
+
+      <strong>noestoque</strong>
+    </div>
+
+    <div class="auth-apresentacao-conteudo">
+      <span class="auth-eyebrow">Gestão de estoque</span>
+
+      <h2>Seu estoque sob controle.</h2>
+
+      <p>
+        Organize seus produtos, acompanhe movimentações
+        e tenha mais clareza sobre o seu negócio.
+      </p>
+    </div>
+
+    <footer class="auth-rodape">
+      NoEstoque · TechVibe
+    </footer>
+  </aside>
+
+  <section class="auth-area">
+    <div class="auth-conteudo">
+      @if (modoRecuperacao) {
+        @if (solicitacaoConfirmada) {
+          <div class="auth-confirmacao" role="status">
+            <h1>Solicitação recebida</h1>
+
+            <p>
+              Se houver uma conta associada ao e-mail informado,
+              você receberá as instruções de recuperação.
+            </p>
+
+            <a class="auth-link" routerLink="/login">
+              Voltar para o login
+            </a>
+          </div>
+        } @else {
+          <header class="auth-header">
+            <span class="auth-eyebrow">Recuperação de acesso</span>
+
+            <h1>Esqueceu sua senha?</h1>
+
+            <p>
+              Informe seu e-mail para solicitar a recuperação
+              do acesso à sua conta.
+            </p>
+          </header>
+
+          <form
+            class="auth-formulario"
+            [formGroup]="formularioRecuperacao"
+            (ngSubmit)="recuperarSenha()"
+            novalidate
+          >
+            <div class="auth-campo">
+              <label for="recuperacao-email">E-mail</label>
+
+              <input
+                id="recuperacao-email"
+                type="email"
+                formControlName="email"
+                autocomplete="email"
+                placeholder="voce@empresa.com.br"
+                required
+                [attr.aria-invalid]="
+                  formularioRecuperacao.controls.email.touched &&
+                  formularioRecuperacao.controls.email.invalid
+                "
+                aria-describedby="recuperacao-email-erro"
+              />
+
+              <div id="recuperacao-email-erro">
+                @if (
+                  formularioRecuperacao.controls.email.touched &&
+                  formularioRecuperacao.controls.email.invalid
+                ) {
+                  <span class="auth-erro">
+                    Informe um e-mail válido.
+                  </span>
+                }
+              </div>
+            </div>
+
+            @if (mensagemErro) {
+              <p class="auth-alerta" role="alert">
+                {{ mensagemErro }}
+              </p>
+            }
+
+            <button
+              class="auth-botao"
+              type="submit"
+              [disabled]="carregando()"
+            >
+              {{ carregando() ? 'Enviando...' : 'Recuperar senha' }}
+            </button>
+
+            <a class="auth-link" routerLink="/login">
+              Voltar para o login
+            </a>
+          </form>
+        }
+      } @else {
+        <header class="auth-header">
+          <span class="auth-eyebrow">Acesso ao sistema</span>
+
+          <h1>Entre na sua conta</h1>
+
+          <p>Informe seus dados para acessar o NoEstoque.</p>
+        </header>
+
+        <form
+          class="auth-formulario"
+          [formGroup]="formularioLogin"
+          (ngSubmit)="entrar()"
+          novalidate
+        >
+          <div class="auth-campo">
+            <label for="login-email">E-mail</label>
+
+            <input
+              id="login-email"
+              type="email"
+              formControlName="email"
+              autocomplete="username"
+              placeholder="voce@empresa.com.br"
+              required
+              [attr.aria-invalid]="
+                formularioLogin.controls.email.touched &&
+                formularioLogin.controls.email.invalid
+              "
+              aria-describedby="login-email-erro"
+            />
+
+            <div id="login-email-erro">
+              @if (
+                formularioLogin.controls.email.touched &&
+                formularioLogin.controls.email.invalid
+              ) {
+                <span class="auth-erro">
+                  Informe um e-mail válido.
+                </span>
+              }
+            </div>
+          </div>
+
+          <div class="auth-campo">
+            <label for="login-senha">Senha</label>
+
+            <div class="auth-senha">
+              <input
+                id="login-senha"
+                [type]="mostrarSenha ? 'text' : 'password'"
+                formControlName="senha"
+                autocomplete="current-password"
+                placeholder="Digite sua senha"
+                required
+                [attr.aria-invalid]="
+                  formularioLogin.controls.senha.touched &&
+                  formularioLogin.controls.senha.invalid
+                "
+                aria-describedby="login-senha-erro"
+              />
+
+              <button
+                type="button"
+                class="auth-visibilidade"
+                (click)="alternarVisibilidadeSenha()"
+                aria-label="Mostrar senha"
+                [attr.aria-pressed]="mostrarSenha"
+              >
+                {{ mostrarSenha ? 'Ocultar' : 'Mostrar' }}
+              </button>
+            </div>
+
+            <div id="login-senha-erro">
+              @if (
+                formularioLogin.controls.senha.touched &&
+                formularioLogin.controls.senha.invalid
+              ) {
+                <span class="auth-erro">
+                  Informe sua senha.
+                </span>
+              }
+            </div>
+          </div>
+
+          <a
+            class="auth-link auth-link-recuperacao"
+            routerLink="/recuperar-senha"
+          >
+            Esqueci minha senha
+          </a>
+
+          @if (mensagemErro) {
+            <p class="auth-alerta" role="alert">
+              {{ mensagemErro }}
+            </p>
+          }
+
+          <button
+            class="auth-botao"
+            type="submit"
+            [disabled]="carregando()"
+          >
+            {{ carregando() ? 'Entrando...' : 'Entrar' }}
+          </button>
+        </form>
+      }
+
+      <p class="auth-aviso">
+        Interface de demonstração. A autenticação real
+        ainda não está disponível.
+      </p>
+    </div>
+  </section>
+</main>

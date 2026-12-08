@@ -1,4 +1,9 @@
+@if (layoutPublico()) {
+  <router-outlet />
+} @else {
+
 <div class="app-layout">
+
   <aside
     class="sidebar"
     [class.sidebar--aberta]="menuAberto()"
@@ -172,3 +177,4 @@
     <router-outlet />
   </main>
 </div>
+}
