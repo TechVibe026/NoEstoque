@@ -1,0 +1,98 @@
+import { Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+
+import { Sessao } from './auth.models';
+import { AuthService } from './auth.service';
+import { protegerArea } from './auth.guard';
+import { sessaoEstaValida } from './session.utils';
+
+@Component({
+  template: '<h1>Pagina de teste</h1>',
+})
+class PaginaTeste {}
+
+describe('Navegacao protegida', () => {
+  let sessao: Sessao | null;
+
+  beforeEach(() => {
+    sessao = null;
+
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          {
+            path: 'produtos',
+            component: PaginaTeste,
+            canActivate: [protegerArea('produtos')],
+          },
+          {
+            path: 'aprovacoes',
+            component: PaginaTeste,
+            canActivate: [protegerArea('aprovacoes')],
+          },
+          {
+            path: 'login',
+            component: PaginaTeste,
+          },
+          {
+            path: 'acesso-negado',
+            component: PaginaTeste,
+          },
+        ]),
+        {
+          provide: AuthService,
+          useValue: {
+            obterSessaoValida: () =>
+              sessaoEstaValida(sessao) ? sessao : null,
+          },
+        },
+      ],
+    });
+  });
+
+  it('bloqueia acesso direto sem sessao', async () => {
+    await RouterTestingHarness.create('/produtos');
+
+    expect(TestBed.inject(Router).url).toBe('/login');
+  });
+
+  it('bloqueia acesso direto sem permissao', async () => {
+    sessao = {
+      usuarioId: 'teste',
+      perfil: 'funcionario',
+      expiraEm: Date.now() + 60000,
+    };
+
+    await RouterTestingHarness.create('/aprovacoes');
+
+    expect(TestBed.inject(Router).url)
+      .toBe('/acesso-negado');
+  });
+
+  it('permite acesso direto autorizado', async () => {
+    sessao = {
+      usuarioId: 'teste',
+      perfil: 'gerente',
+      expiraEm: Date.now() + 60000,
+    };
+
+    await RouterTestingHarness.create('/aprovacoes');
+
+    expect(TestBed.inject(Router).url)
+      .toBe('/aprovacoes');
+  });
+
+  it('redireciona sessao expirada ao login', async () => {
+    sessao = {
+      usuarioId: 'teste',
+      perfil: 'dono',
+      expiraEm: Date.now() - 1000,
+    };
+
+    await RouterTestingHarness.create('/produtos');
+
+    expect(TestBed.inject(Router).url).toBe('/login');
+  });
+});
