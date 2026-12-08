@@ -43,13 +43,27 @@ try {
     $exitCode = $LASTEXITCODE
     if ($exitCode -ne 0) { exit $exitCode }
     # diff --check can include source lines; suppress them to protect local secrets.
-    $null = & git.exe --no-pager diff --check 2>$null
+    # Allow native stderr warnings in Windows PowerShell 5.1.
+    $previousPreference = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        $null = & git.exe --no-pager diff --check 2>$null
+    } finally {
+        $ErrorActionPreference = $previousPreference
+    }
     $exitCode = $LASTEXITCODE
     if ($exitCode -ne 0) {
         Write-Host 'Falha no diff --check. Revise manualmente as alteracoes nao preparadas.'
         exit $exitCode
     }
-    $null = & git.exe --no-pager diff --cached --check 2>$null
+    # Allow native stderr warnings in Windows PowerShell 5.1.
+    $previousPreference = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        $null = & git.exe --no-pager diff --cached --check 2>$null
+    } finally {
+        $ErrorActionPreference = $previousPreference
+    }
     $exitCode = $LASTEXITCODE
     if ($exitCode -ne 0) {
         Write-Host 'Falha no diff --cached --check. Revise manualmente as alteracoes preparadas.'
