@@ -1,6 +1,6 @@
 # NoEstoque — Status atual
 
-Atualização: 06/12/2026 | Branch develop
+Atualização: 08/12/2026 | Branch develop
 
 ## 1. Visão geral do projeto
 
@@ -76,9 +76,9 @@ A identidade visual existente foi preservada.
 
 Não foi realizada auditoria completa de contraste ou acessibilidade.
 
-Pendência: formalizar com a equipe a decisão sobre o logo oficial.
+Card #16 concluído e encerrado no Trello em 06/12/2026.
 
-Proposta: manter a identidade provisória e planejar o logo definitivo separadamente.
+Decisão: manter a identidade provisória e desenvolver a marca definitiva ao final da V1. Card: https://trello.com/c/UPDdROIv.
 
 As validações de Produtos também contribuem para o card #20, cujo aceite completo permanece pendente.
 
@@ -349,7 +349,7 @@ Pendências nos respectivos escopos:
 - Identidade visual definitiva do aplicativo.
 - Integração com o backend, validação do comportamento conectado e demais validações finais.
 - Avaliar a experiência de atualização para o usuário em produção.
-- Card #15 atualizado e concluído no Trello.
+
 
 Não existe configuração de cache de dados da API no Service Worker atual.
 
@@ -360,6 +360,38 @@ A alteração local em frontend/src/app/pages/dashboard/dashboard.scss foi prese
 A rolagem horizontal do dashboard foi investigada e a correção validada visualmente em 06/12/2026.
 
 
+
+
+### Developer Tooling / DevEx - 08/12/2026
+
+Sete scripts PowerShell implementados pelo Joao e validados
+no computador do Daniel:
+
+- check.ps1
+- start-frontend.ps1
+- start-backend.ps1
+- validate-frontend.ps1
+- validate-backend.ps1
+- validate-all.ps1
+- finish-session.ps1
+
+Resultados:
+- Frontend: build aprovado e 4 testes aprovados.
+- Backend: Maven verify e 15 testes aprovados.
+- Validacao integrada: 19 testes aprovados, codigo 0.
+- Inicializacao e encerramento dos servidores confirmados.
+- Health da API: UP.
+- Diretorio original, alteracao local e dois stashes preservados.
+- Fetch autorizado executado sem integrar alteracoes.
+
+Backend validado em ambiente isolado, sem PostgreSQL e Flyway.
+Evidencias detalhadas em scripts/README.md.
+
+Validacao tecnica dos sete scripts concluida no ambiente testado.
+Pendente: publicar documentacao, comunicar Joao e revisar
+o encerramento do card DevEx no Trello.
+
+Card: https://trello.com/c/L8nwSEQG
 
 ## 7. Backups locais
 
@@ -394,7 +426,7 @@ Não considerar propostas técnicas automaticamente aprovadas.
 
 Frontend:
 1. Revisar o card #20 e prosseguir conforme prioridades do Trello.
-2. Finalizar a revisão do card #16 e formalizar a decisão sobre o logo oficial.
+2. Prosseguir com o card #17, respeitando as dependências de autenticação e permissões.
 3. Planejar as validações finais do PWA nos escopos de hospedagem, identidade visual e integração.
 
 Backend e integração:
@@ -461,3 +493,19 @@ Este documento representa o estado consolidado do projeto.
 Reescrever a cada atualização, preservando informações vigentes e pendências não resolvidas.
 
 O histórico detalhado das sessões permanece em HISTORICO_DESENVOLVIMENTO.md.
+
+### Validacao complementar e correcao DevEx - 08/12/2026
+
+- Frontend: HTTP 200 na porta 4200.
+- Backend isolado: HTTP 200 no endpoint de health.
+- check.ps1 -Fetch: aprovado fora da raiz, com restauracao do diretorio.
+- Identificada incompatibilidade do finish-session.ps1 com avisos nativos do Git no Windows PowerShell 5.1.
+- Correcao registrada no commit 9d5e0ef.
+- Avisos LF/CRLF: encerramento com codigo 0.
+- Regressao em repositorio temporario: erros reais de whitespace detectados com codigo 2, tanto em alteracoes preparadas quanto nao preparadas.
+- Protecao do conteudo do diff preservada.
+- Sete scripts aprovados no ambiente do Daniel.
+- Validacao integrada: 19 testes aprovados.
+- Alteracao local do dashboard preservada.
+- Backend com PostgreSQL real nao validado nesta sessao.
+- Correcao ainda deve ser conferida no ambiente do Joao.

@@ -711,3 +711,89 @@ Proposta: manter a identidade provisória e planejar o logo definitivo separadam
 As validações de Produtos também contribuem para o card #20, cujo aceite completo permanece pendente.
 
 Foi identificada uma divergência na classificação de estoque baixo entre Dashboard e Produtos. Conferir a regra de negócio antes de corrigir.
+
+
+## 08/12/2026 - Daniel - Validacao DevEx
+
+### Contexto
+
+Iniciativa proposta por Daniel para reduzir comandos repetitivos,
+padronizar rotinas e melhorar a experiencia de desenvolvimento.
+
+Joao implementou os sete scripts PowerShell e sua documentacao.
+Daniel sincronizou develop por fast-forward ate 2cca171,
+preservando o trabalho local.
+
+### Ambiente
+
+- Windows PowerShell 5.1.
+- Git 2.54.0.
+- Node.js 24.21.0.
+- npm 11.19.0.
+- Eclipse Temurin JDK 21.0.13.1.
+
+JDK 21 instalado durante a sessao, preservando Java 8.
+JAVA_HOME e PATH configurados na sessao do PowerShell.
+
+### Validacoes
+
+- check.ps1: aprovado fora da raiz e com fetch autorizado.
+- validate-frontend.ps1: build e 4 testes aprovados.
+- validate-backend.ps1: Maven verify e 15 testes aprovados.
+- validate-all.ps1: 19 testes aprovados, codigo 0.
+- start-frontend.ps1: Angular iniciado na porta 4200.
+- start-backend.ps1: Spring Boot iniciado na porta 8080.
+- Endpoint /api/v1/health respondeu NoEstoque API, status UP.
+- Ambos os servidores encerrados com Ctrl+C.
+- Portas liberadas e processo Java encerrado.
+- Variaveis temporarias de teste removidas.
+- finish-session.ps1: aprovado, codigo 0.
+
+### Seguranca e preservacao
+
+- Diretorio original restaurado.
+- Dois stashes preexistentes preservados.
+- Alteracao local em dashboard.scss preservada.
+- SHA-256 identico antes e depois da validacao.
+- Nenhum arquivo funcional preparado para commit.
+- Nenhuma migration executada durante esta validacao.
+
+### Limitacoes
+
+- Backend iniciado com profile test e infraestrutura de banco
+  desabilitada temporariamente.
+- Integracao PostgreSQL/Flyway nao validada no PC do Daniel.
+- Mockito apresentou aviso de compatibilidade futura com Java,
+  sem impedir a aprovacao dos testes.
+- Os 19 testes existentes nao representam cobertura completa.
+- Commits, pushes, documentacao e Trello continuam manuais.
+
+### Organizacao
+
+Card #16 encerrado no Trello em 06/12/2026.
+Identidade provisoria mantida; marca definitiva planejada
+para o final da V1 em card separado.
+
+### Conclusao
+
+Sete scripts DevEx aprovados no ambiente testado do Daniel.
+README dos scripts complementado com evidencias locais.
+
+Proximos passos: revisar e publicar a documentacao, comunicar
+Joao, revisar o aceite do DevEx no Trello e retomar o card #20.
+
+### Validacao complementar e correcao DevEx - 08/12/2026
+
+- Frontend: HTTP 200 na porta 4200.
+- Backend isolado: HTTP 200 no endpoint de health.
+- check.ps1 -Fetch: aprovado fora da raiz, com restauracao do diretorio.
+- Identificada incompatibilidade do finish-session.ps1 com avisos nativos do Git no Windows PowerShell 5.1.
+- Correcao registrada no commit 9d5e0ef.
+- Avisos LF/CRLF: encerramento com codigo 0.
+- Regressao em repositorio temporario: erros reais de whitespace detectados com codigo 2, tanto em alteracoes preparadas quanto nao preparadas.
+- Protecao do conteudo do diff preservada.
+- Sete scripts aprovados no ambiente do Daniel.
+- Validacao integrada: 19 testes aprovados.
+- Alteracao local do dashboard preservada.
+- Backend com PostgreSQL real nao validado nesta sessao.
+- Correcao ainda deve ser conferida no ambiente do Joao.

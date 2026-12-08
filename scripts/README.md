@@ -175,3 +175,66 @@ validação no computador do Daniel e das conferências manuais acima.
    status/histórico manualmente. Revisão visual de telas e fluxos continua manual.
 6. Registrar evidência dos resultados e resolver eventuais falhas antes de marcar
    o card como concluído. Esta entrega não comprova execução no PC do Daniel.
+
+
+### Validacao no computador do Daniel
+
+Validacao realizada em 08/12/2026, na branch develop,
+commit 2cca171.
+
+Ambiente:
+- Windows PowerShell 5.1.
+- Git 2.54.0.
+- Node.js 24.21.0.
+- npm 11.19.0.
+- Eclipse Temurin JDK 21.0.13.1.
+
+O JDK 21 foi instalado durante a sessao, preservando o Java 8.
+JAVA_HOME e PATH foram configurados na sessao do PowerShell.
+
+| Script | Resultado |
+| --- | --- |
+| check.ps1 | Aprovado, inclusive fora da raiz e com fetch autorizado. |
+| start-frontend.ps1 | Angular iniciado na porta 4200 e encerrado com Ctrl+C. |
+| start-backend.ps1 | Spring Boot iniciado na porta 8080, health UP e encerramento confirmado. |
+| validate-frontend.ps1 | Build aprovado, quatro testes aprovados, codigo 0. |
+| validate-backend.ps1 | Maven verify aprovado, 15 testes aprovados, codigo 0. |
+| validate-all.ps1 | Frontend e backend aprovados na mesma execucao, 19 testes, codigo 0. |
+| finish-session.ps1 | Revisao Git aprovada, codigo 0. |
+
+Seguranca e preservacao:
+- Diretorio original restaurado.
+- Portas 4200 e 8080 liberadas apos encerramento.
+- Processo Java do backend encerrado.
+- Variaveis temporarias do perfil de teste removidas.
+- Dois stashes preexistentes preservados.
+- Nenhuma alteracao funcional preparada para commit.
+- dashboard.scss preservado, com SHA-256 identico antes e depois:
+  2ACBB6A7FEC3F45118902AF29BB9C9C5CBB5FC8A39EDE78BD37FBD6324986534.
+
+Limitacoes:
+- Backend iniciado com profile test, sem PostgreSQL ou Flyway.
+- Mockito apresentou aviso de carregamento dinamico do agente,
+  mas os testes passaram sem ajuste adicional no Maven.
+- Os testes existentes nao representam cobertura funcional completa.
+- Commits, pushes, documentacao e Trello permanecem manuais.
+
+Conclusao: os sete scripts foram aprovados no ambiente testado
+do Daniel. A validacao integrada real e o encerramento interativo
+dos servidores foram confirmados.
+
+### Validacao complementar e correcao DevEx - 08/12/2026
+
+- Frontend: HTTP 200 na porta 4200.
+- Backend isolado: HTTP 200 no endpoint de health.
+- check.ps1 -Fetch: aprovado fora da raiz, com restauracao do diretorio.
+- Identificada incompatibilidade do finish-session.ps1 com avisos nativos do Git no Windows PowerShell 5.1.
+- Correcao registrada no commit 9d5e0ef.
+- Avisos LF/CRLF: encerramento com codigo 0.
+- Regressao em repositorio temporario: erros reais de whitespace detectados com codigo 2, tanto em alteracoes preparadas quanto nao preparadas.
+- Protecao do conteudo do diff preservada.
+- Sete scripts aprovados no ambiente do Daniel.
+- Validacao integrada: 19 testes aprovados.
+- Alteracao local do dashboard preservada.
+- Backend com PostgreSQL real nao validado nesta sessao.
+- Correcao ainda deve ser conferida no ambiente do Joao.
