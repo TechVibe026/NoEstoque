@@ -62,7 +62,7 @@ export class Dashboard {
     return this.produtos.filter(
       (produto) =>
         produto.estoque > 0 &&
-        produto.estoque < produto.estoqueMinimo,
+        produto.estoque <= produto.estoqueMinimo,
     ).length;
   }
 
@@ -76,7 +76,7 @@ export class Dashboard {
     return this.produtos.filter(
       (produto) =>
         produto.estoque === 0 ||
-        produto.estoque < produto.estoqueMinimo,
+        produto.estoque <= produto.estoqueMinimo,
     );
   }
 }
