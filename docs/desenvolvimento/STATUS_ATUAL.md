@@ -564,3 +564,44 @@ O histórico detalhado das sessões permanece em HISTORICO_DESENVOLVIMENTO.md.
 As rotas demonstrativas permanecem acessíveis. Os testes de navegação protegida utilizam sessões simuladas exclusivamente no ambiente de testes.
 
 **Commit de implementação:** `0af949b`.
+
+
+
+## Atualização — 08/12/2026 — Dashboard e regras de estoque
+
+### Implementação realizada
+
+- Centralização da classificação de estoque em uma função compartilhada.
+- Criação do modelo compartilhado de produto.
+- Centralização dos dados demonstrativos iniciais.
+- Padronização dos indicadores do Dashboard e do catálogo.
+- Exclusão de produtos inativos dos alertas de estoque.
+- Exibição das unidades de medida nos produtos críticos.
+- Adequação da classificação à regra RF06.
+- Ampliação dos testes automatizados.
+
+### Validação
+
+- Build aprovado em 2,905 segundos.
+- 77 testes aprovados em 9 arquivos.
+- Nenhuma falha nos testes.
+- Validação visual desktop e mobile realizada.
+- Consistência dos indicadores iniciais verificada.
+
+### Pendências
+
+- Integração com dados reais do backend.
+- Sincronização dos dados entre páginas.
+- Histórico real de movimentações.
+- Ranking de produtos por saídas de venda.
+- Alinhamento definitivo da proposta ENG-RN09.
+
+Os dados demonstrativos possuem uma origem comum,
+mas cada componente utiliza uma cópia independente.
+
+### Commit
+
+- a7dfdeb — refactor(frontend): centraliza regras e dados demonstrativos de estoque
+
+A alteração preexistente em dashboard.scss foi preservada
+fora do commit.

@@ -855,3 +855,47 @@ A ativação das rotas protegidas e do menu por perfil ocorrerá após a integra
 O card #17 permanece em andamento.
 
 **Commit:** `0af949b` — feat(frontend): prepara navegacao, guards e permissoes por perfil.
+
+
+
+## 08/12/2026 — Refatoração do estoque e Dashboard
+
+Responsável: Daniel
+Branch: develop
+Card: #19 — Dashboard
+
+### Entregas
+
+- Criação do módulo compartilhado core/estoque.
+- Centralização do modelo e da classificação de produtos.
+- Centralização dos dados demonstrativos iniciais.
+- Refatoração dos componentes Produtos e Dashboard.
+- Padronização dos indicadores e status visuais.
+- Inclusão das unidades de medida nos alertas.
+- Preservação dos comportamentos existentes.
+
+### Testes e qualidade
+
+- Classificação de estoque: 8 testes.
+- Dashboard: ampliado de 4 para 10 testes.
+- Produtos: 22 testes preservados.
+- Total do frontend: ampliado de 63 para 77 testes.
+- Build aprovado em 2,905 segundos.
+- Validação visual e responsividade realizadas.
+- Nenhuma falha automatizada identificada.
+
+### Decisões técnicas
+
+- Reutilizar uma única regra de classificação no frontend.
+- Utilizar uma fonte comum de dados demonstrativos.
+- Manter cópias independentes para evitar efeitos colaterais.
+- Não antecipar persistência ou integração com a API.
+- Não apresentar movimentações ou rankings fictícios.
+
+### Commit
+
+a7dfdeb — refactor(frontend): centraliza regras e dados demonstrativos de estoque
+
+9 arquivos alterados, 328 inserções e 194 exclusões.
+
+A integração real permanece pendente.
