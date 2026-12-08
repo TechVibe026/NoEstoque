@@ -797,3 +797,15 @@ Joao, revisar o aceite do DevEx no Trello e retomar o card #20.
 - Alteracao local do dashboard preservada.
 - Backend com PostgreSQL real nao validado nesta sessao.
 - Correcao ainda deve ser conferida no ambiente do Joao.
+
+### Card #20 - Validacao do catalogo - 08/12/2026
+
+- Cadastro, edicao, consulta, busca, filtros e inativacao demonstrativos revisados.
+- Classificacao de estoque do dashboard alinhada a RF06.
+- Build aprovado em 5,941 segundos.
+- 28 testes aprovados: 22 de Produtos, 4 de Dashboard e 2 do App.
+- Validacao realizada com os scripts DevEx.
+- Escopo demonstrativo aprovado.
+- Persistencia e permissoes reais dependem da integracao #27.
+- Regras pendentes de inativacao e unidade exigem alinhamento da equipe.
+- Mocks do catalogo e dashboard ainda separados.
