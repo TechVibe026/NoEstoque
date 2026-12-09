@@ -647,3 +647,46 @@ de resposta real do backend.
 
 Card #18: implementação demonstrativa validada,
 aguardando integração para o aceite definitivo.
+
+## Atualização — 08/12/2026 — Movimentações de estoque
+
+Card #21 — Entradas e saídas (Front-end).
+
+### Implementação
+
+- Página de movimentações integrada à navegação.
+- Busca de produtos ativos por nome e SKU.
+- Seleção de entrada ou saída.
+- Validação de quantidade, unidade, motivo e data.
+- Validação de saldo insuficiente.
+- Revisão da operação com previsão de saldo.
+- Preservação dos dados ao retornar à edição.
+- Estado de carregamento e bloqueio de ações.
+- Interface responsiva utilizando a identidade visual existente.
+
+### Validação
+
+- 141 testes aprovados em 12 arquivos.
+- 52 novos testes automatizados.
+- Build inicial aprovado em 9,789 segundos.
+- Interface conferida visualmente em desktop e mobile.
+- Prévia de entrada e recusa de saldo insuficiente verificadas.
+- Ajuste final de espaçamento externo.
+
+### Open Source
+
+Aplicação conceitual das referências REF01, REF02,
+REF06, REF11 e REF18, com base nas análises locais
+do StockYard-MVP e InvenTree realizadas pelo Codex.
+
+Nenhum código externo foi copiado diretamente.
+
+### Pendências
+
+- Contrato definitivo da API.
+- Identificador persistente dos produtos.
+- Definição final das unidades e precisão decimal.
+- Integração de movimentações e saldo (card #28).
+- Idempotência e confirmação real pelo servidor.
+
+Nenhuma movimentação real é registrada nesta etapa.

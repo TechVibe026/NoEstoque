@@ -1,0 +1,438 @@
+<section class="movimentacoes-page">
+  <div class="breadcrumb">
+    <span>Seu negócio</span>
+    <span aria-hidden="true">/</span>
+    <strong>Movimentações</strong>
+  </div>
+
+  <header class="page-header">
+    <div>
+      <h1>Movimentações</h1>
+      <p>Registre entradas e saídas de produtos do seu estoque.</p>
+    </div>
+  </header>
+
+  <div class="aviso-demo" role="note">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle
+        cx="12" cy="12" r="9"
+        stroke="currentColor"
+        stroke-width="1.7"
+      />
+      <path
+        d="M12 11v5m0-8h.01"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+    </svg>
+
+    <div>
+      <strong>Ambiente de demonstração</strong>
+      <p>
+        Consulte produtos e revise movimentações.
+        Nenhuma alteração será realizada no estoque.
+      </p>
+    </div>
+  </div>
+
+  <div class="movimentacoes-layout">
+    <section class="movimentacao-card">
+      <header class="card-header">
+        <div>
+          <h2>
+            {{ previa() ? 'Revisar movimentação' : 'Nova movimentação' }}
+          </h2>
+
+          <p>
+            {{ previa()
+              ? 'Confira os dados antes de confirmar.'
+              : 'Preencha os dados da operação.' }}
+          </p>
+        </div>
+
+        <span class="etapa">
+          Etapa {{ previa() ? 2 : 1 }} de 2
+        </span>
+      </header>
+
+      <div class="etapas-progresso" aria-hidden="true">
+        <span class="etapa-ativa"></span>
+        <span [class.etapa-ativa]="previa() !== null"></span>
+      </div>
+
+      @if (previa(); as revisao) {
+        <div class="revisao">
+          <div
+            class="revisao-tipo"
+            [class.tipo-entrada]="revisao.dados.tipo === 'entrada'"
+            [class.tipo-saida]="revisao.dados.tipo === 'saida'"
+          >
+            {{ revisao.dados.tipo === 'entrada'
+              ? 'Entrada de estoque'
+              : 'Saída de estoque' }}
+          </div>
+
+          <div class="revisao-produto">
+            <span>Produto</span>
+            <h3>{{ revisao.produtoNome }}</h3>
+            <p>{{ revisao.dados.produtoSku }}</p>
+          </div>
+
+          <dl class="revisao-dados">
+            <div>
+              <dt>Quantidade</dt>
+              <dd>
+                {{ revisao.dados.quantidade }} {{ revisao.unidade }}
+              </dd>
+            </div>
+
+            <div>
+              <dt>Motivo</dt>
+              <dd>{{ nomeMotivo(revisao.dados.motivo) }}</dd>
+            </div>
+
+            <div>
+              <dt>Data da ocorrência</dt>
+              <dd>
+                {{ revisao.dados.dataOcorrencia.replace('T', ' às ') }}
+              </dd>
+            </div>
+          </dl>
+
+          <div class="revisao-saldo">
+            <div>
+              <span>Saldo atual</span>
+              <strong>
+                {{ revisao.saldoAtual }}
+                <small>{{ revisao.unidade }}</small>
+              </strong>
+            </div>
+
+            <div>
+              <span>Movimentação</span>
+
+              <strong
+                [class.valor-entrada]="revisao.dados.tipo === 'entrada'"
+                [class.valor-saida]="revisao.dados.tipo === 'saida'"
+              >
+                {{ revisao.dados.tipo === 'entrada' ? '+' : '−' }}
+                {{ revisao.dados.quantidade }}
+              </strong>
+            </div>
+
+            <div>
+              <span>Saldo previsto</span>
+              <strong>
+                {{ revisao.saldoPrevisto }}
+                <small>{{ revisao.unidade }}</small>
+              </strong>
+            </div>
+          </div>
+
+          <p class="texto-auxiliar">
+            O saldo previsto é demonstrativo.
+            O saldo definitivo será confirmado pelo servidor.
+          </p>
+
+          @if (erroFormulario()) {
+            <div class="mensagem-erro" role="alert">
+              {{ erroFormulario() }}
+            </div>
+          }
+
+          <div class="formulario-acoes">
+            <button
+              type="button"
+              class="botao-secundario"
+              [disabled]="carregando()"
+              (click)="voltarEdicao()"
+            >
+              Voltar e editar
+            </button>
+
+            <button
+              type="button"
+              class="botao-primario"
+              [disabled]="carregando()"
+              (click)="confirmarMovimentacao()"
+            >
+              {{ carregando()
+                ? 'Confirmando...'
+                : 'Confirmar ' + revisao.dados.tipo }}
+            </button>
+          </div>
+        </div>
+      } @else {
+        <form
+          class="movimentacao-formulario"
+          (submit)="$event.preventDefault(); revisarMovimentacao()"
+          novalidate
+        >
+          <fieldset class="campo-tipo">
+            <legend>Tipo de movimentação</legend>
+
+            <div class="tipos-movimentacao">
+              <button
+                type="button"
+                class="tipo-opcao"
+                [class.tipo-selecionado]="tipo() === 'entrada'"
+                [attr.aria-pressed]="tipo() === 'entrada'"
+                [disabled]="carregando()"
+                (click)="alterarTipo('entrada')"
+              >
+                <span class="tipo-icone entrada-icone">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M18 6 6 18M6 8v10h10"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+
+                <span>
+                  <strong>Entrada</strong>
+                  <small>Adicionar ao estoque</small>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                class="tipo-opcao"
+                [class.tipo-selecionado]="tipo() === 'saida'"
+                [attr.aria-pressed]="tipo() === 'saida'"
+                [disabled]="carregando()"
+                (click)="alterarTipo('saida')"
+              >
+                <span class="tipo-icone saida-icone">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M6 18 18 6M8 6h10v10"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+
+                <span>
+                  <strong>Saída</strong>
+                  <small>Retirar do estoque</small>
+                </span>
+              </button>
+            </div>
+          </fieldset>
+
+          <div class="campo">
+            @if (produtoSelecionado(); as produto) {
+              <span class="campo-label">Produto selecionado</span>
+
+              <div class="produto-selecionado">
+                <div class="produto-identidade">
+                  <strong>{{ produto.nome }}</strong>
+                  <span>{{ produto.sku }} · {{ produto.categoria }}</span>
+                </div>
+
+                <button
+                  type="button"
+                  class="botao-texto"
+                  [disabled]="carregando()"
+                  (click)="removerProduto()"
+                >
+                  Alterar
+                </button>
+              </div>
+
+              <div class="saldo-disponivel">
+                <span>Saldo atual (demo)</span>
+                <strong>
+                  {{ produto.estoque }} {{ produto.unidade }}
+                </strong>
+              </div>
+            } @else {
+              <label for="busca-produto">
+                Produto
+              </label>
+
+              <input
+                id="busca-produto"
+                type="search"
+                placeholder="Buscar por nome ou SKU"
+                autocomplete="off"
+                [value]="termoBusca()"
+                [disabled]="carregando()"
+                (input)="buscarProduto($any($event.target).value)"
+              />
+
+              <div
+                class="lista-produtos"
+                role="group"
+                aria-label="Produtos disponíveis"
+              >
+                @for (produto of produtosFiltrados(); track produto.sku) {
+                  <button
+                    type="button"
+                    class="produto-opcao"
+                    [disabled]="carregando()"
+                    (click)="selecionarProduto(produto)"
+                  >
+                    <span class="produto-identidade">
+                      <strong>{{ produto.nome }}</strong>
+                      <small>{{ produto.sku }}</small>
+                    </span>
+
+                    <span class="produto-saldo">
+                      {{ produto.estoque }} {{ produto.unidade }}
+                    </span>
+                  </button>
+                } @empty {
+                  <p class="estado-vazio" role="status">
+                    Nenhum produto ativo encontrado.
+                  </p>
+                }
+              </div>
+            }
+          </div>
+
+          <div class="campos-grid">
+            <div class="campo">
+              <label for="quantidade">Quantidade</label>
+
+              <div class="quantidade-campo">
+                <input
+                  id="quantidade"
+                  type="text"
+                  inputmode="decimal"
+                  placeholder="0"
+                  autocomplete="off"
+                  required
+                  [value]="quantidade()"
+                  [disabled]="!produtoSelecionado() || carregando()"
+                  (input)="alterarQuantidade($any($event.target).value)"
+                />
+
+                <span class="unidade">
+                  {{ produtoSelecionado()?.unidade || '—' }}
+                </span>
+              </div>
+            </div>
+
+            <div class="campo">
+              <label for="motivo">Motivo</label>
+
+              <select
+                id="motivo"
+                required
+                [value]="motivo()"
+                [disabled]="carregando()"
+                (change)="alterarMotivo($any($event.target).value)"
+              >
+                <option value="">Selecione</option>
+
+                @for (item of motivosDisponiveis(); track item) {
+                  <option [value]="item">
+                    {{ nomeMotivo(item) }}
+                  </option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label for="data-ocorrencia">
+              Data e hora da ocorrência
+            </label>
+
+            <input
+              id="data-ocorrencia"
+              type="datetime-local"
+              required
+              [value]="dataOcorrencia()"
+              [disabled]="carregando()"
+              (input)="alterarData($any($event.target).value)"
+            />
+          </div>
+
+          @if (erroFormulario()) {
+            <div class="mensagem-erro" role="alert">
+              {{ erroFormulario() }}
+            </div>
+          }
+
+          <div class="formulario-acoes">
+            <button
+              type="button"
+              class="botao-secundario"
+              [disabled]="carregando()"
+              (click)="limparFormulario()"
+            >
+              Limpar
+            </button>
+
+            <button
+              type="submit"
+              class="botao-primario"
+              [disabled]="carregando()"
+            >
+              Revisar movimentação
+
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M5 12h14m-6-6 6 6-6 6"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
+        </form>
+      }
+    </section>
+
+    <aside class="movimentacao-orientacoes">
+      <h2>Orientações</h2>
+
+      <div class="orientacao-item">
+        <span class="orientacao-numero">01</span>
+        <div>
+          <strong>Selecione o produto correto</strong>
+          <p>Confira o nome, SKU e a unidade de medida.</p>
+        </div>
+      </div>
+
+      <div class="orientacao-item">
+        <span class="orientacao-numero">02</span>
+        <div>
+          <strong>Confira a quantidade</strong>
+          <p>
+            Saídas não podem ultrapassar o saldo disponível.
+          </p>
+        </div>
+      </div>
+
+      <div class="orientacao-item">
+        <span class="orientacao-numero">03</span>
+        <div>
+          <strong>Revise antes de confirmar</strong>
+          <p>
+            Verifique os dados e o efeito previsto no estoque.
+          </p>
+        </div>
+      </div>
+
+      <div class="orientacao-aviso">
+        <strong>Importante</strong>
+        <p>
+          Perdas, avarias, devoluções e ajustes de conferência
+          terão fluxos específicos.
+        </p>
+      </div>
+    </aside>
+  </div>
+</section>

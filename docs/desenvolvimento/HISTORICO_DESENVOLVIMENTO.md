@@ -944,3 +944,52 @@ Card: #18 — Login e recuperação de senha
 
 Implementação, testes e documentação fazem parte
 da mesma entrega lógica.
+
+## 08/12/2026 — Movimentações de estoque
+
+Responsável: Daniel
+Branch: develop
+Card: #21
+
+### Entregas
+
+- Modelos de movimentação e revisão.
+- Funções independentes de busca, validação e prévia.
+- Componente Angular de entradas e saídas.
+- Interface responsiva com revisão em duas etapas.
+- Atualização da rota de movimentações.
+
+### Pesquisa aplicada
+
+Investigação local, estática e somente leitura:
+
+- StockYard-MVP: a46187cf50825dae908822270553321075920bbb
+- InvenTree: 819231c342e2631defbb687fbde0532a07f0b134
+
+Conhecimentos aproveitados:
+
+- Busca por nome e SKU.
+- Seleção de produtos ativos.
+- Exibição de saldo e unidade.
+- Tratamento de saldo insuficiente.
+- Separação entre interface e regras de domínio.
+- Bloqueio de ações durante carregamento.
+- Cenários de testes de validação.
+
+Implementação independente em Angular e TypeScript,
+sem incorporação direta de código externo.
+
+### Validação
+
+- 28 testes das funções de movimentação.
+- 24 testes do componente.
+- 141 testes aprovados no frontend.
+- Build inicial aprovado.
+- Verificação visual em desktop e mobile.
+
+### Limitações
+
+Dados demonstrativos, sem persistência de movimentações.
+Saldo previsto não representa confirmação do servidor.
+Idempotência real e integração permanecem pendentes.
+Precisão decimal provisória para demonstração.

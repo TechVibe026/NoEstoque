@@ -120,3 +120,43 @@ Todos os itens deste catálogo começam como catalogados. Não há afirmação d
 - `MODELAGEM_DE_DADOS.md` — proposta de persistência.
 
 Manter os relatórios completos como evidências de estudo quando disponíveis; este catálogo não os substitui. Atualizar referências e prioridades conforme decisões da equipe, sem alterar silenciosamente o PRD.
+
+
+## 11. Aproveitamento efetivo — Card #21
+
+Data: 08/12/2026
+Responsável: Daniel
+
+### Revisões consultadas
+
+- StockYard-MVP: a46187cf50825dae908822270553321075920bbb
+- InvenTree: 819231c342e2631defbb687fbde0532a07f0b134
+
+### Referências aplicadas
+
+| REF | Origem e evidência | Aproveitamento | Arquivo destino |
+|---|---|---|---|
+| REF01 | StockYard, api.ts:71–80 e services.ts:505–522 | Separação entre interface e validações | movimentacao.utils.ts |
+| REF02 | StockYard, services.ts:300–315 | Validação e mensagem de saldo insuficiente | movimentacao.utils.ts |
+| REF06 | StockYard, StockOperations.tsx:24–49; InvenTree, ApiForm.tsx:825–867 | Preparação do bloqueio de ações durante envio | movimentacoes.ts |
+| REF11 | StockYard, services.test.ts:20–35 | Cenários de validação de saldo insuficiente | movimentacao.utils.spec.ts |
+| REF18 | StockYard, common.tsx:91–108 e StockOperations.tsx:90–103 | Busca, seleção, unidade e saldo | movimentacoes.ts e movimentacoes.html |
+| REF18 | InvenTree, ApiForm.tsx:409–416, 550–625 e 825–867 | Estados de envio e feedback | movimentacoes.ts e movimentacoes.html |
+
+### Licenciamento
+
+Projetos de origem sob licença MIT conforme análise local.
+
+Tipo de uso: estudo conceitual e implementação independente.
+Nenhum código protegido foi incorporado diretamente.
+
+### Validação
+
+52 novos testes automatizados aprovados.
+Total do frontend: 141 testes aprovados.
+
+A REF06 foi aproveitada parcialmente.
+Idempotência persistente e tratamento de respostas incertas
+permanecem pendentes da integração com o backend.
+
+Commit: mesma entrega Git que introduz este registro.

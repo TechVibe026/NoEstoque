@@ -1,4 +1,3 @@
-
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -23,8 +22,28 @@ describe('Navegacao do NoEstoque', () => {
     expect(TestBed.inject(Router).url).toBe('/produtos');
   });
 
+  it('deve abrir a pagina de movimentacoes', async () => {
+    const harness = await RouterTestingHarness.create(
+      '/movimentacoes',
+    );
+
+    expect(TestBed.inject(Router).url)
+      .toBe('/movimentacoes');
+
+    expect(
+      harness.routeNativeElement
+        ?.querySelector('h1')
+        ?.textContent?.trim(),
+    ).toBe('Movimentações');
+
+    expect(harness.routeNativeElement?.textContent)
+      .toContain('Nova movimentação');
+
+    expect(harness.routeNativeElement?.textContent)
+      .not.toContain('Em desenvolvimento');
+  });
+
   const paginas = [
-    { rota: 'movimentacoes', titulo: 'Movimentações' },
     { rota: 'conferencia', titulo: 'Conferência' },
     { rota: 'aprovacoes', titulo: 'Aprovações' },
     { rota: 'equipe', titulo: 'Equipe' },
@@ -57,7 +76,7 @@ describe('Navegacao do NoEstoque', () => {
     expect(TestBed.inject(Router).url).toBe('/dashboard');
   });
 
-    it('deve abrir a tela de login', async () => {
+  it('deve abrir a tela de login', async () => {
     const harness = await RouterTestingHarness.create('/login');
 
     expect(TestBed.inject(Router).url).toBe('/login');

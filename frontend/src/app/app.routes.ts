@@ -3,6 +3,7 @@ import { Dashboard } from './pages/dashboard/dashboard';
 import { Produtos } from './pages/produtos/produtos';
 import { EmDesenvolvimento } from './pages/em-desenvolvimento/em-desenvolvimento';
 import { Autenticacao } from './pages/autenticacao/autenticacao';
+import { Movimentacoes } from './pages/movimentacoes/movimentacoes';
 
 export const routes: Routes = [
   {
@@ -34,9 +35,8 @@ export const routes: Routes = [
   },
   {
     path: 'movimentacoes',
-    component: EmDesenvolvimento,
+    component: Movimentacoes,
     title: 'Movimentações | NoEstoque',
-    data: { titulo: 'Movimentações' },
   },
   {
     path: 'conferencia',
