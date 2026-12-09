@@ -9,6 +9,10 @@ import {
 const UNIDADES_INTEIRAS = ['UN', 'CX', 'PACOTE', 'PC'];
 const UNIDADES_FRACIONAVEIS = ['KG', 'G', 'L', 'ML', 'M'];
 
+export interface OpcoesValidacaoQuantidade {
+  readonly permitirZero?: boolean;
+}
+
 export function motivosPermitidos(
   tipo: TipoMovimentacao,
 ): readonly MotivoMovimentacao[] {
@@ -46,11 +50,19 @@ export function converterQuantidade(valor: string): number {
 export function validarQuantidade(
   valor: string,
   unidade: string,
+  opcoes: OpcoesValidacaoQuantidade = {},
 ): string | null {
   const quantidade = converterQuantidade(valor);
+  const permitirZero = opcoes.permitirZero === true;
 
-  if (!Number.isFinite(quantidade) || quantidade <= 0) {
-    return 'Informe uma quantidade positiva e válida.';
+  if (
+    !Number.isFinite(quantidade) ||
+    quantidade < 0 ||
+    (!permitirZero && quantidade === 0)
+  ) {
+    return permitirZero
+      ? 'Informe uma quantidade válida, maior ou igual a zero.'
+      : 'Informe uma quantidade positiva e válida.';
   }
 
   const unidadeNormalizada = unidade.trim().toUpperCase();
