@@ -1,0 +1,605 @@
+<section class="conferencia-page">
+  <header class="page-header">
+    <p class="breadcrumb">Estoque / Conferência</p>
+
+    <h1>Conferência de estoque</h1>
+
+    <p class="page-description">
+      Confira quantidades físicas e registre perdas ou avarias.
+    </p>
+  </header>
+
+  <div class="aviso-demo">
+    <strong>Ambiente demonstrativo</strong>
+
+    <p>
+      Os dados apresentados são de demonstração.
+      Nenhuma operação altera o estoque real.
+    </p>
+  </div>
+
+  <nav class="modos" aria-label="Tipo de operação">
+    <button
+      type="button"
+      [class.ativo]="modo() === 'contagem'"
+      [attr.aria-pressed]="modo() === 'contagem'"
+      [disabled]="formularioBloqueado()"
+      (click)="alterarModo('contagem')"
+    >
+      Conferência física
+    </button>
+
+    <button
+      type="button"
+      [class.ativo]="modo() === 'ocorrencia'"
+      [attr.aria-pressed]="modo() === 'ocorrencia'"
+      [disabled]="formularioBloqueado()"
+      (click)="alterarModo('ocorrencia')"
+    >
+      Perdas e avarias
+    </button>
+  </nav>
+
+  <div class="conferencia-layout">
+    <article class="painel principal">
+      <header class="painel-header">
+        <div>
+          <h2>
+            @if (revisao()) {
+              Revisar registro
+            } @else if (modo() === 'contagem') {
+              Nova conferência
+            } @else {
+              Nova ocorrência
+            }
+          </h2>
+
+          <p>
+            @if (revisao()) {
+              Confira as informações antes de continuar.
+            } @else if (modo() === 'contagem') {
+              Informe a quantidade encontrada no estoque físico.
+            } @else {
+              Informe o produto e descreva a ocorrência.
+            }
+          </p>
+        </div>
+
+        <span class="etapa">
+          Etapa {{ revisao() ? 2 : 1 }} de 2
+        </span>
+      </header>
+
+      @if (revisao(); as registro) {
+        <div class="revisao">
+          <div class="revisao-produto">
+            <span class="rotulo">Produto selecionado</span>
+
+            <strong>{{ registro.previa.produtoNome }}</strong>
+
+            <span class="texto-secundario">
+              {{ registro.previa.dados.produtoSku }}
+              · {{ registro.previa.unidade }}
+            </span>
+          </div>
+
+          @if (registro.tipo === 'contagem') {
+            <div class="resumo-quantidades">
+              <div class="resumo-item">
+                <span>Saldo de referência</span>
+
+                <strong>
+                  {{ registro.previa.saldoReferencia }}
+                  {{ registro.previa.unidade }}
+                </strong>
+              </div>
+
+              <div class="resumo-item">
+                <span>Quantidade contada</span>
+
+                <strong>
+                  {{ registro.previa.quantidadeContada }}
+                  {{ registro.previa.unidade }}
+                </strong>
+              </div>
+
+              <div
+                class="resumo-item"
+                [class.sobra]="registro.previa.situacao === 'sobra'"
+                [class.falta]="registro.previa.situacao === 'falta'"
+                [class.sem-divergencia]="
+                  registro.previa.situacao === 'sem_divergencia'
+                "
+              >
+                <span>Divergência</span>
+
+                <strong>
+                  {{ formatarDivergencia(registro.previa.divergencia) }}
+                  {{ registro.previa.unidade }}
+                </strong>
+              </div>
+            </div>
+
+            @if (registro.previa.situacao === 'sem_divergencia') {
+              <div class="orientacao sem-divergencia">
+                <strong>Conferência sem divergência</strong>
+
+                <p>
+                  A quantidade física corresponde ao saldo
+                  de referência. Não há ajuste a solicitar.
+                </p>
+              </div>
+            } @else {
+              <div class="orientacao atencao">
+                <strong>Proposta de ajuste</strong>
+
+                <p>
+                  A divergência deverá ser analisada por um
+                  responsável autorizado antes de qualquer
+                  alteração no estoque.
+                </p>
+              </div>
+            }
+          } @else {
+            <div class="resumo-quantidades">
+              <div class="resumo-item">
+                <span>Tipo de ocorrência</span>
+
+                <strong>
+                  {{ nomeOcorrencia(registro.previa.dados.tipo) }}
+                </strong>
+              </div>
+
+              <div class="resumo-item">
+                <span>Saldo de referência</span>
+
+                <strong>
+                  {{ registro.previa.saldoReferencia }}
+                  {{ registro.previa.unidade }}
+                </strong>
+              </div>
+
+              <div class="resumo-item falta">
+                <span>Quantidade informada</span>
+
+                <strong>
+                  {{ registro.previa.quantidade }}
+                  {{ registro.previa.unidade }}
+                </strong>
+              </div>
+            </div>
+
+            <div class="orientacao atencao">
+              <strong>Ocorrência sujeita à análise</strong>
+
+              <p>
+                O registro da ocorrência não reduz o estoque
+                automaticamente.
+              </p>
+            </div>
+          }
+
+          <dl class="revisao-detalhes">
+            <div>
+              <dt>Data e horário da ocorrência</dt>
+
+              <dd>
+                {{
+                  registro.previa.dados.dataOcorrencia
+                    .replace('T', ' às ')
+                }}
+              </dd>
+            </div>
+
+            <div>
+              <dt>Justificativa</dt>
+
+              <dd>
+                {{
+                  registro.previa.dados.justificativa ||
+                    'Não informada'
+                }}
+              </dd>
+            </div>
+          </dl>
+
+          @if (erroFormulario()) {
+            <div class="erro-formulario" role="alert">
+              {{ erroFormulario() }}
+            </div>
+          }
+
+          <footer class="acoes">
+            <button
+              type="button"
+              class="botao secundario"
+              [disabled]="carregando()"
+              (click)="voltar()"
+            >
+              Voltar e editar
+            </button>
+
+            <button
+              type="button"
+              class="botao primario"
+              [disabled]="carregando()"
+              (click)="confirmar()"
+            >
+              @if (carregando()) {
+                Enviando...
+              } @else if (registro.tipo === 'ocorrencia') {
+                Enviar ocorrência
+              } @else if (
+                registro.previa.situacao === 'sem_divergencia'
+              ) {
+                Registrar conferência
+              } @else {
+                Enviar proposta de ajuste
+              }
+            </button>
+          </footer>
+        </div>
+      } @else {
+        <form
+          class="formulario"
+          novalidate
+          (submit)="$event.preventDefault(); revisar()"
+        >
+          <div class="campo">
+            <span class="rotulo">Produto</span>
+
+            @if (produtoSelecionado(); as produto) {
+              <div class="produto-selecionado">
+                <div class="produto-identidade">
+                  <strong>{{ produto.nome }}</strong>
+
+                  <span>
+                    {{ produto.sku }} · {{ produto.unidade }}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  class="botao-texto"
+                  [disabled]="formularioBloqueado()"
+                  (click)="removerProduto()"
+                >
+                  Trocar produto
+                </button>
+              </div>
+
+              <div class="saldo-referencia">
+                <span>Saldo de referência</span>
+
+                <strong>
+                  {{ produto.estoque }} {{ produto.unidade }}
+                </strong>
+              </div>
+            } @else {
+              <label
+                class="texto-secundario"
+                for="conferencia-busca"
+              >
+                Pesquisar produto ativo
+              </label>
+
+              <input
+                id="conferencia-busca"
+                type="search"
+                placeholder="Nome ou SKU do produto"
+                autocomplete="off"
+                [value]="termoBusca()"
+                [disabled]="formularioBloqueado()"
+                (input)="alterarBusca($any($event.target).value)"
+              />
+
+              <div
+                class="lista-produtos"
+                aria-label="Produtos encontrados"
+              >
+                @for (
+                  produto of produtosEncontrados();
+                  track produto.sku
+                ) {
+                  <button
+                    type="button"
+                    class="opcao-produto"
+                    [disabled]="formularioBloqueado()"
+                    (click)="selecionarProduto(produto)"
+                  >
+                    <span class="produto-identidade">
+                      <strong>{{ produto.nome }}</strong>
+
+                      <span>{{ produto.sku }}</span>
+                    </span>
+
+                    <span class="opcao-saldo">
+                      {{ produto.estoque }} {{ produto.unidade }}
+                    </span>
+                  </button>
+                } @empty {
+                  <p class="lista-vazia">
+                    Nenhum produto ativo encontrado.
+                  </p>
+                }
+              </div>
+            }
+          </div>
+
+          @if (modo() === 'ocorrencia') {
+            <div class="campo">
+              <label for="conferencia-tipo">
+                Tipo de ocorrência
+              </label>
+
+              <select
+                id="conferencia-tipo"
+                required
+                [value]="tipoOcorrencia()"
+                [disabled]="formularioBloqueado()"
+                (change)="alterarTipoOcorrencia($any($event.target).value)"
+              >
+                <option value="">Selecione uma opção</option>
+                <option value="perda">Perda de estoque</option>
+                <option value="avaria">Avaria</option>
+              </select>
+            </div>
+          }
+
+          <div class="campo">
+            <label for="conferencia-quantidade">
+              {{
+                modo() === 'contagem'
+                  ? 'Quantidade contada'
+                  : 'Quantidade da ocorrência'
+              }}
+            </label>
+
+            <div class="campo-quantidade">
+              <input
+                id="conferencia-quantidade"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                required
+                aria-describedby="conferencia-quantidade-ajuda"
+                placeholder="Informe a quantidade"
+                [value]="quantidade()"
+                [disabled]="
+                  formularioBloqueado() ||
+                  !produtoSelecionado()
+                "
+                (input)="alterarQuantidade($any($event.target).value)"
+              />
+
+              @if (produtoSelecionado(); as produto) {
+                <span class="unidade">
+                  {{ produto.unidade }}
+                </span>
+              }
+            </div>
+
+            <small id="conferencia-quantidade-ajuda">
+              @if (modo() === 'contagem') {
+                Informe zero caso nenhuma unidade seja encontrada.
+              } @else {
+                Informe somente a quantidade afetada pela ocorrência.
+              }
+            </small>
+          </div>
+
+          @if (comparacao(); as resultado) {
+            <div
+              class="comparacao"
+              aria-live="polite"
+              [class.sobra]="resultado.situacao === 'sobra'"
+              [class.falta]="resultado.situacao === 'falta'"
+              [class.sem-divergencia]="
+                resultado.situacao === 'sem_divergencia'
+              "
+            >
+              <div class="comparacao-header">
+                <div>
+                  <span>Resultado da conferência</span>
+
+                  <strong>
+                    @switch (resultado.situacao) {
+                      @case ('sobra') {
+                        Sobra identificada
+                      }
+
+                      @case ('falta') {
+                        Falta identificada
+                      }
+
+                      @default {
+                        Sem divergência
+                      }
+                    }
+                  </strong>
+                </div>
+
+                <strong class="valor-divergencia">
+                  {{ formatarDivergencia(resultado.divergencia) }}
+                  {{ resultado.unidade }}
+                </strong>
+              </div>
+
+              <div class="comparacao-valores">
+                <div>
+                  <span>Saldo de referência</span>
+
+                  <strong>
+                    {{ resultado.saldoReferencia }}
+                    {{ resultado.unidade }}
+                  </strong>
+                </div>
+
+                <div>
+                  <span>Contagem física</span>
+
+                  <strong>
+                    {{ resultado.quantidadeContada }}
+                    {{ resultado.unidade }}
+                  </strong>
+                </div>
+              </div>
+            </div>
+          }
+
+          <div class="campo">
+            <label for="conferencia-justificativa">
+              Justificativa
+
+              @if (
+                modo() === 'ocorrencia' ||
+                (comparacao() && comparacao()?.divergencia !== 0)
+              ) {
+                <span class="obrigatorio">*</span>
+              } @else {
+                <span class="opcional">(opcional)</span>
+              }
+            </label>
+
+            <textarea
+              id="conferencia-justificativa"
+              rows="4"
+              placeholder="Descreva a ocorrência ou o motivo da divergência..."
+              [value]="justificativa()"
+              [required]="
+                modo() === 'ocorrencia' ||
+                (comparacao()?.divergencia ?? 0) !== 0
+              "
+              [disabled]="formularioBloqueado()"
+              (input)="alterarJustificativa($any($event.target).value)"
+            ></textarea>
+
+            <small>
+              A justificativa auxilia na análise e na
+              rastreabilidade do registro.
+            </small>
+          </div>
+
+          <div class="campo">
+            <label for="conferencia-data">
+              Data e horário da ocorrência
+            </label>
+
+            <input
+              id="conferencia-data"
+              type="datetime-local"
+              required
+              [value]="dataOcorrencia()"
+              [disabled]="formularioBloqueado()"
+              (input)="alterarDataOcorrencia($any($event.target).value)"
+            />
+          </div>
+
+          @if (erroFormulario()) {
+            <div class="erro-formulario" role="alert">
+              {{ erroFormulario() }}
+            </div>
+          }
+
+          <footer class="acoes">
+            <button
+              type="button"
+              class="botao secundario"
+              [disabled]="formularioBloqueado()"
+              (click)="limparFormulario()"
+            >
+              Limpar
+            </button>
+
+            <button
+              type="submit"
+              class="botao primario"
+              [disabled]="formularioBloqueado()"
+            >
+              {{
+                modo() === 'contagem'
+                  ? 'Revisar conferência'
+                  : 'Revisar ocorrência'
+              }}
+            </button>
+          </footer>
+        </form>
+      }
+    </article>
+
+    <aside class="painel orientacoes">
+      <h2>Como funciona</h2>
+
+      @if (modo() === 'contagem') {
+        <ol class="passos">
+          <li>
+            <strong>Selecione o produto</strong>
+
+            <p>Consulte a unidade e o saldo de referência.</p>
+          </li>
+
+          <li>
+            <strong>Realize a contagem</strong>
+
+            <p>Informe a quantidade encontrada fisicamente.</p>
+          </li>
+
+          <li>
+            <strong>Revise o resultado</strong>
+
+            <p>
+              Caso exista diferença, informe uma justificativa.
+            </p>
+          </li>
+
+          <li>
+            <strong>Encaminhe para análise</strong>
+
+            <p>
+              Divergências deverão ser avaliadas por um
+              dono ou gerente.
+            </p>
+          </li>
+        </ol>
+      } @else {
+        <ol class="passos">
+          <li>
+            <strong>Identifique o produto</strong>
+
+            <p>Selecione o item afetado pela ocorrência.</p>
+          </li>
+
+          <li>
+            <strong>Classifique a ocorrência</strong>
+
+            <p>Diferencie perdas de avarias.</p>
+          </li>
+
+          <li>
+            <strong>Informe os detalhes</strong>
+
+            <p>Registre quantidade, justificativa e data.</p>
+          </li>
+
+          <li>
+            <strong>Revise a solicitação</strong>
+
+            <p>
+              Confira as informações antes de encaminhar
+              para análise.
+            </p>
+          </li>
+        </ol>
+      }
+
+      <div class="nota-integridade">
+        <strong>Integridade do estoque</strong>
+
+        <p>
+          O saldo somente poderá ser alterado por uma
+          movimentação confirmada pelo servidor.
+        </p>
+      </div>
+    </aside>
+  </div>
+</section>

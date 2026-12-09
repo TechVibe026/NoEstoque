@@ -43,8 +43,31 @@ describe('Navegacao do NoEstoque', () => {
       .not.toContain('Em desenvolvimento');
   });
 
+  it('deve abrir a pagina de conferencia', async () => {
+    const harness = await RouterTestingHarness.create(
+      '/conferencia',
+    );
+
+    expect(TestBed.inject(Router).url)
+      .toBe('/conferencia');
+
+    expect(
+      harness.routeNativeElement
+        ?.querySelector('h1')
+        ?.textContent?.trim(),
+    ).toBe('Conferência de estoque');
+
+    expect(harness.routeNativeElement?.textContent)
+      .toContain('Nova conferência');
+
+    expect(harness.routeNativeElement?.textContent)
+      .toContain('Perdas e avarias');
+
+    expect(harness.routeNativeElement?.textContent)
+      .not.toContain('Em desenvolvimento');
+  });
+
   const paginas = [
-    { rota: 'conferencia', titulo: 'Conferência' },
     { rota: 'aprovacoes', titulo: 'Aprovações' },
     { rota: 'equipe', titulo: 'Equipe' },
     { rota: 'personalizacao', titulo: 'Personalização' },

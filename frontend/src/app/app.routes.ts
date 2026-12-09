@@ -4,6 +4,7 @@ import { Produtos } from './pages/produtos/produtos';
 import { EmDesenvolvimento } from './pages/em-desenvolvimento/em-desenvolvimento';
 import { Autenticacao } from './pages/autenticacao/autenticacao';
 import { Movimentacoes } from './pages/movimentacoes/movimentacoes';
+import { Conferencia } from './pages/conferencia/conferencia';
 
 export const routes: Routes = [
   {
@@ -40,9 +41,8 @@ export const routes: Routes = [
   },
   {
     path: 'conferencia',
-    component: EmDesenvolvimento,
+    component: Conferencia,
     title: 'Conferência | NoEstoque',
-    data: { titulo: 'Conferência' },
   },
   {
     path: 'aprovacoes',
