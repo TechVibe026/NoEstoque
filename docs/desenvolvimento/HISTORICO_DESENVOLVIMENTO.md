@@ -1117,3 +1117,66 @@ A alteração preexistente em dashboard.scss foi preservada.
 
 Card #23 validado no escopo demonstrativo.
 Aceite definitivo condicionado à integração.
+
+## 10/12/2026 — Padronização dos estados de interface
+
+Responsável: Daniel
+Branch: develop
+Card: #25
+
+### Implementação
+
+- Componente reutilizável Feedback em shared/feedback.
+- Centralização dos estados de carregamento, vazio, erro,
+  sucesso, aviso, acesso negado e resultado incerto.
+- Integração em Produtos, Autenticação, Movimentações,
+  Conferência, Aprovações, Equipe e Dashboard.
+- Padronização visual das mensagens.
+- Suporte a leitores de tela, foco e ações contextuais.
+- Preservação das regras de negócio e permissões existentes.
+
+### Validação
+
+- 21 novos testes do componente Feedback.
+- Total: 341/341 testes aprovados em 19 arquivos.
+- Build final aprovado em 4,352 segundos.
+- Bundle inicial: 491,21 kB.
+- Transferência estimada: 108,51 kB.
+- Validação manual: 5/5 aprovada.
+- Revisão Git aprovada após correção de whitespace.
+- Validações realizadas utilizando os scripts DevEx.
+
+### Versionamento
+
+- 48a496a — feat(frontend): padroniza feedback e estados de interface
+- a1ee4f8 — feat(frontend): conclui integracao dos estados de feedback
+
+25 arquivos versionados nos dois commits de implementação.
+
+### Decisões e aprendizados
+
+- Centralizar feedbacks para facilitar manutenção.
+- Não simular sucesso de operações dependentes do backend.
+- Diferenciar falha confirmada de resultado incerto.
+- Criar commits intermediários em pontos estáveis.
+- Priorizar os scripts oficiais de desenvolvimento.
+- Consultar a documentação antes de retomar novas sessões.
+
+### Limitações
+
+- Dados permanecem demonstrativos.
+- Respostas reais da API dependem da integração.
+- Estados assíncronos reais deverão ser validados durante
+  a integração com o backend.
+- Nenhuma dependência ou código de backend alterado.
+
+### Alinhamento pendente — Card #24
+
+Proposta de substituir a personalização visual por
+Configurações da empresa, permitindo identificação própria
+sem descaracterizar a identidade visual do NoEstoque.
+
+Aguardando alinhamento com João. Nenhuma implementação iniciada.
+
+A alteração preexistente em dashboard.scss foi preservada.
+Os commits de implementação ainda estão locais.

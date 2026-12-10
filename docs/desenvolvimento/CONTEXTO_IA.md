@@ -1,6 +1,6 @@
 ﻿# NoEstoque — Contexto compartilhado para IAs
 
-Versão 0.3 | 02/12/2026 | Proposta de procedimento da equipe
+Versão 0.4 | 10/12/2026 | Proposta de procedimento da equipe
 
 ## 1. Projeto e objetivo
 
@@ -74,6 +74,27 @@ Em caso de conflito, sinalizar a divergência e solicitar alinhamento. O PRD vig
 - Utilizar commits específicos e revisar os arquivos antes do staging.
 - Evitar git add . sem revisão.
 - Ao encerrar, atualizar documentação e alinhar Trello.
+
+### 4.1. Scripts oficiais de desenvolvimento
+
+Consultar scripts/README.md durante a retomada de cada sessão.
+
+Priorizar obrigatoriamente os scripts DevEx existentes:
+
+- check.ps1: conferência do repositório.
+- check.ps1 -Fetch: conferência do remoto.
+- start-frontend.ps1: inicialização do frontend.
+- start-backend.ps1: inicialização do backend.
+- validate-frontend.ps1: validação do frontend.
+- validate-backend.ps1: validação do backend.
+- validate-all.ps1: validação integrada.
+- finish-session.ps1: revisão Git antes de commits e encerramento.
+
+Não substituir essas rotinas por comandos manuais equivalentes sem justificativa.
+
+Criar commits intermediários em pontos estáveis e validados.
+
+Staging, commits, push, documentação e Trello permanecem manuais.
 
 ## 5. Pesquisa e adaptação open source
 
