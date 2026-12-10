@@ -67,8 +67,37 @@ describe('Navegacao do NoEstoque', () => {
       .not.toContain('Em desenvolvimento');
   });
 
+  it('deve abrir a pagina de aprovacoes', async () => {
+    const harness = await RouterTestingHarness.create(
+      '/aprovacoes',
+    );
+
+    expect(TestBed.inject(Router).url)
+      .toBe('/aprovacoes');
+
+    expect(
+      harness.routeNativeElement
+        ?.querySelector('h1')
+        ?.textContent?.trim(),
+    ).toBe('Aprovações');
+
+    expect(harness.routeNativeElement?.textContent)
+      .toContain('Solicitações');
+
+    expect(harness.routeNativeElement?.textContent)
+      .toContain('Nenhuma solicitação selecionada');
+
+    expect(
+      harness.routeNativeElement
+        ?.querySelectorAll('.solicitacao-item')
+        .length,
+    ).toBe(3);
+
+    expect(harness.routeNativeElement?.textContent)
+      .not.toContain('Em desenvolvimento');
+  });
+
   const paginas = [
-    { rota: 'aprovacoes', titulo: 'Aprovações' },
     { rota: 'equipe', titulo: 'Equipe' },
     { rota: 'personalizacao', titulo: 'Personalização' },
   ];

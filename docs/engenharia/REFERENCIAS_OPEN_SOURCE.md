@@ -160,3 +160,54 @@ Idempotência persistente e tratamento de respostas incertas
 permanecem pendentes da integração com o backend.
 
 Commit: mesma entrega Git que introduz este registro.
+
+## 12. Aproveitamento efetivo — Card #22
+
+Data: 09–10/12/2026
+Responsável: Daniel
+
+### Revisões consultadas
+
+- StockYard-MVP: a46187cf50825dae908822270553321075920bbb
+- InvenTree: 819231c342e2631defbb687fbde0532a07f0b134
+
+### Referências aplicadas
+
+| REF | Origem e evidência | Aproveitamento | Destino |
+|---|---|---|---|
+| REF08 | StockYard, services.ts:551–597 | Estados, permissões e validação de decisões | aprovacao.utils.ts |
+| REF09 | StockYard, services.ts:584–596 e AuditTrail.tsx:5–40 | Autoria, histórico e rastreabilidade | aprovacao.models.ts e aprovacoes |
+| REF14 | InvenTree, StockForms.tsx:1695–1735 e 2068–2085 | Comparação entre saldo e contagem física | conferencia |
+| REF18 | StockYard, Approvals.tsx:14–83 | Fila, filtros, detalhes e revisão | aprovacoes |
+| REF18 | InvenTree, ApiForm.tsx:409–416, 607–625 e 825–867 | Bloqueio de ações e feedback | conferencia e aprovacoes |
+
+### Padrões não incorporados
+
+- Atualização direta do saldo durante a contagem.
+- Proibição de autoaprovação incompatível com o PRD.
+- Persistência local como fonte oficial.
+- Ajustes automáticos sem revalidação.
+- Permissões controladas exclusivamente pelo cliente.
+
+### Licenciamento
+
+Ambos os projetos apresentam licença MIT nas revisões estudadas.
+
+Tipo de uso: estudo conceitual e implementação independente.
+Nenhum código externo foi incorporado diretamente.
+
+### Validação
+
+- 134 novos testes automatizados no card #22.
+- Total do frontend: 275/275 testes aprovados.
+- Conferência: 11/11 verificações manuais.
+- Aprovações: 11/11 verificações manuais.
+
+### Commits
+
+- f16bfe4 — Fundação das regras.
+- 08da405 — Conferência e ocorrências.
+- Aprovações: mesma entrega Git que introduz este registro.
+
+Persistência, autorização real, reconciliação,
+atomicidade e idempotência permanecem pendentes.

@@ -1,0 +1,881 @@
+<section class="aprovacoes-page">
+  <header class="page-header">
+    <p class="breadcrumb">Estoque / Aprovações</p>
+
+    <h1>Aprovações</h1>
+
+    <p class="page-description">
+      Analise solicitações de ajuste, perdas e avarias
+      e acompanhe o histórico de decisões.
+    </p>
+  </header>
+
+  <div class="aviso-demo">
+    <strong>Ambiente demonstrativo</strong>
+
+    <p>
+      Visualização com perfil demonstrativo de dono.
+      Os registros são fictícios e nenhuma decisão
+      altera o estoque real.
+    </p>
+  </div>
+
+  <section
+    class="resumo-aprovacoes"
+    aria-label="Resumo das solicitações"
+  >
+    <article class="indicador pendente">
+      <span class="indicador-rotulo">
+        <span class="ponto-status"></span>
+        Pendentes
+      </span>
+
+      <strong>{{ resumo().pendentes }}</strong>
+
+      <small>Aguardando análise</small>
+    </article>
+
+    <article class="indicador aprovada">
+      <span class="indicador-rotulo">
+        <span class="ponto-status"></span>
+        Aprovadas
+      </span>
+
+      <strong>{{ resumo().aprovadas }}</strong>
+
+      <small>Decisões favoráveis</small>
+    </article>
+
+    <article class="indicador rejeitada">
+      <span class="indicador-rotulo">
+        <span class="ponto-status"></span>
+        Rejeitadas
+      </span>
+
+      <strong>{{ resumo().rejeitadas }}</strong>
+
+      <small>Encerradas sem ajuste</small>
+    </article>
+  </section>
+
+  <div class="aprovacoes-layout">
+    <section
+      class="painel painel-lista"
+      aria-labelledby="titulo-solicitacoes"
+    >
+      <header class="painel-header">
+        <div>
+          <h2 id="titulo-solicitacoes">
+            Solicitações
+          </h2>
+
+          <p>
+            Selecione um registro para consultar os detalhes.
+          </p>
+        </div>
+
+        <span class="contador">
+          {{ solicitacoesFiltradas().length }}
+          registros
+        </span>
+      </header>
+
+      <div class="controles-lista">
+        <div class="campo">
+          <label for="aprovacoes-busca">
+            Pesquisar solicitações
+          </label>
+
+          <input
+            id="aprovacoes-busca"
+            type="search"
+            autocomplete="off"
+            placeholder="Produto, SKU, autor ou código"
+            [value]="termoBusca()"
+            [disabled]="formularioBloqueado()"
+            (input)="alterarBusca($any($event.target).value)"
+          />
+        </div>
+
+        <nav
+          class="filtros"
+          aria-label="Filtrar solicitações por estado"
+        >
+          <button
+            type="button"
+            [class.ativo]="filtro() === 'pendente'"
+            [attr.aria-pressed]="filtro() === 'pendente'"
+            [disabled]="formularioBloqueado()"
+            (click)="alterarFiltro('pendente')"
+          >
+            Pendentes
+          </button>
+
+          <button
+            type="button"
+            [class.ativo]="filtro() === 'aprovada'"
+            [attr.aria-pressed]="filtro() === 'aprovada'"
+            [disabled]="formularioBloqueado()"
+            (click)="alterarFiltro('aprovada')"
+          >
+            Aprovadas
+          </button>
+
+          <button
+            type="button"
+            [class.ativo]="filtro() === 'rejeitada'"
+            [attr.aria-pressed]="filtro() === 'rejeitada'"
+            [disabled]="formularioBloqueado()"
+            (click)="alterarFiltro('rejeitada')"
+          >
+            Rejeitadas
+          </button>
+
+          <button
+            type="button"
+            [class.ativo]="filtro() === 'todas'"
+            [attr.aria-pressed]="filtro() === 'todas'"
+            [disabled]="formularioBloqueado()"
+            (click)="alterarFiltro('todas')"
+          >
+            Todas
+          </button>
+        </nav>
+      </div>
+
+      <div
+        class="lista-solicitacoes"
+        aria-label="Solicitações encontradas"
+      >
+        @for (
+          solicitacao of solicitacoesFiltradas();
+          track solicitacao.id
+        ) {
+          <button
+            type="button"
+            class="solicitacao-item"
+            [class.selecionada]="
+              solicitacaoId() === solicitacao.id
+            "
+            [attr.aria-pressed]="
+              solicitacaoId() === solicitacao.id
+            "
+            [disabled]="formularioBloqueado()"
+            (click)="selecionarSolicitacao(solicitacao)"
+          >
+            <span class="solicitacao-topo">
+              <span class="produto-identidade">
+                <strong>
+                  {{ nomeProduto(solicitacao) }}
+                </strong>
+
+                <span>
+                  {{ skuProduto(solicitacao) }}
+                </span>
+              </span>
+
+              <span
+                class="status"
+                [class.pendente]="
+                  solicitacao.estado === 'pendente'
+                "
+                [class.aprovada]="
+                  solicitacao.estado === 'aprovada'
+                "
+                [class.rejeitada]="
+                  solicitacao.estado === 'rejeitada'
+                "
+              >
+                <span class="ponto-status"></span>
+
+                {{ nomeEstado(solicitacao.estado) }}
+              </span>
+            </span>
+
+            <span class="solicitacao-operacao">
+              <span>{{ nomeTipo(solicitacao) }}</span>
+
+              <strong>
+                {{ quantidadeSolicitacao(solicitacao) }}
+              </strong>
+            </span>
+
+            <span class="solicitacao-rodape">
+              <span>{{ solicitacao.autor.nome }}</span>
+
+              <span>
+                {{ formatarData(solicitacao.dataRegistro) }}
+              </span>
+            </span>
+
+            @if (autoaprovada(solicitacao)) {
+              <span class="indicacao-autoaprovacao">
+                Registro e aprovação pela mesma pessoa
+              </span>
+            }
+          </button>
+        } @empty {
+          <div class="estado-vazio lista-vazia">
+            <strong>Nenhuma solicitação encontrada</strong>
+
+            <p>
+              Altere a pesquisa ou o filtro selecionado
+              para consultar outros registros.
+            </p>
+
+            <button
+              type="button"
+              class="botao secundario"
+              (click)="alterarBusca(''); alterarFiltro('todas')"
+            >
+              Limpar filtros
+            </button>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section
+      class="painel painel-detalhes"
+      aria-labelledby="titulo-detalhes"
+    >
+      @if (solicitacaoSelecionada(); as solicitacao) {
+        <header class="painel-header">
+          <div>
+            <span class="codigo-solicitacao">
+              {{ solicitacao.id }}
+            </span>
+
+            <h2 id="titulo-detalhes">
+              Detalhes da solicitação
+            </h2>
+          </div>
+
+          <button
+            type="button"
+            class="botao-texto"
+            [disabled]="formularioBloqueado()"
+            (click)="fecharDetalhes()"
+          >
+            Fechar
+          </button>
+        </header>
+
+        <div class="detalhes-conteudo">
+          <div class="detalhe-produto">
+            <div>
+              <span class="rotulo">
+                Produto
+              </span>
+
+              <h3>{{ nomeProduto(solicitacao) }}</h3>
+
+              <p>
+                {{ skuProduto(solicitacao) }}
+                · {{ nomeTipo(solicitacao) }}
+              </p>
+            </div>
+
+            <span
+              class="status"
+              [class.pendente]="
+                solicitacao.estado === 'pendente'
+              "
+              [class.aprovada]="
+                solicitacao.estado === 'aprovada'
+              "
+              [class.rejeitada]="
+                solicitacao.estado === 'rejeitada'
+              "
+            >
+              <span class="ponto-status"></span>
+
+              {{ nomeEstado(solicitacao.estado) }}
+            </span>
+          </div>
+
+          @if (
+            solicitacao.conteudo.tipo === 'ajuste_contagem'
+          ) {
+            <section
+              class="secao-detalhes"
+              aria-label="Dados da conferência"
+            >
+              <h3>Resultado da conferência</h3>
+
+              <div class="resumo-quantidades">
+                <div class="quantidade-item">
+                  <span>Saldo de referência</span>
+
+                  <strong>
+                    {{
+                      formatarQuantidade(
+                        solicitacao.conteudo.conferencia
+                          .saldoReferencia
+                      )
+                    }}
+
+                    {{
+                      solicitacao.conteudo.conferencia.unidade
+                    }}
+                  </strong>
+                </div>
+
+                <div class="quantidade-item">
+                  <span>Quantidade contada</span>
+
+                  <strong>
+                    {{
+                      formatarQuantidade(
+                        solicitacao.conteudo.conferencia
+                          .quantidadeContada
+                      )
+                    }}
+
+                    {{
+                      solicitacao.conteudo.conferencia.unidade
+                    }}
+                  </strong>
+                </div>
+
+                <div
+                  class="quantidade-item"
+                  [class.falta]="
+                    solicitacao.conteudo.conferencia
+                      .situacao === 'falta'
+                  "
+                  [class.sobra]="
+                    solicitacao.conteudo.conferencia
+                      .situacao === 'sobra'
+                  "
+                >
+                  <span>Divergência original</span>
+
+                  <strong>
+                    {{
+                      formatarQuantidade(
+                        solicitacao.conteudo.conferencia
+                          .divergencia,
+                        true
+                      )
+                    }}
+
+                    {{
+                      solicitacao.conteudo.conferencia.unidade
+                    }}
+                  </strong>
+                </div>
+              </div>
+
+              <p class="nota-referencia">
+                Os valores correspondem ao momento da
+                conferência. O saldo atual deverá ser
+                revalidado pelo servidor.
+              </p>
+
+              <dl class="dados-registro">
+                <div>
+                  <dt>Data da ocorrência</dt>
+
+                  <dd>
+                    {{
+                      formatarData(
+                        solicitacao.conteudo.conferencia
+                          .dados.dataOcorrencia
+                      )
+                    }}
+                  </dd>
+                </div>
+
+                <div>
+                  <dt>Justificativa da divergência</dt>
+
+                  <dd>
+                    {{
+                      solicitacao.conteudo.conferencia
+                        .dados.justificativa
+                    }}
+                  </dd>
+                </div>
+              </dl>
+            </section>
+          } @else {
+            <section
+              class="secao-detalhes"
+              aria-label="Dados da ocorrência"
+            >
+              <h3>Informações da ocorrência</h3>
+
+              <div class="resumo-quantidades ocorrencia">
+                <div class="quantidade-item">
+                  <span>Saldo de referência</span>
+
+                  <strong>
+                    {{
+                      formatarQuantidade(
+                        solicitacao.conteudo.ocorrencia
+                          .saldoReferencia
+                      )
+                    }}
+
+                    {{
+                      solicitacao.conteudo.ocorrencia.unidade
+                    }}
+                  </strong>
+                </div>
+
+                <div class="quantidade-item falta">
+                  <span>Quantidade afetada</span>
+
+                  <strong>
+                    {{
+                      formatarQuantidade(
+                        solicitacao.conteudo.ocorrencia
+                          .quantidade
+                      )
+                    }}
+
+                    {{
+                      solicitacao.conteudo.ocorrencia.unidade
+                    }}
+                  </strong>
+                </div>
+              </div>
+
+              <p class="nota-referencia">
+                O saldo de referência é histórico e não
+                representa necessariamente o saldo atual.
+              </p>
+
+              <dl class="dados-registro">
+                <div>
+                  <dt>Data da ocorrência</dt>
+
+                  <dd>
+                    {{
+                      formatarData(
+                        solicitacao.conteudo.ocorrencia
+                          .dados.dataOcorrencia
+                      )
+                    }}
+                  </dd>
+                </div>
+
+                <div>
+                  <dt>Justificativa da ocorrência</dt>
+
+                  <dd>
+                    {{
+                      solicitacao.conteudo.ocorrencia
+                        .dados.justificativa
+                    }}
+                  </dd>
+                </div>
+              </dl>
+            </section>
+          }
+
+          <section class="secao-detalhes">
+            <h3>Histórico e responsáveis</h3>
+
+            <ol class="linha-tempo">
+              <li class="evento registro">
+                <span class="marcador-evento"></span>
+
+                <div class="evento-conteudo">
+                  <strong>Solicitação registrada</strong>
+
+                  <p>
+                    {{ solicitacao.autor.nome }}
+                    · {{ nomePerfil(solicitacao.autor.perfil) }}
+                  </p>
+
+                  <time [attr.datetime]="solicitacao.dataRegistro">
+                    {{ formatarData(solicitacao.dataRegistro) }}
+                  </time>
+                </div>
+              </li>
+
+              @if (solicitacao.estado === 'pendente') {
+                <li class="evento aguardando">
+                  <span class="marcador-evento"></span>
+
+                  <div class="evento-conteudo">
+                    <strong>Aguardando decisão</strong>
+
+                    <p>
+                      Nenhuma decisão foi registrada.
+                    </p>
+                  </div>
+                </li>
+              } @else {
+                <li
+                  class="evento"
+                  [class.aprovada]="
+                    solicitacao.estado === 'aprovada'
+                  "
+                  [class.rejeitada]="
+                    solicitacao.estado === 'rejeitada'
+                  "
+                >
+                  <span class="marcador-evento"></span>
+
+                  <div class="evento-conteudo">
+                    <strong>
+                      Solicitação
+                      {{
+                        solicitacao.estado === 'aprovada'
+                          ? 'aprovada'
+                          : 'rejeitada'
+                      }}
+                    </strong>
+
+                    <p>
+                      {{ solicitacao.decisao.responsavel.nome }}
+
+                      ·
+                      {{
+                        nomePerfil(
+                          solicitacao.decisao.responsavel.perfil
+                        )
+                      }}
+                    </p>
+
+                    <time
+                      [attr.datetime]="
+                        solicitacao.decisao.dataDecisao
+                      "
+                    >
+                      {{
+                        formatarData(
+                          solicitacao.decisao.dataDecisao
+                        )
+                      }}
+                    </time>
+
+                    @if (solicitacao.decisao.justificativa) {
+                      <p class="justificativa-decisao">
+                        {{ solicitacao.decisao.justificativa }}
+                      </p>
+                    }
+                  </div>
+                </li>
+              }
+            </ol>
+
+            @if (autoaprovada(solicitacao)) {
+              <div class="aviso-autoaprovacao">
+                <strong>
+                  Registrado e aprovado pela mesma pessoa
+                </strong>
+
+                <p>
+                  A autoria do registro e da aprovação
+                  está identificada no histórico.
+                </p>
+              </div>
+            }
+
+            @if (solicitacao.estado === 'aprovada') {
+              <div class="registro-encerrado aprovado">
+                <strong>Movimentação vinculada</strong>
+
+                <p>{{ solicitacao.movimentacaoId }}</p>
+
+                <small>
+                  Referência demonstrativa de uma
+                  movimentação confirmada.
+                </small>
+              </div>
+            }
+
+            @if (solicitacao.estado === 'rejeitada') {
+              <div class="registro-encerrado">
+                <strong>Solicitação encerrada</strong>
+
+                <p>
+                  A rejeição não gera movimentação
+                  nem alteração de saldo.
+                </p>
+              </div>
+            }
+          </section>
+
+          @if (podeDecidir()) {
+            <section
+              class="secao-detalhes secao-decisao"
+              aria-labelledby="titulo-decisao"
+            >
+              <h3 id="titulo-decisao">
+                Decisão da solicitação
+              </h3>
+
+              @if (revisao(); as decisao) {
+                <div
+                  class="revisao-decisao"
+                  [class.rejeicao]="
+                    decisao.acao === 'rejeitar'
+                  "
+                >
+                  <span class="rotulo">
+                    Revisão da decisão
+                  </span>
+
+                  <strong>
+                    {{
+                      decisao.acao === 'aprovar'
+                        ? 'Aprovar solicitação'
+                        : 'Rejeitar solicitação'
+                    }}
+                  </strong>
+
+                  <p>
+                    Confira a decisão antes da confirmação.
+                  </p>
+
+                  <dl class="dados-registro">
+                    <div>
+                      <dt>Solicitação</dt>
+
+                      <dd>{{ decisao.solicitacaoId }}</dd>
+                    </div>
+
+                    <div>
+                      <dt>Justificativa da decisão</dt>
+
+                      <dd>
+                        {{
+                          decisao.justificativa ||
+                            'Não informada'
+                        }}
+                      </dd>
+                    </div>
+                  </dl>
+
+                  @if (decisao.acao === 'aprovar') {
+                    <p class="nota-decisao">
+                      A aprovação depende de revalidação
+                      das condições atuais do estoque
+                      pelo servidor.
+                    </p>
+                  } @else {
+                    <p class="nota-decisao">
+                      A rejeição encerra a solicitação
+                      sem alterar o saldo.
+                    </p>
+                  }
+                </div>
+
+                @if (erroFormulario()) {
+                  <div class="erro-formulario" role="alert">
+                    {{ erroFormulario() }}
+                  </div>
+                }
+
+                <footer class="acoes">
+                  <button
+                    type="button"
+                    class="botao secundario"
+                    [disabled]="carregando()"
+                    (click)="voltarRevisao()"
+                  >
+                    Voltar e editar
+                  </button>
+
+                  <button
+                    type="button"
+                    class="botao"
+                    [class.primario]="
+                      decisao.acao === 'aprovar'
+                    "
+                    [class.perigo]="
+                      decisao.acao === 'rejeitar'
+                    "
+                    [disabled]="carregando()"
+                    (click)="confirmarDecisao()"
+                  >
+                    @if (carregando()) {
+                      Enviando...
+                    } @else if (
+                      decisao.acao === 'aprovar'
+                    ) {
+                      Confirmar aprovação
+                    } @else {
+                      Confirmar rejeição
+                    }
+                  </button>
+                </footer>
+              } @else if (acao()) {
+                <form
+                  class="formulario-decisao"
+                  novalidate
+                  (submit)="
+                    $event.preventDefault();
+                    revisarDecisao()
+                  "
+                >
+                  <div
+                    class="orientacao-decisao"
+                    [class.rejeicao]="acao() === 'rejeitar'"
+                  >
+                    <strong>
+                      {{
+                        acao() === 'aprovar'
+                          ? 'Preparar aprovação'
+                          : 'Preparar rejeição'
+                      }}
+                    </strong>
+
+                    <p>
+                      @if (acao() === 'aprovar') {
+                        A solicitação deverá ser validada
+                        antes de gerar uma movimentação.
+                      } @else {
+                        Informe o motivo da rejeição para
+                        preservar a rastreabilidade.
+                      }
+                    </p>
+                  </div>
+
+                  <div class="campo">
+                    <label for="aprovacoes-justificativa">
+                      Justificativa da decisão
+
+                      @if (acao() === 'rejeitar') {
+                        <span class="obrigatorio">*</span>
+                      } @else {
+                        <span class="opcional">
+                          (opcional)
+                        </span>
+                      }
+                    </label>
+
+                    <textarea
+                      id="aprovacoes-justificativa"
+                      rows="4"
+                      placeholder="Descreva o motivo da decisão..."
+                      [value]="justificativa()"
+                      [required]="acao() === 'rejeitar'"
+                      [disabled]="formularioBloqueado()"
+                      (input)="
+                        alterarJustificativa(
+                          $any($event.target).value
+                        )
+                      "
+                    ></textarea>
+                  </div>
+
+                  @if (erroFormulario()) {
+                    <div class="erro-formulario" role="alert">
+                      {{ erroFormulario() }}
+                    </div>
+                  }
+
+                  <footer class="acoes">
+                    <button
+                      type="button"
+                      class="botao secundario"
+                      [disabled]="carregando()"
+                      (click)="cancelarDecisao()"
+                    >
+                      Cancelar
+                    </button>
+
+                    <button
+                      type="submit"
+                      class="botao primario"
+                      [disabled]="formularioBloqueado()"
+                    >
+                      Revisar decisão
+                    </button>
+                  </footer>
+                </form>
+              } @else {
+                <p class="texto-orientacao">
+                  Analise a justificativa, os responsáveis
+                  e os dados do registro antes de decidir.
+                </p>
+
+                <div class="acoes decisao-inicial">
+                  <button
+                    type="button"
+                    class="botao rejeitar"
+                    [disabled]="carregando()"
+                    (click)="iniciarDecisao('rejeitar')"
+                  >
+                    Rejeitar
+                  </button>
+
+                  <button
+                    type="button"
+                    class="botao primario"
+                    [disabled]="carregando()"
+                    (click)="iniciarDecisao('aprovar')"
+                  >
+                    Aprovar
+                  </button>
+                </div>
+              }
+            </section>
+          } @else if (solicitacao.estado === 'pendente') {
+            <div class="registro-encerrado">
+              <strong>Somente consulta</strong>
+
+              <p>
+                Seu perfil não possui permissão
+                para decidir esta solicitação.
+              </p>
+            </div>
+          }
+        </div>
+      } @else {
+        <header class="painel-header">
+          <div>
+            <h2 id="titulo-detalhes">
+              Detalhes da solicitação
+            </h2>
+
+            <p>
+              Consulte as informações antes de decidir.
+            </p>
+          </div>
+        </header>
+
+        <div class="estado-vazio detalhes-vazios">
+          <div class="icone-vazio" aria-hidden="true">
+            <svg
+              width="32"
+              height="32"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect
+                x="5"
+                y="4"
+                width="14"
+                height="17"
+                rx="2"
+              />
+
+              <path d="M9 4V2h6v2" />
+              <path d="M9 10h6" />
+              <path d="M9 14h6" />
+              <path d="M9 18h4" />
+            </svg>
+          </div>
+
+          <strong>Nenhuma solicitação selecionada</strong>
+
+          <p>
+            Escolha um registro na lista para visualizar
+            seus detalhes, histórico e ações disponíveis.
+          </p>
+        </div>
+      }
+    </section>
+  </div>
+</section>

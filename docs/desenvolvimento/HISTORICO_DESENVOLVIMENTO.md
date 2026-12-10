@@ -993,3 +993,70 @@ Dados demonstrativos, sem persistência de movimentações.
 Saldo previsto não representa confirmação do servidor.
 Idempotência real e integração permanecem pendentes.
 Precisão decimal provisória para demonstração.
+
+## 09–10/12/2026 — Conferência, ocorrências e aprovações
+
+Responsável: Daniel
+Branch: develop
+Card: #22
+
+### Entregas incrementais
+
+1. Fundação das regras de conferência e aprovação.
+2. Interface de conferência física, perdas e avarias.
+3. Central de aprovações, histórico e revisão de decisões.
+
+### Decisões de engenharia
+
+- Centralizar modelos e validações em core/estoque.
+- Reutilizar a validação de quantidades, permitindo zero
+  explicitamente na conferência física.
+- Separar dados demonstrativos dos componentes.
+- Preservar autoria, justificativas e datas das decisões.
+- Permitir autoaprovação conforme o PRD v0.6.
+- Não alterar saldos nem simular decisões confirmadas.
+- Organizar commits por entregas funcionais validadas.
+- Priorizar testes relevantes em vez de quantidade.
+
+### Validação
+
+| Etapa | Novos testes | Total aprovado |
+|---|---:|---:|
+| Fundação | 88 | 229 |
+| Conferência | 21 | 250 |
+| Aprovações | 25 | 275 |
+
+- Build final: 8,445 segundos.
+- 16 arquivos de testes aprovados.
+- Nenhuma falha automatizada.
+- Conferência: 11/11 verificações manuais.
+- Aprovações: 11/11 verificações manuais.
+- Desktop e mobile simulado em 360px validados.
+
+### Pesquisa aplicada
+
+Referências REF08, REF09, REF14 e REF18 dos projetos
+StockYard-MVP e InvenTree, investigados localmente pelo Codex.
+
+Implementação independente, sem cópia direta de código.
+
+### Versionamento
+
+- f16bfe4 — feat(estoque): implementa regras de conferencia e aprovacao
+- 08da405 — feat(frontend): implementa conferencia e ocorrencias
+- Aprovações: mesma entrega Git que introduz este registro.
+
+### Limitações
+
+- Perfil de dono exclusivamente demonstrativo.
+- Dados fictícios e independentes entre componentes.
+- Nenhuma persistência ou movimentação real.
+- Autorização, concorrência, atomicidade e idempotência
+  dependem da integração com o backend.
+- Reconciliação de contagens e regras de devolução pendentes.
+- Relatórios completos de aprovação ainda não implementados.
+
+A alteração preexistente em dashboard.scss foi preservada.
+
+Card #22: escopo demonstrativo validado.
+Aceite definitivo condicionado à integração.

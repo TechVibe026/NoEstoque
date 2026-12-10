@@ -5,6 +5,7 @@ import { EmDesenvolvimento } from './pages/em-desenvolvimento/em-desenvolvimento
 import { Autenticacao } from './pages/autenticacao/autenticacao';
 import { Movimentacoes } from './pages/movimentacoes/movimentacoes';
 import { Conferencia } from './pages/conferencia/conferencia';
+import { Aprovacoes } from './pages/aprovacoes/aprovacoes';
 
 export const routes: Routes = [
   {
@@ -46,9 +47,8 @@ export const routes: Routes = [
   },
   {
     path: 'aprovacoes',
-    component: EmDesenvolvimento,
+    component: Aprovacoes,
     title: 'Aprovações | NoEstoque',
-    data: { titulo: 'Aprovações' },
   },
   {
     path: 'equipe',

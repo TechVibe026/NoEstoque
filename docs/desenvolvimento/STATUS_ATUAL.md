@@ -690,3 +690,62 @@ Nenhum código externo foi copiado diretamente.
 - Idempotência e confirmação real pelo servidor.
 
 Nenhuma movimentação real é registrada nesta etapa.
+
+## Atualização — 10/12/2026 — Card #22
+
+Responsável: Daniel
+Branch: develop
+Situação: implementação demonstrativa validada, aguardando integração.
+
+### Entregas
+
+- Modelos e regras compartilhadas de conferência e aprovação.
+- Conferência física com cálculo de divergências.
+- Registro demonstrativo de perdas e avarias.
+- Validação de quantidades, unidades e justificativas.
+- Central de aprovações com pesquisa, filtros e detalhes.
+- Histórico de autoria e decisões.
+- Identificação de autoaprovação.
+- Revisão de aprovação e rejeição.
+- Bloqueio de ações durante revisão e carregamento.
+- Interfaces responsivas integradas à navegação.
+
+### Validação
+
+- Fundação: 88 novos testes.
+- Conferência: 21 novos testes.
+- Aprovações: 25 novos testes.
+- Total: 275/275 testes aprovados em 16 arquivos.
+- Build final aprovado em 8,445 segundos.
+- Conferência: 11/11 verificações manuais aprovadas.
+- Aprovações: 11/11 verificações manuais aprovadas.
+- Desktop e mobile simulado em 360px validados.
+
+### Commits publicados
+
+- f16bfe4 — Regras de conferência e aprovação.
+- 08da405 — Interface de conferência e ocorrências.
+
+A implementação de Aprovações e esta documentação
+aguardam o terceiro commit.
+
+### Pesquisa Open Source
+
+Estudo conceitual de StockYard-MVP e InvenTree.
+Referências REF08, REF09, REF14 e REF18.
+Implementação independente, sem cópia direta de código.
+
+### Pendências
+
+- Contratos definitivos da API.
+- Autenticação e autorização reais.
+- Persistência das solicitações e decisões.
+- Revalidação de saldo e reconciliação de contagens.
+- Atomicidade, concorrência e idempotência.
+- Relatórios de aprovação por período e responsável.
+- Definição das regras de devolução.
+
+Os dados e o perfil de dono são demonstrativos.
+Nenhuma decisão gera movimentação real de estoque.
+
+A alteração preexistente em dashboard.scss permanece preservada.
