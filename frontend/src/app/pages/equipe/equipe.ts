@@ -1,4 +1,4 @@
-import { Component, computed, signal } from '@angular/core';
+﻿import { Component, computed, signal } from '@angular/core';
 import { Perfil } from '../../core/auth/auth.models';
 import { podeAcessar } from '../../core/auth/permissions';
 import { criarEquipeDemo } from '../../core/equipe/equipe-demo';
@@ -28,9 +28,11 @@ type OperacaoEquipe =
       novoPerfil: PerfilConvidavel;
     };
 
+import { Feedback } from '../../shared/feedback/feedback';
+
 @Component({
   selector: 'app-equipe',
-  imports: [],
+  imports: [Feedback],
   templateUrl: './equipe.html',
   styleUrl: './equipe.scss',
 })

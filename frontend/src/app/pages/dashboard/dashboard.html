@@ -1,4 +1,4 @@
-
+﻿
 <section class="dashboard-page">
   <header class="dashboard-header">
     <div>
@@ -70,7 +70,11 @@
           }
         </ul>
       } @else {
-        <p class="painel-vazio">Nenhum produto crítico no momento.</p>
+        <app-feedback
+          tipo="vazio"
+          titulo="Nenhum produto crítico no momento."
+          mensagem="Nenhum item do catálogo demonstrativo está com estoque baixo ou zerado."
+        />
       }
     </article>
 
@@ -82,13 +86,11 @@
         </div>
       </div>
 
-      <div class="painel-vazio">
-        <strong>Nenhuma movimentação disponível</strong>
-        <p>
-          O histórico aparecerá aqui quando o módulo de movimentações
-          estiver integrado.
-        </p>
-      </div>
+      <app-feedback
+        tipo="aviso"
+        titulo="Nenhuma movimentação disponível"
+        mensagem="O histórico aparecerá aqui quando o módulo de movimentações estiver integrado."
+      />
     </article>
 
     <article class="dashboard-painel">
@@ -99,13 +101,11 @@
         </div>
       </div>
 
-      <div class="painel-vazio">
-        <strong>Ranking ainda indisponível</strong>
-        <p>
-          Precisamos de um histórico de saídas para calcular esse indicador.
-        </p>
-      </div>
+      <app-feedback
+        tipo="aviso"
+        titulo="Ranking ainda indisponível"
+        mensagem="Precisamos de um histórico de saídas para calcular esse indicador."
+      />
     </article>
   </section>
 </section>
-

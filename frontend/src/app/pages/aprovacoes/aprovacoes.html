@@ -1,4 +1,4 @@
-<section class="aprovacoes-page">
+﻿<section class="aprovacoes-page">
   <header class="page-header">
     <p class="breadcrumb">Estoque / Aprovações</p>
 
@@ -215,22 +215,15 @@
             }
           </button>
         } @empty {
-          <div class="estado-vazio lista-vazia">
-            <strong>Nenhuma solicitação encontrada</strong>
-
-            <p>
-              Altere a pesquisa ou o filtro selecionado
-              para consultar outros registros.
-            </p>
-
-            <button
-              type="button"
-              class="botao secundario"
-              (click)="alterarBusca(''); alterarFiltro('todas')"
-            >
-              Limpar filtros
-            </button>
-          </div>
+          <app-feedback
+            class="lista-vazia"
+            tipo="vazio"
+            titulo="Nenhuma solicitação encontrada"
+            mensagem="Altere a pesquisa ou o filtro selecionado para consultar outros registros."
+            textoAcao="Limpar filtros"
+            [acaoDesabilitada]="formularioBloqueado()"
+            (acao)="alterarBusca(''); alterarFiltro('todas')"
+          />
         }
       </div>
     </section>
@@ -667,9 +660,12 @@
                 </div>
 
                 @if (erroFormulario()) {
-                  <div class="erro-formulario" role="alert">
-                    {{ erroFormulario() }}
-                  </div>
+                  <app-feedback
+                    class="erro-formulario"
+                    tipo="erro"
+                    titulo="Não foi possível continuar"
+                    [mensagem]="erroFormulario()"
+                  />
                 }
 
                 <footer class="acoes">
@@ -766,9 +762,12 @@
                   </div>
 
                   @if (erroFormulario()) {
-                    <div class="erro-formulario" role="alert">
-                      {{ erroFormulario() }}
-                    </div>
+                    <app-feedback
+                    class="erro-formulario"
+                    tipo="erro"
+                    titulo="Não foi possível continuar"
+                    [mensagem]="erroFormulario()"
+                  />
                   }
 
                   <footer class="acoes">
@@ -818,14 +817,11 @@
               }
             </section>
           } @else if (solicitacao.estado === 'pendente') {
-            <div class="registro-encerrado">
-              <strong>Somente consulta</strong>
-
-              <p>
-                Seu perfil não possui permissão
-                para decidir esta solicitação.
-              </p>
-            </div>
+            <app-feedback
+              tipo="acesso-negado"
+              titulo="Somente consulta"
+              mensagem="Seu perfil não possui permissão para decidir esta solicitação."
+            />
           }
         </div>
       } @else {
@@ -841,40 +837,12 @@
           </div>
         </header>
 
-        <div class="estado-vazio detalhes-vazios">
-          <div class="icone-vazio" aria-hidden="true">
-            <svg
-              width="32"
-              height="32"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <rect
-                x="5"
-                y="4"
-                width="14"
-                height="17"
-                rx="2"
-              />
-
-              <path d="M9 4V2h6v2" />
-              <path d="M9 10h6" />
-              <path d="M9 14h6" />
-              <path d="M9 18h4" />
-            </svg>
-          </div>
-
-          <strong>Nenhuma solicitação selecionada</strong>
-
-          <p>
-            Escolha um registro na lista para visualizar
-            seus detalhes, histórico e ações disponíveis.
-          </p>
-        </div>
+        <app-feedback
+          class="detalhes-vazios"
+          tipo="vazio"
+          titulo="Nenhuma solicitação selecionada"
+          mensagem="Escolha um registro na lista para visualizar seus detalhes, histórico e ações disponíveis."
+        />
       }
     </section>
   </div>

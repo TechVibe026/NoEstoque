@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+﻿import { Component } from '@angular/core';
 
 import {
   classificarEstoque,
@@ -8,9 +8,11 @@ import {
 import { Produto } from '../../core/estoque/produto.models';
 import { criarProdutosDemo } from '../../core/estoque/produtos-demo';
 
+import { Feedback } from '../../shared/feedback/feedback';
+
 @Component({
   selector: 'app-dashboard',
-  imports: [],
+  imports: [Feedback],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })

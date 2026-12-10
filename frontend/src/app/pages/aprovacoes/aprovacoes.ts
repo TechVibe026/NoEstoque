@@ -1,4 +1,4 @@
-import { Component, computed, signal } from '@angular/core';
+﻿import { Component, computed, signal } from '@angular/core';
 
 import { Perfil } from '../../core/auth/auth.models';
 
@@ -24,9 +24,11 @@ import {
   criarAprovacoesDemo,
 } from '../../core/estoque/aprovacoes-demo';
 
+import { Feedback } from '../../shared/feedback/feedback';
+
 @Component({
   selector: 'app-aprovacoes',
-  imports: [],
+  imports: [Feedback],
   templateUrl: './aprovacoes.html',
   styleUrl: './aprovacoes.scss',
 })

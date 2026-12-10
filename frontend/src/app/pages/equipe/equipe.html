@@ -1,4 +1,4 @@
-<section class="equipe-page">
+﻿<section class="equipe-page">
   <header class="page-header">
     <div>
       <p class="breadcrumb">Administração / Equipe</p>
@@ -96,7 +96,12 @@
         }
 
         @if (erro()) {
-          <div class="erro" role="alert">{{ erro() }}</div>
+          <app-feedback
+            class="erro"
+            tipo="erro"
+            titulo="Não foi possível continuar"
+            [mensagem]="erro()"
+          />
         }
 
         <footer class="acoes">
@@ -158,7 +163,12 @@
         </div>
 
         @if (erro()) {
-          <div class="erro" role="alert">{{ erro() }}</div>
+          <app-feedback
+            class="erro"
+            tipo="erro"
+            titulo="Não foi possível continuar"
+            [mensagem]="erro()"
+          />
         }
 
         <footer class="acoes">
@@ -261,9 +271,12 @@
             </div>
           </article>
         } @empty {
-          <div class="estado-vazio">
-            Nenhum membro encontrado.
-          </div>
+          <app-feedback
+            class="estado-vazio"
+            tipo="vazio"
+            titulo="Nenhum membro encontrado."
+            mensagem="Tente buscar por outro nome ou e-mail."
+          />
         }
       </div>
     </section>
@@ -293,12 +306,11 @@
       </div>
     </section>
   } @else {
-    <section class="painel estado-vazio acesso-negado">
-      <h2>Acesso restrito</h2>
-      <p>
-        O perfil de funcionário não possui permissão
-        para gerenciar a equipe.
-      </p>
-    </section>
+    <app-feedback
+      class="acesso-negado"
+      tipo="acesso-negado"
+      titulo="Acesso restrito"
+      mensagem="O perfil de funcionário não possui permissão para gerenciar a equipe."
+    />
   }
 </section>
