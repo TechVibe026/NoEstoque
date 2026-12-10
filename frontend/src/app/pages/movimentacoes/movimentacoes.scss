@@ -1,4 +1,4 @@
-:host {
+﻿:host {
   display: block;
   min-width: 0;
 }
@@ -435,11 +435,8 @@ button {
 }
 
 .estado-vazio {
-  margin: 0;
-  padding: 24px 16px;
-  color: var(--color-muted);
-  font-size: 13px;
-  text-align: center;
+  display: block;
+  margin: 12px;
 }
 
 /* Revisão */
@@ -575,14 +572,7 @@ button {
 /* Feedback e ações */
 
 .mensagem-erro {
-  padding: 12px 14px;
-  border: 1px solid #efc9c5;
-  border-radius: var(--radius-md);
-  background: #fff3f1;
-  color: var(--color-zero);
-  font-size: 13px;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
+  display: block;
 }
 
 .formulario-acoes {

@@ -1,4 +1,4 @@
-:host {
+﻿:host {
   display: block;
   min-width: 0;
 }
@@ -279,11 +279,8 @@ textarea {
 }
 
 .lista-vazia {
-  margin: 0;
-  padding: 24px 16px;
-  color: var(--color-muted);
-  font-size: 13px;
-  text-align: center;
+  display: block;
+  margin: 12px;
 }
 
 .produto-selecionado {
@@ -564,14 +561,7 @@ textarea {
 }
 
 .erro-formulario {
-  padding: 12px 14px;
-  border: 1px solid #f0ceca;
-  border-radius: 6px;
-  background: #fdf1ef;
-  color: #b42318;
-  font-size: 13px;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
+  display: block;
 }
 
 .acoes {

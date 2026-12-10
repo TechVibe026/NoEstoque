@@ -6,9 +6,11 @@ import {
 } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
+import { Feedback } from '../../shared/feedback/feedback';
+
 @Component({
   selector: 'app-autenticacao',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, Feedback],
   templateUrl: './autenticacao.html',
   styleUrl: './autenticacao.scss',
 })

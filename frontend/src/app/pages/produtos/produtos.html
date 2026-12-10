@@ -1,389 +1,406 @@
 <section class="produtos-page">
-      <div class="breadcrumb">
-        <span>Seu negócio</span>
-        <span aria-hidden="true">/</span>
-        <strong>Produtos</strong>
+  <div class="breadcrumb">
+    <span>Seu negócio</span>
+    <span aria-hidden="true">/</span>
+    <strong>Produtos</strong>
+  </div>
+
+  <header class="page-header">
+    <div>
+      <h1>Produtos</h1>
+      <p>
+        <strong>Dados de demonstração.</strong>
+        Cadastros, edições e inativações são temporários e serão
+        descartados ao recarregar a página.
+      </p>
+    </div>
+  </header>
+
+  <!-- Resumo do estoque -->
+  <section class="produtos-resumo" aria-label="Resumo do estoque">
+    <article class="resumo-card">
+      <div class="resumo-card-icon resumo-card-icon-total" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="m3 7 9-4 9 4-9 4-9-4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+          <path d="M3 7v10l9 4 9-4V7M12 11v10" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+        </svg>
       </div>
 
-            <header class="page-header">
+      <div class="resumo-card-conteudo">
+        <p>Produtos cadastrados</p>
+        <strong>{{ totalProdutos }}</strong>
+        <span>Itens no catálogo</span>
+      </div>
+    </article>
+
+    <article class="resumo-card">
+      <div class="resumo-card-icon resumo-card-icon-baixo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M12 3 2.8 19h18.4L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+          <path d="M12 9v4m0 3h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </div>
+
+      <div class="resumo-card-conteudo">
+        <p>Estoque baixo</p>
+        <strong>{{ totalEstoqueBaixo }}</strong>
+        <span>Precisam de reposição</span>
+      </div>
+    </article>
+
+    <article class="resumo-card">
+      <div class="resumo-card-icon resumo-card-icon-zerado" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" />
+          <path d="m9 9 6 6m0-6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+      </div>
+
+      <div class="resumo-card-conteudo">
+        <p>Sem estoque</p>
+        <strong>{{ totalSemEstoque }}</strong>
+        <span>Ativos sem unidades disponíveis</span>
+      </div>
+    </article>
+  </section>
+
+  <div class="produtos-actions">
+    <input
+      type="search"
+      placeholder="Buscar produto"
+      aria-label="Buscar produto"
+      [value]="termoBusca"
+      (input)="termoBusca = $any($event.target).value"
+    />
+
+    <select
+      aria-label="Filtrar produtos por situação"
+      [value]="filtroStatus"
+      (change)="filtroStatus = $any($event.target).value"
+    >
+      <option value="todos">Todos os produtos</option>
+      <option value="adequado">Estoque adequado</option>
+      <option value="baixo">Estoque baixo</option>
+      <option value="zerado">Sem estoque</option>
+      <option value="inativo">Inativos</option>
+    </select>
+
+    <button type="button" (click)="abrirFormulario()">
+      Novo produto
+    </button>
+  </div>
+
+  @if (mensagemPagina) {
+    <app-feedback
+      class="mensagem-pagina"
+      [tipo]="tipoMensagemPagina"
+      titulo="Atenção"
+      [mensagem]="mensagemPagina"
+    />
+  }
+
+  @if (produtoSelecionado) {
+    <section class="produto-detalhes">
+      <div class="produto-detalhes-header">
         <div>
-          <h1>Produtos</h1>
-          <p>
-            <strong>Dados de demonstração.</strong>
-            Cadastros, edições e inativações são temporários e serão
-            descartados ao recarregar a página.
-          </p>
+          <h2 #tituloDetalhes tabindex="-1">
+            {{ produtoSelecionado.nome }}
+          </h2>
+
+          <p>Detalhes do produto cadastrado</p>
         </div>
-            </header>
 
-      <!-- Resumo do estoque -->
-      <section class="produtos-resumo" aria-label="Resumo do estoque">
-        <article class="resumo-card">
-          <div class="resumo-card-icon resumo-card-icon-total" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none">
-              <path d="m3 7 9-4 9 4-9 4-9-4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
-              <path d="M3 7v10l9 4 9-4V7M12 11v10" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
-            </svg>
-          </div>
-          <div class="resumo-card-conteudo">
-            <p>Produtos cadastrados</p>
-            <strong>{{ totalProdutos }}</strong>
-            <span>Itens no catálogo</span>
-          </div>
-        </article>
-
-        <article class="resumo-card">
-          <div class="resumo-card-icon resumo-card-icon-baixo" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none">
-              <path d="M12 3 2.8 19h18.4L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
-              <path d="M12 9v4m0 3h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-            </svg>
-          </div>
-          <div class="resumo-card-conteudo">
-            <p>Estoque baixo</p>
-            <strong>{{ totalEstoqueBaixo }}</strong>
-            <span>Precisam de reposição</span>
-          </div>
-        </article>
-
-        <article class="resumo-card">
-          <div class="resumo-card-icon resumo-card-icon-zerado" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none">
-              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" />
-              <path d="m9 9 6 6m0-6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-            </svg>
-          </div>
-          <div class="resumo-card-conteudo">
-            <p>Sem estoque</p>
-            <strong>{{ totalSemEstoque }}</strong>
-            <span>Ativos sem unidades disponíveis</span>
-          </div>
-        </article>
-      </section>
-
-            <div class="produtos-actions">
-        <input
-          type="search"
-          placeholder="Buscar produto"
-          aria-label="Buscar produto"
-          [value]="termoBusca"
-          (input)="termoBusca = $any($event.target).value"
-        />
-
-        <select
-          aria-label="Filtrar produtos por situação"
-          [value]="filtroStatus"
-          (change)="filtroStatus = $any($event.target).value"
+        <button
+          type="button"
+          class="botao-fechar"
+          (click)="produtoSelecionado = null"
         >
-          <option value="todos">Todos os produtos</option>
-          <option value="adequado">Estoque adequado</option>
-          <option value="baixo">Estoque baixo</option>
-          <option value="zerado">Sem estoque</option>
-          <option value="inativo">Inativos</option>
-        </select>
-
-        <button type="button" (click)="abrirFormulario()">
-          Novo produto
+          Fechar
         </button>
       </div>
 
-      @if (mensagemPagina) {
-        <div class="mensagem-pagina" role="status">
-          {{ mensagemPagina }}
+      <div class="produto-detalhes-grid">
+        <div>
+          <span>SKU</span>
+          <strong>{{ produtoSelecionado.sku }}</strong>
         </div>
-      }
 
-      @if (produtoSelecionado) {
-        <section class="produto-detalhes">
-          <div class="produto-detalhes-header">
-            <div>
-              <h2 #tituloDetalhes tabindex="-1">{{ produtoSelecionado.nome }}</h2>
-              <p>Detalhes do produto cadastrado</p>
-            </div>
+        <div>
+          <span>Categoria</span>
+          <strong>{{ produtoSelecionado.categoria || 'Não informada' }}</strong>
+        </div>
 
-            <button
-              type="button"
-              class="botao-fechar"
-              (click)="produtoSelecionado = null"
-            >
-              Fechar
-            </button>
-          </div>
+        <div>
+          <span>Unidade</span>
+          <strong>{{ produtoSelecionado.unidade }}</strong>
+        </div>
 
-          <div class="produto-detalhes-grid">
-            <div>
-              <span>SKU</span>
-              <strong>{{ produtoSelecionado.sku }}</strong>
-            </div>
+        <div>
+          <span>Estoque atual</span>
+          <strong>{{ produtoSelecionado.estoque }}</strong>
+        </div>
 
-            <div>
-              <span>Categoria</span>
-              <strong>{{ produtoSelecionado.categoria || 'Não informada' }}</strong>
-            </div>
+        <div>
+          <span>Estoque mínimo</span>
+          <strong>{{ produtoSelecionado.estoqueMinimo }}</strong>
+        </div>
 
-            <div>
-              <span>Unidade</span>
-              <strong>{{ produtoSelecionado.unidade }}</strong>
-            </div>
+        <div>
+          <span>Status</span>
+          <strong>{{ produtoSelecionado.ativo ? 'Ativo' : 'Inativo' }}</strong>
+        </div>
+      </div>
+    </section>
+  }
 
-            <div>
-              <span>Estoque atual</span>
-              <strong>{{ produtoSelecionado.estoque }}</strong>
-            </div>
-
-            <div>
-              <span>Estoque mínimo</span>
-              <strong>{{ produtoSelecionado.estoqueMinimo }}</strong>
-            </div>
-
-            <div>
-              <span>Status</span>
-              <strong>{{ produtoSelecionado.ativo ? 'Ativo' : 'Inativo' }}</strong>
-            </div>
-          </div>
-        </section>
-      }
-
-      @if (mostrarFormulario) {
-        <section class="produto-formulario">
-          <div class="produto-formulario-header">
-            <div>
-              <h2>
-                @if (produtoEmEdicao) {
-                  Editar produto
-                } @else {
-                  Novo produto
-                }
-              </h2>
-
-              <p>
-                @if (produtoEmEdicao) {
-                  Atualize as informações do produto selecionado.
-                } @else {
-                  Cadastre as informações básicas do produto.
-                }
-              </p>
-            </div>
-
-            <button
-              type="button"
-              class="botao-fechar"
-              (click)="fecharFormulario()"
-            >
-              Fechar
-            </button>
-          </div>
-
-          <div class="produto-formulario-campos">
-            <label>
-              Nome do produto
-              <input
-                type="text"
-                placeholder="Ex.: Arroz 5kg"
-                [value]="novoProduto.nome"
-                (input)="novoProduto.nome = $any($event.target).value"
-              />
-            </label>
-
-            <label>
-              SKU
-              <input
-                type="text"
-                placeholder="Ex.: ARR-001"
-                [value]="novoProduto.sku"
-                (input)="novoProduto.sku = $any($event.target).value"
-              />
-            </label>
-
-            <label>
-              Categoria
-              <input
-                type="text"
-                placeholder="Ex.: Alimentos"
-                [value]="novoProduto.categoria"
-                (input)="novoProduto.categoria = $any($event.target).value"
-              />
-            </label>
-
-            <label>
-              Unidade
-              <select
-                [value]="novoProduto.unidade"
-                (change)="novoProduto.unidade = $any($event.target).value"
-              >
-                <option value="">Selecione</option>
-                <option value="UN">Unidade</option>
-                <option value="KG">Quilograma</option>
-                <option value="G">Grama</option>
-                <option value="L">Litro</option>
-                <option value="ML">Mililitro</option>
-                <option value="CX">Caixa</option>
-                <option value="PACOTE">Pacote</option>
-              </select>
-            </label>
-
-            <label>
-              Estoque mínimo
-              <input
-                type="number"
-                min="0"
-                [value]="novoProduto.estoqueMinimo"
-                (input)="novoProduto.estoqueMinimo = $any($event.target).valueAsNumber"
-              />
-            </label>
-          </div>
-
-          <div class="produto-formulario-acoes">
-            @if (erroFormulario) {
-              <p class="mensagem-erro" role="alert">
-                {{ erroFormulario }}
-              </p>
+  @if (mostrarFormulario) {
+    <section class="produto-formulario">
+      <div class="produto-formulario-header">
+        <div>
+          <h2>
+            @if (produtoEmEdicao) {
+              Editar produto
+            } @else {
+              Novo produto
             }
+          </h2>
 
-            <button type="button" (click)="salvarProduto()">
-              Salvar produto
-            </button>
-          </div>
-        </section>
-      }
-
-      <div class="tabela-produtos-container">
-        <table>
-          <thead>
-            <tr>
-              <th class="col-produto" scope="col">Produto</th>
-              <th class="col-sku" scope="col">SKU</th>
-              <th class="col-categoria" scope="col">Categoria</th>
-              <th class="col-unidade" scope="col">Unidade</th>
-              <th class="col-estoque" scope="col">Estoque</th>
-              <th class="col-minimo" scope="col">Mínimo</th>
-              <th class="col-status" scope="col">Status</th>
-              <th class="col-acoes" scope="col">Ações</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            @for (produto of produtosFiltrados; track produto.sku) {
-              <tr>
-                <td class="col-produto">
-                  <div class="produto-identidade">
-                    <span class="produto-nome">{{ produto.nome }}</span>
-
-                    <div
-                      class="acoes-produto acoes-produto-mobile"
-                      role="group"
-                      [attr.aria-label]="'Ações de ' + produto.nome"
-                    >
-                      <button
-                        type="button"
-                        class="botao-detalhes"
-                        (click)="verDetalhes(produto)"
-                      >
-                        Detalhes
-                      </button>
-
-                      <button
-                        type="button"
-                        class="botao-editar"
-                        (click)="editarProduto(produto)"
-                      >
-                        Editar
-                      </button>
-
-                      @if (produto.ativo) {
-                        <button
-                          type="button"
-                          class="botao-inativar"
-                          (click)="inativarProduto(produto)"
-                        >
-                          Inativar
-                        </button>
-                      }
-                    </div>
-                  </div>
-                </td>
-
-                <td class="col-sku">{{ produto.sku }}</td>
-                <td class="col-categoria">{{ produto.categoria }}</td>
-                <td class="col-unidade">{{ produto.unidade }}</td>
-
-                <td class="coluna-estoque col-estoque">
-                  <span class="estoque-valor">{{ produto.estoque }}</span>
-
-                  <div
-                    class="estoque-barra"
-                    role="progressbar"
-                    [attr.aria-label]="'Nível de estoque de ' + produto.nome"
-                    [attr.aria-valuemin]="0"
-                    [attr.aria-valuemax]="100"
-                    [attr.aria-valuenow]="nivelEstoque(produto)"
-                    [class.estoque-barra--baixo]="situacaoEstoque(produto) === 'baixo'"
-                    [class.estoque-barra--zerado]="situacaoEstoque(produto) === 'zerado'"
-                    [class.estoque-barra--adequado]="situacaoEstoque(produto) === 'adequado'"
-                    [class.estoque-barra--inativo]="situacaoEstoque(produto) === 'inativo'"
-                  >
-                    <span [style.width.%]="nivelEstoque(produto)"></span>
-                  </div>
-                </td>
-
-                <td class="col-minimo">{{ produto.estoqueMinimo }}</td>
-
-                <td class="col-status">
-                  @switch (situacaoEstoque(produto)) {
-                    @case ('inativo') {
-                      <span class="status status-inativo">Inativo</span>
-                    }
-                    @case ('zerado') {
-                      <span class="status status-zerado">Sem estoque</span>
-                    }
-                    @case ('baixo') {
-                      <span class="status status-baixo">Estoque baixo</span>
-                    }
-                    @case ('adequado') {
-                      <span class="status status-adequado">Estoque adequado</span>
-                    }
-                  }
-                </td>
-
-                <td class="col-acoes">
-                  <div class="acoes-produto">
-                    <button
-                      type="button"
-                      class="botao-detalhes"
-                      (click)="verDetalhes(produto)"
-                    >
-                      Detalhes
-                    </button>
-
-                    <button
-                      type="button"
-                      class="botao-editar"
-                      (click)="editarProduto(produto)"
-                    >
-                      Editar
-                    </button>
-
-                    @if (produto.ativo) {
-                      <button
-                        type="button"
-                        class="botao-inativar"
-                        (click)="inativarProduto(produto)"
-                      >
-                        Inativar
-                      </button>
-                    }
-                  </div>
-                </td>
-              </tr>
+          <p>
+            @if (produtoEmEdicao) {
+              Atualize as informações do produto selecionado.
+            } @else {
+              Cadastre as informações básicas do produto.
             }
-          </tbody>
-        </table>
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="botao-fechar"
+          (click)="fecharFormulario()"
+        >
+          Fechar
+        </button>
       </div>
 
-      @if (produtosFiltrados.length === 0) {
-        <div class="estado-vazio">
-          <strong>Nenhum produto encontrado</strong>
-          <p>Tente buscar por outro nome ou SKU.</p>
-        </div>
-      }
+      <div class="produto-formulario-campos">
+        <label>
+          Nome do produto
+          <input
+            type="text"
+            placeholder="Ex.: Arroz 5kg"
+            [value]="novoProduto.nome"
+            (input)="novoProduto.nome = $any($event.target).value"
+          />
+        </label>
+
+        <label>
+          SKU
+          <input
+            type="text"
+            placeholder="Ex.: ARR-001"
+            [value]="novoProduto.sku"
+            (input)="novoProduto.sku = $any($event.target).value"
+          />
+        </label>
+
+        <label>
+          Categoria
+          <input
+            type="text"
+            placeholder="Ex.: Alimentos"
+            [value]="novoProduto.categoria"
+            (input)="novoProduto.categoria = $any($event.target).value"
+          />
+        </label>
+
+        <label>
+          Unidade
+          <select
+            [value]="novoProduto.unidade"
+            (change)="novoProduto.unidade = $any($event.target).value"
+          >
+            <option value="">Selecione</option>
+            <option value="UN">Unidade</option>
+            <option value="KG">Quilograma</option>
+            <option value="G">Grama</option>
+            <option value="L">Litro</option>
+            <option value="ML">Mililitro</option>
+            <option value="CX">Caixa</option>
+            <option value="PACOTE">Pacote</option>
+          </select>
+        </label>
+
+        <label>
+          Estoque mínimo
+          <input
+            type="number"
+            min="0"
+            [value]="novoProduto.estoqueMinimo"
+            (input)="novoProduto.estoqueMinimo = $any($event.target).valueAsNumber"
+          />
+        </label>
+      </div>
+
+      <div class="produto-formulario-acoes">
+        @if (erroFormulario) {
+          <app-feedback
+            class="mensagem-erro"
+            tipo="erro"
+            titulo="Não foi possível salvar"
+            [mensagem]="erroFormulario"
+          />
+        }
+
+        <button type="button" (click)="salvarProduto()">
+          Salvar produto
+        </button>
+      </div>
+    </section>
+  }
+
+  <div class="tabela-produtos-container">
+    <table>
+      <thead>
+        <tr>
+          <th class="col-produto" scope="col">Produto</th>
+          <th class="col-sku" scope="col">SKU</th>
+          <th class="col-categoria" scope="col">Categoria</th>
+          <th class="col-unidade" scope="col">Unidade</th>
+          <th class="col-estoque" scope="col">Estoque</th>
+          <th class="col-minimo" scope="col">Mínimo</th>
+          <th class="col-status" scope="col">Status</th>
+          <th class="col-acoes" scope="col">Ações</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (produto of produtosFiltrados; track produto.sku) {
+          <tr>
+            <td class="col-produto">
+              <div class="produto-identidade">
+                <span class="produto-nome">{{ produto.nome }}</span>
+
+                <div
+                  class="acoes-produto acoes-produto-mobile"
+                  role="group"
+                  [attr.aria-label]="'Ações de ' + produto.nome"
+                >
+                  <button
+                    type="button"
+                    class="botao-detalhes"
+                    (click)="verDetalhes(produto)"
+                  >
+                    Detalhes
+                  </button>
+
+                  <button
+                    type="button"
+                    class="botao-editar"
+                    (click)="editarProduto(produto)"
+                  >
+                    Editar
+                  </button>
+
+                  @if (produto.ativo) {
+                    <button
+                      type="button"
+                      class="botao-inativar"
+                      (click)="inativarProduto(produto)"
+                    >
+                      Inativar
+                    </button>
+                  }
+                </div>
+              </div>
+            </td>
+
+            <td class="col-sku">{{ produto.sku }}</td>
+            <td class="col-categoria">{{ produto.categoria }}</td>
+            <td class="col-unidade">{{ produto.unidade }}</td>
+
+            <td class="coluna-estoque col-estoque">
+              <span class="estoque-valor">{{ produto.estoque }}</span>
+
+              <div
+                class="estoque-barra"
+                role="progressbar"
+                [attr.aria-label]="'Nível de estoque de ' + produto.nome"
+                [attr.aria-valuemin]="0"
+                [attr.aria-valuemax]="100"
+                [attr.aria-valuenow]="nivelEstoque(produto)"
+                [class.estoque-barra--baixo]="situacaoEstoque(produto) === 'baixo'"
+                [class.estoque-barra--zerado]="situacaoEstoque(produto) === 'zerado'"
+                [class.estoque-barra--adequado]="situacaoEstoque(produto) === 'adequado'"
+                [class.estoque-barra--inativo]="situacaoEstoque(produto) === 'inativo'"
+              >
+                <span [style.width.%]="nivelEstoque(produto)"></span>
+              </div>
+            </td>
+
+            <td class="col-minimo">{{ produto.estoqueMinimo }}</td>
+
+            <td class="col-status">
+              @switch (situacaoEstoque(produto)) {
+                @case ('inativo') {
+                  <span class="status status-inativo">Inativo</span>
+                }
+
+                @case ('zerado') {
+                  <span class="status status-zerado">Sem estoque</span>
+                }
+
+                @case ('baixo') {
+                  <span class="status status-baixo">Estoque baixo</span>
+                }
+
+                @case ('adequado') {
+                  <span class="status status-adequado">Estoque adequado</span>
+                }
+              }
+            </td>
+
+            <td class="col-acoes">
+              <div class="acoes-produto">
+                <button
+                  type="button"
+                  class="botao-detalhes"
+                  (click)="verDetalhes(produto)"
+                >
+                  Detalhes
+                </button>
+
+                <button
+                  type="button"
+                  class="botao-editar"
+                  (click)="editarProduto(produto)"
+                >
+                  Editar
+                </button>
+
+                @if (produto.ativo) {
+                  <button
+                    type="button"
+                    class="botao-inativar"
+                    (click)="inativarProduto(produto)"
+                  >
+                    Inativar
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (produtosFiltrados.length === 0) {
+    <app-feedback
+      class="estado-vazio"
+      tipo="vazio"
+      titulo="Nenhum produto encontrado"
+      mensagem="Tente buscar por outro nome, SKU ou situação."
+    />
+  }
 </section>

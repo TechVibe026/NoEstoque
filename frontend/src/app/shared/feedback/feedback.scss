@@ -1,0 +1,117 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.feedback {
+  --feedback-cor: var(--color-muted);
+  --feedback-fundo: var(--color-card);
+
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--feedback-cor);
+  border-radius: var(--radius-md);
+  background: var(--feedback-fundo);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.feedback-conteudo {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.feedback-titulo {
+  color: var(--feedback-cor);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.feedback-mensagem {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.feedback[data-tipo='carregando'] {
+  --feedback-cor: var(--color-primary);
+}
+
+.feedback[data-tipo='vazio'] {
+  justify-items: center;
+  padding: 24px 16px;
+  border-left-width: 1px;
+  text-align: center;
+}
+
+.feedback[data-tipo='erro'],
+.feedback[data-tipo='acesso-negado'] {
+  --feedback-cor: var(--color-zero);
+  --feedback-fundo: #fff7f6;
+}
+
+.feedback[data-tipo='sucesso'] {
+  --feedback-cor: var(--color-good);
+  --feedback-fundo: #f2faf5;
+}
+
+.feedback[data-tipo='aviso'],
+.feedback[data-tipo='resultado-incerto'] {
+  --feedback-cor: var(--color-low);
+  --feedback-fundo: #fffaf0;
+}
+
+.feedback-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--color-border);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: girar 800ms linear infinite;
+}
+
+.feedback-acao {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 10px 16px;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-card);
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.feedback-acao:hover:not(:disabled) {
+  background: var(--color-row-hover);
+}
+
+.feedback-acao:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.feedback-acao:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feedback-spinner {
+    animation: none;
+  }
+}

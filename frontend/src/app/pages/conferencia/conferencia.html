@@ -1,4 +1,4 @@
-<section class="conferencia-page">
+﻿<section class="conferencia-page">
   <header class="page-header">
     <p class="breadcrumb">Estoque / Conferência</p>
 
@@ -204,9 +204,12 @@
           </dl>
 
           @if (erroFormulario()) {
-            <div class="erro-formulario" role="alert">
-              {{ erroFormulario() }}
-            </div>
+            <app-feedback
+              class="erro-formulario"
+              tipo="erro"
+              titulo="Não foi possível continuar"
+              [mensagem]="erroFormulario()"
+            />
           }
 
           <footer class="acoes">
@@ -318,9 +321,12 @@
                     </span>
                   </button>
                 } @empty {
-                  <p class="lista-vazia">
-                    Nenhum produto ativo encontrado.
-                  </p>
+                  <app-feedback
+                    class="lista-vazia"
+                    tipo="vazio"
+                    titulo="Nenhum produto ativo encontrado."
+                    mensagem="Tente buscar por outro nome ou SKU."
+                  />
                 }
               </div>
             }
@@ -496,9 +502,12 @@
           </div>
 
           @if (erroFormulario()) {
-            <div class="erro-formulario" role="alert">
-              {{ erroFormulario() }}
-            </div>
+            <app-feedback
+              class="erro-formulario"
+              tipo="erro"
+              titulo="Não foi possível continuar"
+              [mensagem]="erroFormulario()"
+            />
           }
 
           <footer class="acoes">

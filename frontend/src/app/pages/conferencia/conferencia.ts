@@ -1,4 +1,4 @@
-import { Component, computed, signal } from '@angular/core';
+﻿import { Component, computed, signal } from '@angular/core';
 
 import { Produto } from '../../core/estoque/produto.models';
 import { criarProdutosDemo } from '../../core/estoque/produtos-demo';
@@ -38,9 +38,11 @@ type RevisaoConferencia =
       readonly previa: PreviaOcorrencia;
     };
 
+import { Feedback } from '../../shared/feedback/feedback';
+
 @Component({
   selector: 'app-conferencia',
-  imports: [],
+  imports: [Feedback],
   templateUrl: './conferencia.html',
   styleUrl: './conferencia.scss',
 })

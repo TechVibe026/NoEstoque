@@ -97,9 +97,12 @@
             </div>
 
             @if (mensagemErro) {
-              <p class="auth-alerta" role="alert">
-                {{ mensagemErro }}
-              </p>
+              <app-feedback
+                class="auth-alerta"
+                tipo="erro"
+                titulo="Não foi possível recuperar o acesso"
+                [mensagem]="mensagemErro"
+              />
             }
 
             <button
@@ -208,9 +211,12 @@
           </a>
 
           @if (mensagemErro) {
-            <p class="auth-alerta" role="alert">
-              {{ mensagemErro }}
-            </p>
+            <app-feedback
+              class="auth-alerta"
+              tipo="erro"
+              titulo="Não foi possível entrar"
+              [mensagem]="mensagemErro"
+            />
           }
 
           <button

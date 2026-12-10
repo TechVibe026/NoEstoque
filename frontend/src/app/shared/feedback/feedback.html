@@ -1,0 +1,37 @@
+<section
+  class="feedback"
+  [attr.data-tipo]="tipo()"
+  [attr.aria-busy]="tipo() === 'carregando' ? 'true' : null"
+>
+  <div
+    class="feedback-conteudo"
+    [attr.role]="
+      tipo() === 'erro' ||
+      tipo() === 'acesso-negado' ||
+      tipo() === 'resultado-incerto'
+        ? 'alert'
+        : 'status'
+    "
+  >
+    @if (tipo() === 'carregando') {
+      <span class="feedback-spinner" aria-hidden="true"></span>
+    }
+
+    <strong class="feedback-titulo">{{ titulo() }}</strong>
+
+    @if (mensagem()) {
+      <p class="feedback-mensagem">{{ mensagem() }}</p>
+    }
+  </div>
+
+  @if (textoAcao()) {
+    <button
+      class="feedback-acao"
+      type="button"
+      [disabled]="acaoDesabilitada()"
+      (click)="executarAcao()"
+    >
+      {{ textoAcao() }}
+    </button>
+  }
+</section>

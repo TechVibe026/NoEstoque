@@ -1,4 +1,4 @@
-<section class="movimentacoes-page">
+﻿<section class="movimentacoes-page">
   <div class="breadcrumb">
     <span>Seu negócio</span>
     <span aria-hidden="true">/</span>
@@ -136,9 +136,12 @@
           </p>
 
           @if (erroFormulario()) {
-            <div class="mensagem-erro" role="alert">
-              {{ erroFormulario() }}
-            </div>
+            <app-feedback
+              class="mensagem-erro"
+              tipo="erro"
+              titulo="Não foi possível continuar"
+              [mensagem]="erroFormulario()"
+            />
           }
 
           <div class="formulario-acoes">
@@ -290,9 +293,12 @@
                     </span>
                   </button>
                 } @empty {
-                  <p class="estado-vazio" role="status">
-                    Nenhum produto ativo encontrado.
-                  </p>
+                  <app-feedback
+                    class="estado-vazio"
+                    tipo="vazio"
+                    titulo="Nenhum produto ativo encontrado."
+                    mensagem="Tente buscar por outro nome ou SKU."
+                  />
                 }
               </div>
             }
@@ -358,9 +364,12 @@
           </div>
 
           @if (erroFormulario()) {
-            <div class="mensagem-erro" role="alert">
-              {{ erroFormulario() }}
-            </div>
+            <app-feedback
+              class="mensagem-erro"
+              tipo="erro"
+              titulo="Não foi possível continuar"
+              [mensagem]="erroFormulario()"
+            />
           }
 
           <div class="formulario-acoes">
