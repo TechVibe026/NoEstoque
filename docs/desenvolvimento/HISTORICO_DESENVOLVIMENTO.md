@@ -1060,3 +1060,60 @@ A alteração preexistente em dashboard.scss foi preservada.
 
 Card #22: escopo demonstrativo validado.
 Aceite definitivo condicionado à integração.
+## 10/12/2026 — Equipe e permissões
+
+Responsável: Daniel
+Branch: develop
+Card: #23
+
+### Implementação
+
+- Fundação de equipe em core/equipe.
+- Modelos, dados demonstrativos e funções de domínio.
+- Página Angular de equipe e permissões.
+- Pesquisa parcial por nome e e-mail.
+- Indicadores de membros ativos e inativos.
+- Convites com validação e revisão.
+- Revisão de desativação e alteração de perfil.
+- Integração da página à rota /equipe.
+- Revalidação das permissões antes da confirmação.
+
+### Regras implementadas
+
+- Dono gerencia funcionários e gerentes.
+- Gerente gerencia somente funcionários.
+- Funcionário não acessa a administração da equipe.
+- Nenhum perfil gerencia a própria conta.
+- Membros inativos não podem sofrer novas alterações de perfil.
+- Nenhuma operação efetiva é simulada.
+
+### Validação
+
+- Base anterior: 275 testes.
+- Fundação de equipe: 19 novos testes.
+- Componente: 26 novos testes.
+- Total final: 320/320 testes aprovados.
+- 18 arquivos de testes aprovados.
+- Execução final: 18,94 segundos.
+- Build de produção: 6,789 segundos.
+- Validação manual: 5/5 verificações aprovadas.
+- Desktop, mobile e três perfis validados por Daniel.
+
+### Correções durante a validação
+
+Uma expectativa incorreta no teste de pesquisa parcial
+por e-mail foi corrigida, preservando a regra de busca.
+A suíte completa foi executada novamente sem falhas.
+
+### Limitações
+
+A implementação é exclusivamente demonstrativa.
+Autorização real, convites, persistência, isolamento
+entre empresas e auditoria dependem do backend.
+
+Nenhum código de backend ou dependência foi alterado.
+
+A alteração preexistente em dashboard.scss foi preservada.
+
+Card #23 validado no escopo demonstrativo.
+Aceite definitivo condicionado à integração.

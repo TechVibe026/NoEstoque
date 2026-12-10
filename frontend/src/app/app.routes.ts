@@ -6,6 +6,7 @@ import { Autenticacao } from './pages/autenticacao/autenticacao';
 import { Movimentacoes } from './pages/movimentacoes/movimentacoes';
 import { Conferencia } from './pages/conferencia/conferencia';
 import { Aprovacoes } from './pages/aprovacoes/aprovacoes';
+import { Equipe } from './pages/equipe/equipe';
 
 export const routes: Routes = [
   {
@@ -52,9 +53,8 @@ export const routes: Routes = [
   },
   {
     path: 'equipe',
-    component: EmDesenvolvimento,
+    component: Equipe,
     title: 'Equipe | NoEstoque',
-    data: { titulo: 'Equipe' },
   },
   {
     path: 'personalizacao',

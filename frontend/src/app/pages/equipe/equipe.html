@@ -1,0 +1,304 @@
+<section class="equipe-page">
+  <header class="page-header">
+    <div>
+      <p class="breadcrumb">Administração / Equipe</p>
+      <h1>Equipe e permissões</h1>
+      <p class="muted">
+        Gerencie os acessos e responsabilidades da equipe.
+      </p>
+    </div>
+
+    @if (podeAcessarEquipe()) {
+      <button
+        type="button"
+        class="botao primario"
+        [disabled]="revisao() !== null || conviteAberto()"
+        (click)="abrirConvite()"
+      >
+        + Convidar membro
+      </button>
+    }
+  </header>
+
+  <section class="aviso-demo">
+    <div>
+      <strong>Ambiente demonstrativo</strong>
+      <p>
+        Alterne o perfil para verificar as permissões.
+        Nenhuma sessão real será criada.
+      </p>
+    </div>
+
+    <div class="campo">
+      <label for="perfil-demo">Visualizar como</label>
+
+      <select
+        id="perfil-demo"
+        [value]="perfilDemo()"
+        (change)="alterarPerfilDemo($any($event.target).value)"
+      >
+        <option value="dono">Dono</option>
+        <option value="gerente">Gerente</option>
+        <option value="funcionario">Funcionário</option>
+      </select>
+    </div>
+  </section>
+
+  @if (podeAcessarEquipe()) {
+    <section class="resumo" aria-label="Resumo da equipe">
+      <article class="indicador">
+        <span>Total de membros</span>
+        <strong>{{ resumo().total }}</strong>
+      </article>
+
+      <article class="indicador ativos">
+        <span>Acessos ativos</span>
+        <strong>{{ resumo().ativos }}</strong>
+      </article>
+
+      <article class="indicador">
+        <span>Acessos inativos</span>
+        <strong>{{ resumo().inativos }}</strong>
+      </article>
+    </section>
+
+    @if (revisao(); as operacao) {
+      <section class="painel formulario">
+        <h2>Revisar operação</h2>
+
+        @switch (operacao.tipo) {
+          @case ('convite') {
+            <p>Preparar convite para:</p>
+            <strong>{{ operacao.dados.email }}</strong>
+            <p>
+              Perfil: {{ nomePerfil(operacao.dados.perfil) }}
+            </p>
+          }
+
+          @case ('desativacao') {
+            <p>Desativar o acesso de:</p>
+            <strong>{{ operacao.membro.nome }}</strong>
+            <p>
+              A desativação preservará a autoria e o histórico
+              das operações anteriores.
+            </p>
+          }
+
+          @case ('perfil') {
+            <p>Alterar o perfil de:</p>
+            <strong>{{ operacao.membro.nome }}</strong>
+            <p>
+              {{ nomePerfil(operacao.membro.perfil) }}
+              →
+              {{ nomePerfil(operacao.novoPerfil) }}
+            </p>
+          }
+        }
+
+        @if (erro()) {
+          <div class="erro" role="alert">{{ erro() }}</div>
+        }
+
+        <footer class="acoes">
+          <button
+            type="button"
+            class="botao secundario"
+            (click)="voltar()"
+          >
+            Voltar
+          </button>
+
+          <button
+            type="button"
+            class="botao primario"
+            (click)="confirmar()"
+          >
+            Confirmar operação
+          </button>
+        </footer>
+      </section>
+    } @else if (conviteAberto()) {
+      <form
+        class="painel formulario"
+        novalidate
+        (submit)="$event.preventDefault(); revisarConvite()"
+      >
+        <h2>Convidar membro</h2>
+
+        <div class="campos-convite">
+          <div class="campo">
+            <label for="convite-email">E-mail</label>
+
+            <input
+              id="convite-email"
+              type="email"
+              autocomplete="off"
+              placeholder="nome@empresa.com"
+              required
+              [value]="email()"
+              (input)="alterarEmail($any($event.target).value)"
+            />
+          </div>
+
+          <div class="campo">
+            <label for="convite-perfil">Perfil de acesso</label>
+
+            <select
+              id="convite-perfil"
+              [value]="perfilConvite()"
+              (change)="alterarPerfilConvite($any($event.target).value)"
+            >
+              @for (perfil of perfis(); track perfil) {
+                <option [value]="perfil">
+                  {{ nomePerfil(perfil) }}
+                </option>
+              }
+            </select>
+          </div>
+        </div>
+
+        @if (erro()) {
+          <div class="erro" role="alert">{{ erro() }}</div>
+        }
+
+        <footer class="acoes">
+          <button
+            type="button"
+            class="botao secundario"
+            (click)="cancelar()"
+          >
+            Cancelar
+          </button>
+
+          <button type="submit" class="botao primario">
+            Revisar convite
+          </button>
+        </footer>
+      </form>
+    }
+
+    <section class="painel">
+      <header class="painel-header">
+        <div>
+          <h2>Membros da equipe</h2>
+          <p class="muted">
+            {{ membrosFiltrados().length }} registros encontrados
+          </p>
+        </div>
+
+        <div class="campo pesquisa">
+          <label for="busca-membro">Pesquisar membro</label>
+          <input
+            id="busca-membro"
+            type="search"
+            placeholder="Nome ou e-mail"
+            [value]="busca()"
+            [disabled]="revisao() !== null"
+            (input)="alterarBusca($any($event.target).value)"
+          />
+        </div>
+      </header>
+
+      <div class="lista-equipe">
+        <div class="lista-cabecalho" aria-hidden="true">
+          <span>Membro</span>
+          <span>Perfil</span>
+          <span>Situação</span>
+          <span>Ações</span>
+        </div>
+
+        @for (membro of membrosFiltrados(); track membro.id) {
+          <article class="membro">
+            <div class="identidade">
+              <span class="avatar" aria-hidden="true">
+                {{ membro.nome.charAt(0) }}
+              </span>
+
+              <div>
+                <strong>{{ membro.nome }}</strong>
+                <small>{{ membro.email }}</small>
+              </div>
+            </div>
+
+            <span class="perfil">
+              {{ nomePerfil(membro.perfil) }}
+            </span>
+
+            <span
+              class="situacao"
+              [class.inativo]="!membro.ativo"
+            >
+              <span class="ponto"></span>
+              {{ membro.ativo ? 'Ativo' : 'Inativo' }}
+            </span>
+
+            <div class="acoes-membro">
+              @if (podeAlterar(membro)) {
+                <button
+                  type="button"
+                  class="botao-texto"
+                  [disabled]="revisao() !== null"
+                  (click)="revisarPerfil(membro.id)"
+                >
+                  Alterar perfil
+                </button>
+              }
+
+              @if (podeDesativar(membro)) {
+                <button
+                  type="button"
+                  class="botao-texto perigo"
+                  [disabled]="revisao() !== null"
+                  (click)="revisarDesativacao(membro.id)"
+                >
+                  Desativar
+                </button>
+              }
+
+              @if (!podeAlterar(membro) && !podeDesativar(membro)) {
+                <span class="sem-acoes">Sem ações disponíveis</span>
+              }
+            </div>
+          </article>
+        } @empty {
+          <div class="estado-vazio">
+            Nenhum membro encontrado.
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="painel permissoes">
+      <h2>Responsabilidades por perfil</h2>
+
+      <div class="perfil-descricao">
+        <strong>Dono</strong>
+        <p>Administra o negócio e gerencia funcionários e gerentes.</p>
+      </div>
+
+      <div class="perfil-descricao">
+        <strong>Gerente</strong>
+        <p>
+          Gerencia acessos de funcionários e realiza
+          operações autorizadas de estoque.
+        </p>
+      </div>
+
+      <div class="perfil-descricao">
+        <strong>Funcionário</strong>
+        <p>
+          Executa atividades operacionais sem acesso
+          à administração da equipe.
+        </p>
+      </div>
+    </section>
+  } @else {
+    <section class="painel estado-vazio acesso-negado">
+      <h2>Acesso restrito</h2>
+      <p>
+        O perfil de funcionário não possui permissão
+        para gerenciar a equipe.
+      </p>
+    </section>
+  }
+</section>

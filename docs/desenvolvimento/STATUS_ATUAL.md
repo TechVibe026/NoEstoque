@@ -1,6 +1,6 @@
 ﻿# NoEstoque — Status atual
 
-Atualização: 08/12/2026 | Branch develop
+Atualização: 10/12/2026 | Branch develop
 
 ## 1. Visão geral do projeto
 
@@ -726,8 +726,7 @@ Situação: implementação demonstrativa validada, aguardando integração.
 - f16bfe4 — Regras de conferência e aprovação.
 - 08da405 — Interface de conferência e ocorrências.
 
-A implementação de Aprovações e esta documentação
-aguardam o terceiro commit.
+Implementação de Aprovações e documentação publicadas no commit 4d455f8. Card #22 aguardando integração no Trello.
 
 ### Pesquisa Open Source
 
@@ -749,3 +748,54 @@ Os dados e o perfil de dono são demonstrativos.
 Nenhuma decisão gera movimentação real de estoque.
 
 A alteração preexistente em dashboard.scss permanece preservada.
+
+## Atualização — 10/12/2026 — Card #23
+
+Responsável: Daniel
+Branch: develop
+Situação: implementação demonstrativa validada.
+
+### Entregas
+
+- Página de equipe e permissões integrada à navegação.
+- Modelos e regras de equipe centralizados.
+- Listagem, pesquisa e indicadores de membros.
+- Formulário de convite com validação de e-mail.
+- Revisão de convites, desativações e alterações de perfil.
+- Permissões demonstrativas de dono, gerente e funcionário.
+- Proteção contra alterações indevidas de permissões.
+- Preservação conceitual de autoria e histórico.
+- Bloqueio de confirmação efetiva sem backend.
+- Interface responsiva.
+
+### Validação
+
+- 19 testes de regras de equipe.
+- 26 testes do componente.
+- 320/320 testes aprovados em 18 arquivos.
+- Build aprovado em 6,789 segundos.
+- Bundle inicial: 487,75 kB.
+- Transferência estimada: 107,68 kB.
+- Cinco verificações manuais aprovadas.
+- Nenhuma falha ou problema visual relatado.
+
+### Pendências
+
+- Integração com autenticação e sessão reais.
+- Contratos da API de equipe.
+- Envio e gerenciamento real de convites.
+- Persistência das alterações de acesso.
+- Autorização obrigatória no servidor.
+- Isolamento entre empresas.
+- Registro persistente de auditoria e histórico.
+- Atualização do card no Trello.
+
+O seletor de perfil é exclusivamente demonstrativo.
+Nenhum convite ou acesso real foi alterado.
+
+A alteração preexistente em dashboard.scss permanece preservada.
+
+### Próximo ponto de retomada
+
+Concluir o versionamento do card #23 e consultar o Trello
+antes de iniciar a próxima entrega do frontend.

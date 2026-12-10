@@ -97,30 +97,56 @@ describe('Navegacao do NoEstoque', () => {
       .not.toContain('Em desenvolvimento');
   });
 
-  const paginas = [
-    { rota: 'equipe', titulo: 'Equipe' },
-    { rota: 'personalizacao', titulo: 'Personalização' },
-  ];
+  it('deve abrir a pagina de equipe', async () => {
+    const harness = await RouterTestingHarness.create(
+      '/equipe',
+    );
 
-  for (const pagina of paginas) {
-    it(`abre a pagina ${pagina.rota}`, async () => {
-      const harness = await RouterTestingHarness.create(
-        `/${pagina.rota}`,
-      );
+    expect(TestBed.inject(Router).url)
+      .toBe('/equipe');
 
-      expect(TestBed.inject(Router).url)
-        .toBe(`/${pagina.rota}`);
+    expect(
+      harness.routeNativeElement
+        ?.querySelector('h1')
+        ?.textContent?.trim(),
+    ).toBe('Equipe e permissões');
 
-      expect(
-        harness.routeNativeElement
-          ?.querySelector('h1')
-          ?.textContent?.trim(),
-      ).toBe(pagina.titulo);
+    expect(harness.routeNativeElement?.textContent)
+      .toContain('Membros da equipe');
 
-      expect(harness.routeNativeElement?.textContent)
-        .toContain('Em desenvolvimento');
-    });
-  }
+    expect(harness.routeNativeElement?.textContent)
+      .toContain('Convidar membro');
+
+    expect(harness.routeNativeElement?.textContent)
+      .toContain('Ambiente demonstrativo');
+
+    expect(
+      harness.routeNativeElement
+        ?.querySelectorAll('.membro')
+        .length,
+    ).toBe(5);
+
+    expect(harness.routeNativeElement?.textContent)
+      .not.toContain('Em desenvolvimento');
+  });
+
+  it('abre a pagina personalizacao', async () => {
+    const harness = await RouterTestingHarness.create(
+      '/personalizacao',
+    );
+
+    expect(TestBed.inject(Router).url)
+      .toBe('/personalizacao');
+
+    expect(
+      harness.routeNativeElement
+        ?.querySelector('h1')
+        ?.textContent?.trim(),
+    ).toBe('Personalização');
+
+    expect(harness.routeNativeElement?.textContent)
+      .toContain('Em desenvolvimento');
+  });
 
   it('redireciona uma rota inexistente', async () => {
     await RouterTestingHarness.create('/rota-inexistente');
