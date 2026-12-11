@@ -185,6 +185,41 @@ A aplicação será web responsiva com PWA instalável nos navegadores compatív
 
 Prever estados de carregamento, vazio, sucesso e erro. A identidade visual utiliza o logo aprovado do NoEstoque. A instalação não significa disponibilidade de operação offline.
 
+## Configurações da empresa — decisão de 10/12/2026
+
+Daniel e João aprovaram a identificação individual da empresa
+sem descaracterizar a identidade visual do NoEstoque.
+
+A funcionalidade contempla:
+
+- Edição do nome da empresa.
+- Seleção e pré-visualização de logotipo próprio.
+- Salvar e cancelar alterações.
+- Restaurar o logotipo padrão.
+- Gerenciamento exclusivo pelo perfil Dono.
+- Validação de dados e autorização pelo backend.
+
+A marca, a paleta e a identidade visual do NoEstoque
+permanecem padronizadas.
+
+White-label e personalização de paletas não integram a V1.
+
+Critérios de aceite:
+
+- O dono consegue editar e consultar a identificação da empresa.
+- Alterações confirmadas permanecem após recarregar.
+- Gerentes e funcionários não podem alterar configurações,
+  inclusive por acesso direto à API.
+- Imagens inválidas são recusadas.
+- Falhas do servidor não geram confirmação falsa de sucesso.
+- A interface permanece utilizável no computador e celular.
+
+O contrato de armazenamento do logotipo e os limites
+definitivos de imagem serão definidos durante a integração.
+
+A validação demonstrativa do frontend não representa
+aceite definitivo da persistência ou autorização.
+
 ## Conexão e confirmação
 
 O MVP exige conexão para operar o estoque. Uma movimentação só aparece como concluída após confirmação do servidor. Quando a resposta fica incerta, o sistema deve permitir verificar o resultado sem estimular um lançamento duplicado.

@@ -1,4 +1,4 @@
-﻿# NoEstoque — Histórico de desenvolvimento
+# NoEstoque — Histórico de desenvolvimento
 
 Registro acumulativo iniciado em 01/12/2026. Não é um histórico completo de todos os commits anteriores; consultar Git para isso. Acrescentar entradas sem apagar registros anteriores.
 
@@ -1180,3 +1180,89 @@ Aguardando alinhamento com João. Nenhuma implementação iniciada.
 
 A alteração preexistente em dashboard.scss foi preservada.
 Os commits de implementação ainda estão locais.
+
+## 10/12/2026 — Configurações da empresa
+
+Responsável: Daniel
+Branch: develop
+Card: #24
+
+### Decisão de produto
+
+Daniel e João aprovaram a substituição da personalização
+visual pelas configurações da empresa.
+
+O NoEstoque mantém sua identidade visual, sem white-label
+ou personalização de paletas.
+
+### Implementação
+
+- Modelagem e validação das configurações da empresa.
+- Edição e pré-visualização do nome.
+- Seleção e pré-visualização do logotipo.
+- Suporte a PNG, JPEG e WebP.
+- Limite de 2 MB e 4096 x 4096 pixels.
+- Validação de decodificação de imagens.
+- Cancelamento e restauração do logotipo padrão.
+- Proteção contra resultados assíncronos obsoletos.
+- Liberação de URLs temporárias.
+- Permissão demonstrativa exclusiva do dono.
+- Integração com o componente compartilhado Feedback.
+- Interface responsiva e tokens do Design System.
+- Integração com menu e rotas.
+- Preservação da rota interna personalizacao.
+
+### Desempenho
+
+O bundle inicial atingiu 508,41 kB após a integração
+da página, ultrapassando o orçamento de 500 kB.
+
+Foi implementado Lazy Loading exclusivamente na rota
+de configurações, sem aumentar o orçamento.
+
+Resultado final:
+
+- Bundle inicial: 491,88 kB.
+- Transferência inicial estimada: 110,67 kB.
+- Bundle sob demanda: 19,05 kB.
+- Transferência sob demanda estimada: 4,98 kB.
+- Build sem aviso de orçamento inicial.
+
+### Validação
+
+- Base anterior: 341 testes.
+- 28 novos testes de domínio.
+- 44 novos testes do componente.
+- Total: 413/413 testes aprovados.
+- 21 arquivos de testes aprovados.
+- Build final: 8,556 segundos.
+- Execução dos testes: 20,47 segundos.
+- Validação manual: 5/5 aprovada por Daniel.
+- Revisão Git aprovada.
+- Scripts DevEx utilizados.
+
+### Versionamento
+
+- 1b97f77 — feat(frontend): implementa configuracoes da empresa
+
+11 arquivos versionados no commit de implementação.
+
+### Limitações e pendências
+
+- Persistência real depende do backend.
+- Autorização definitiva depende do servidor.
+- Contrato de armazenamento do logotipo pendente.
+- Limites de imagem sujeitos à confirmação do backend.
+- Nenhum sucesso remoto é simulado.
+- Nenhuma dependência adicionada.
+- Nenhuma alteração no backend.
+
+### Preservação do ambiente
+
+- Alteração preexistente em dashboard.scss preservada.
+- Dois stashes existentes preservados.
+
+Card #24 concluído no escopo demonstrativo.
+Aceite definitivo condicionado à integração.
+
+Card #25 anteriormente publicado e atualizado no Trello.

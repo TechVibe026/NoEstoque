@@ -1,4 +1,4 @@
-﻿# NoEstoque — Status atual
+# NoEstoque — Status atual
 
 Atualização: 10/12/2026
 Equipe: TechVibe
@@ -305,25 +305,50 @@ Pendências:
 
 Nenhum convite ou acesso real é alterado.
 
-### 2.9. Personalização — Card #24
+### 2.9. Configurações da empresa — Card #24
 
-Situação: aguardando alinhamento com João.
+Situação: implementação demonstrativa concluída e validada.
 
-O escopo original do card prevê personalização visual.
+Escopo aprovado por Daniel e João em 10/12/2026.
 
-Foi identificada a necessidade de discutir sua compatibilidade com a identidade do NoEstoque e com o PRD vigente.
+A personalização visual foi substituída pelas configurações
+de identificação da empresa, preservando a identidade do NoEstoque.
 
-Proposta apresentada por Daniel:
+Funcionalidades implementadas:
 
-- Renomear a funcionalidade para Configurações da empresa.
-- Permitir identificação da empresa.
-- Avaliar nome e logotipo próprios.
-- Preservar a identidade visual do NoEstoque.
-- Não transformar o sistema em uma solução white-label.
+- Edição do nome da empresa.
+- Seleção e pré-visualização do logotipo.
+- Validação de formato, tamanho e decodificação da imagem.
+- Limite de 2 MB e 4096 x 4096 pixels.
+- Formatos PNG, JPEG e WebP.
+- Cancelamento e restauração do logotipo padrão.
+- Permissão demonstrativa exclusiva do dono.
+- Feedback acessível e responsividade.
+- Carregamento sob demanda com Lazy Loading.
+- Utilização dos tokens globais do Design System.
 
-A proposta ainda não representa decisão conjunta.
+Validação:
 
-Nenhuma implementação foi iniciada.
+- 28 testes de domínio.
+- 44 testes do componente.
+- 413/413 testes totais aprovados.
+- 21 arquivos de testes aprovados.
+- Validação manual: 5/5.
+- Bundle inicial: 491,88 kB.
+- Bundle da página: 19,05 kB.
+- Build aprovado sem aviso de orçamento inicial.
+
+Commit de implementação:
+
+- 1b97f77 — feat(frontend): implementa configuracoes da empresa
+
+Limitações:
+
+- Persistência real depende do backend.
+- Autorização definitiva deve ser validada pelo servidor.
+- Armazenamento e recuperação do logotipo aguardam integração.
+- Nenhuma confirmação de salvamento remoto é simulada.
+- Sem white-label ou personalização de paletas.
 
 Card:
 
@@ -789,12 +814,12 @@ Comando:
 Resultados:
 
 - Build aprovado.
-- 341 testes aprovados.
-- 19 arquivos de testes aprovados.
+- 413 testes aprovados.
+- 21 arquivos de testes aprovados.
 - Nenhuma falha automatizada.
-- Build em 4,352 segundos.
-- Bundle inicial de 491,21 kB.
-- Transferência estimada de 108,51 kB.
+- Build em 8,556 segundos.
+- Bundle inicial de 491,88 kB.
+- Transferência estimada de 110,67 kB.
 
 Evolução registrada:
 
@@ -811,10 +836,11 @@ Evolução registrada:
 | Aprovações | 275 |
 | Equipe | 320 |
 | Feedback compartilhado | 341 |
+| Configurações da empresa | 413 |
 
 Validação manual mais recente:
 
-- Card #25: 5/5 aprovada.
+- Card #24: 5/5 aprovada.
 - Desktop e mobile.
 - Estados vazios.
 - Mensagens de erro.
@@ -832,20 +858,23 @@ develop
 
 Último commit de implementação confirmado:
 
-a1ee4f8 — feat(frontend): conclui integracao dos estados de feedback
+1b97f77 — feat(frontend): implementa configuracoes da empresa
 
-Commit intermediário:
+Commits anteriores publicados:
 
-48a496a — feat(frontend): padroniza feedback e estados de interface
+- 37e4796 — documentação e formalização dos scripts DevEx.
+- a1ee4f8 — integração dos estados de feedback.
+- 48a496a — padronização do componente Feedback.
+- 310bf55 — equipe e permissões.
 
 Referência local conhecida de origin/develop:
 
-310bf55 — feat(frontend): implementa equipe e permissoes
+37e4796 — docs: consolida status do projeto e formaliza uso dos scripts DevEx
 
 Situação confirmada antes da atualização documental:
 
-- Develop dois commits à frente da referência local do remoto.
-- Nenhum push realizado para o card #25.
+- Develop um commit à frente da referência local do remoto antes da atualização documental do card #24.
+- Card #25 publicado e atualizado no Trello.
 - Alteração preexistente em dashboard.scss preservada.
 
 Arquivo local:
@@ -871,7 +900,7 @@ Não executar comandos destrutivos sem alinhamento.
 
 ## 11. Assuntos aguardando alinhamento com João
 
-- Proposta de Configurações da empresa para o card #24.
+- Contrato de persistência e armazenamento do logotipo da empresa.
 - Identidade visual definitiva.
 - Confirmação conjunta do PRD v0.6.
 - Divergências com fluxos e navegação anteriores.
@@ -899,7 +928,7 @@ Preservar estas pendências até alinhamento explícito.
 
 ## 12. Próximos passos
 
-### Fechamento do card #25
+### Fechamento do card #24
 
 - Concluir a atualização documental.
 - Criar commit específico da documentação.
@@ -918,7 +947,7 @@ Preservar estas pendências até alinhamento explícito.
 - Consultar prioridades e dependências no Trello.
 - Selecionar a próxima entrega com Daniel.
 
-Não iniciar o card #24 antes do alinhamento com João.
+Card #24 alinhado com João, implementado e validado no escopo demonstrativo.
 
 ### Backend e integração
 
@@ -937,24 +966,23 @@ A ordem definitiva deve respeitar as dependências e prioridades do Trello.
 
 ## 13. Ponto de retomada
 
-Card #25 implementado nas sete páginas.
+Cards #24 e #25 implementados e validados no escopo demonstrativo.
 
 Componente compartilhado de feedback criado e validado.
 
-341 testes automatizados aprovados.
+413 testes automatizados aprovados.
 
 Validação manual 5/5 aprovada.
 
-Dois commits de implementação confirmados localmente:
+Último commit de implementação confirmado:
 
-- 48a496a
-- a1ee4f8
+- 1b97f77
 
 Documentação em atualização para fechamento da entrega.
 
-Publicação e atualização do Trello ainda pendentes.
+Publicação e atualização do Trello do card #24 ainda pendentes.
 
-Card #24 aguardando alinhamento com João.
+Card #24 concluído no escopo demonstrativo e aguardando integração com o backend.
 
 Integração real com backend permanece como próxima grande etapa técnica.
 
