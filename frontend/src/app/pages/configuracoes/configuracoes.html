@@ -1,0 +1,309 @@
+<div class="configuracoes-page">
+  <header class="page-header">
+    <div>
+      <span class="breadcrumb">
+        Administração / Configurações
+      </span>
+
+      <h1>Configurações da empresa</h1>
+
+      <p>
+        Gerencie as informações de identificação
+        do seu negócio.
+      </p>
+    </div>
+  </header>
+
+  <div class="ambiente-demo">
+    <div>
+      <strong>Ambiente demonstrativo</strong>
+
+      <p>
+        Alterações não serão enviadas ao servidor.
+      </p>
+    </div>
+
+    <label class="perfil-demo">
+      Simular perfil
+
+      <select
+        [value]="perfilDemo()"
+        (change)="alterarPerfilDemo($any($event.target).value)"
+      >
+        <option value="dono">Dono</option>
+        <option value="gerente">Gerente</option>
+        <option value="funcionario">Funcionário</option>
+      </select>
+    </label>
+  </div>
+
+  @if (!podeEditar()) {
+    <app-feedback
+      tipo="acesso-negado"
+      titulo="Acesso restrito"
+      mensagem="Somente o dono pode gerenciar as configurações da empresa."
+    />
+  } @else {
+    <div class="configuracoes-grid">
+
+      <section
+        class="painel"
+        aria-labelledby="titulo-identificacao"
+      >
+        <header class="painel-header">
+          <h2 id="titulo-identificacao">
+            Identificação da empresa
+          </h2>
+
+          <p>
+            Informações que identificam seu negócio.
+          </p>
+        </header>
+
+        <form
+          class="formulario"
+          novalidate
+          (submit)="$event.preventDefault(); salvar()"
+        >
+          <div class="campo">
+            <label for="nome-empresa">
+              Nome da empresa
+              <span class="obrigatorio">*</span>
+            </label>
+
+            <input
+              id="nome-empresa"
+              type="text"
+              required
+              [value]="nome()"
+              [maxLength]="limites.nomeMaximo"
+              (input)="alterarNome($any($event.target).value)"
+              aria-describedby="ajuda-nome"
+              autocomplete="organization"
+            />
+
+            <div class="campo-auxiliar" id="ajuda-nome">
+              <span>Nome de identificação do negócio.</span>
+
+              <span>
+                {{ nome().length }}/{{ limites.nomeMaximo }}
+              </span>
+            </div>
+          </div>
+
+          <div class="separador"></div>
+
+          <div class="campo">
+            <label for="logotipo-empresa">
+              Logotipo da empresa
+            </label>
+
+            <p class="campo-descricao">
+              Adicione uma imagem para identificar
+              sua empresa.
+            </p>
+
+            <div class="upload-area">
+              <div class="logo-amostra">
+                @if (logoExibido(); as logo) {
+                  <img
+                    [src]="logo"
+                    alt="Logotipo da empresa"
+                  />
+                } @else {
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <rect
+                      x="3"
+                      y="3"
+                      width="18"
+                      height="18"
+                      rx="3"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                    />
+                    <circle
+                      cx="8.5"
+                      cy="8.5"
+                      r="1.5"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                    />
+                    <path
+                      d="m3 17 5-5 4 4 4-5 5 6"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                }
+              </div>
+
+              <div class="upload-informacoes">
+                <strong>
+                  {{ logotipo()?.name || 'Logotipo da empresa' }}
+                </strong>
+
+                <span>PNG, JPEG ou WebP · Até 2 MB</span>
+
+                <input
+                  id="logotipo-empresa"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  (change)="selecionarLogotipo($event)"
+                />
+
+                <button
+                  class="botao-texto"
+                  type="button"
+                  [disabled]="!logoExibido() && !validandoImagem()"
+                  (click)="restaurarLogotipo()"
+                >
+                  Restaurar padrão
+                </button>
+              </div>
+            </div>
+          </div>
+
+          @if (validandoImagem()) {
+            <app-feedback
+              tipo="carregando"
+              titulo="Validando imagem"
+              mensagem="Verificando o logotipo selecionado."
+            />
+          }
+
+          @if (erro()) {
+            <app-feedback
+              tipo="erro"
+              titulo="Revise as informações"
+              [mensagem]="erro()"
+            />
+          }
+
+          @if (aviso()) {
+            <app-feedback
+              tipo="aviso"
+              titulo="Integração pendente"
+              [mensagem]="aviso()"
+            />
+          }
+
+          <footer class="formulario-acoes">
+            <button
+              class="botao-secundario"
+              type="button"
+              [disabled]="!possuiAlteracoes() && !validandoImagem() && !erro()"
+              (click)="cancelar()"
+            >
+              Cancelar
+            </button>
+
+            <button
+              class="botao-primario"
+              type="submit"
+              [disabled]="!possuiAlteracoes() || validandoImagem()"
+            >
+              Salvar alterações
+            </button>
+          </footer>
+        </form>
+      </section>
+
+      <aside
+        class="painel painel-preview"
+        aria-labelledby="titulo-preview"
+      >
+        <header class="painel-header">
+          <h2 id="titulo-preview">
+            Pré-visualização
+          </h2>
+
+          <p>
+            Veja como sua empresa será identificada.
+          </p>
+        </header>
+
+        <div class="preview">
+          <div class="preview-marca">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5v-9Z"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linejoin="round"
+              />
+              <path
+                d="m3.8 7.7 8.2 4.5 8.2-4.5M12 12.2V21"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linejoin="round"
+              />
+            </svg>
+
+            <strong>noestoque</strong>
+          </div>
+
+          <div class="preview-empresa">
+            <div class="preview-logo">
+              @if (logoExibido(); as logo) {
+                <img
+                  [src]="logo"
+                  alt="Prévia do logotipo"
+                />
+              } @else {
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M4 21V8l8-5 8 5v13H4Z"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M9 21v-6h6v6M8 10h2m4 0h2"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              }
+            </div>
+
+            <div class="preview-identificacao">
+              <span>Sua empresa</span>
+              <strong>{{ nomePreview() }}</strong>
+            </div>
+          </div>
+
+          <div class="preview-conteudo">
+            <div class="preview-linha"></div>
+            <div class="preview-linha curta"></div>
+
+            <div class="preview-blocos">
+              <div></div>
+              <div></div>
+              <div></div>
+            </div>
+          </div>
+        </div>
+
+        <p class="preview-nota">
+          O nome e o logotipo identificam sua empresa.
+          A identidade visual do NoEstoque permanece
+          inalterada.
+        </p>
+      </aside>
+    </div>
+  }
+</div>

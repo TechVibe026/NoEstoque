@@ -130,7 +130,7 @@ describe('Navegacao do NoEstoque', () => {
       .not.toContain('Em desenvolvimento');
   });
 
-  it('abre a pagina personalizacao', async () => {
+  it('deve abrir as configuracoes da empresa', async () => {
     const harness = await RouterTestingHarness.create(
       '/personalizacao',
     );
@@ -142,10 +142,19 @@ describe('Navegacao do NoEstoque', () => {
       harness.routeNativeElement
         ?.querySelector('h1')
         ?.textContent?.trim(),
-    ).toBe('Personalização');
+    ).toBe('Configurações da empresa');
 
     expect(harness.routeNativeElement?.textContent)
-      .toContain('Em desenvolvimento');
+      .toContain('Identificação da empresa');
+
+    expect(harness.routeNativeElement?.textContent)
+      .toContain('Pré-visualização');
+
+    expect(harness.routeNativeElement?.textContent)
+      .toContain('Ambiente demonstrativo');
+
+    expect(harness.routeNativeElement?.textContent)
+      .not.toContain('Em desenvolvimento');
   });
 
   it('redireciona uma rota inexistente', async () => {

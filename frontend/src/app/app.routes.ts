@@ -1,12 +1,12 @@
-import { Routes } from '@angular/router';
+﻿import { Routes } from '@angular/router';
 import { Dashboard } from './pages/dashboard/dashboard';
 import { Produtos } from './pages/produtos/produtos';
-import { EmDesenvolvimento } from './pages/em-desenvolvimento/em-desenvolvimento';
 import { Autenticacao } from './pages/autenticacao/autenticacao';
 import { Movimentacoes } from './pages/movimentacoes/movimentacoes';
 import { Conferencia } from './pages/conferencia/conferencia';
 import { Aprovacoes } from './pages/aprovacoes/aprovacoes';
 import { Equipe } from './pages/equipe/equipe';
+
 
 export const routes: Routes = [
   {
@@ -58,9 +58,8 @@ export const routes: Routes = [
   },
   {
     path: 'personalizacao',
-    component: EmDesenvolvimento,
-    title: 'Personalização | NoEstoque',
-    data: { titulo: 'Personalização' },
+    loadComponent: () => import('./pages/configuracoes/configuracoes').then((m) => m.Configuracoes),
+    title: 'Configurações da empresa | NoEstoque',
   },
   {
     path: '**',

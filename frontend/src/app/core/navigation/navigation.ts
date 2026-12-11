@@ -38,11 +38,11 @@ export const ITENS_NAVEGACAO: readonly ItemNavegacao[] = [
     titulo: 'Equipe',
     rota: '/equipe',
   },
-  {
-    area: 'personalizacao',
-    titulo: 'Personalização',
-    rota: '/personalizacao',
-  },
+{
+  area: 'personalizacao',
+  titulo: 'Configurações',
+  rota: '/personalizacao',
+},
 ];
 
 export function obterMenu(
