@@ -55,7 +55,7 @@ public class SecurityErrorHandler
         );
     }
 
-    private void escreverErro(
+    public void escreverErro(
             HttpServletRequest request,
             HttpServletResponse response,
             HttpStatus status,
