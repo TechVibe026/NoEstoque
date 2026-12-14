@@ -1,6 +1,6 @@
 # NoEstoque — Status atual
 
-Atualização: 10/12/2026
+Atualização: 13/12/2026
 Equipe: TechVibe
 Branch de desenvolvimento: develop
 
@@ -85,8 +85,8 @@ Pendências:
 - Ativar proteção definitiva das rotas.
 - Integrar menu dinâmico.
 - Validar permissões no servidor.
-- Definir contratos de autenticação.
-- Confirmar permissões pendentes do PRD.
+- Integrar o contrato de autenticação disponível em `docs/engenharia/AUTENTICACAO.md`.
+- Confirmar permissões operacionais pendentes do PRD (card #08 e respectivos domínios).
 
 As rotas demonstrativas permanecem acessíveis.
 
@@ -107,7 +107,7 @@ Implementado:
 Pendências:
 
 - Integração com API de autenticação.
-- Confirmação do identificador de acesso.
+- Identificador definido no backend: e-mail normalizado e senha.
 - Gerenciamento real da sessão.
 - Recuperação efetiva de senha.
 - Redirecionamento por perfil.
@@ -531,15 +531,38 @@ As pendências de modelagem não anulam o aceite técnico do checklist original.
 
 Estado visual dos cards no Trello deve ser confirmado.
 
-### 3.3. Lacunas de modelagem e segurança
+### 3.3. Autenticação e recuperação — Card #07
+
+- Sessão no servidor com cookie HttpOnly/Secure/SameSite e CSRF ativo.
+- Login por e-mail/senha com hash; GET `/api/v1/auth/me` com identidade derivada do banco.
+- Revalidação de usuário/vínculo/perfil e revogação por versão da credencial.
+- Expiração por inatividade/limite absoluto, rotação da sessão e logout.
+- Token de recuperação aleatório de 256 bits; apenas SHA-256 persistido, prazo e uso único.
+- Redefinição transacional com bloqueio do usuário e revogação de sessões/tokens.
+- Serviço SMTP configurável, sem segredo versionado nem confirmação fictícia de envio.
+- Migration V6 evolui as tabelas existentes; V1–V5 não foram alteradas.
+- Contrato: [AUTENTICACAO.md](../engenharia/AUTENTICACAO.md).
+
+Validação de 13/12/2026:
+- Testes focados: 40 aprovados.
+- PostgreSQL 17.11 descartável + servidor HTTP real: 31 testes aprovados, V1–V6 aplicadas e revalidadas.
+- `scripts/validate-backend.ps1`: BUILD SUCCESS, 56 testes, zero falhas/erros/ignorados; JAR gerado.
+- `scripts/validate-frontend.ps1`: build aprovado, 413 testes em 21 arquivos, zero falhas.
+- `git diff --check`: sem erros. Cinco stashes preservados.
+
+Card #07 tecnicamente concluído no backend dentro do escopo autorizado, com
+dependência externa de SMTP/URL de redefinição e integração frontend explicitadas.
+O quadro compartilhado do Trello não foi alterado por falta de acesso.
+Conclusão técnica do backend não equivale a implantação com e-mail e frontend integrados.
+
+### 3.4. Lacunas de modelagem e segurança
 
 Pendências identificadas:
 
 - Isolamento entre empresas.
 - Coerência de empresa entre produtos, locais e movimentos.
-- Vínculo válido de usuários com empresas.
-- Validação dos perfis de membros.
-- Ausência de MANAGER nos seeds identificados.
+- Gestão de usuários e vínculos no card #08; a autenticação já revalida o vínculo ativo.
+- OWNER, MANAGER e EMPLOYEE reconhecidos na autenticação; V6 restringe os perfis e adiciona MANAGER.
 - Associação entre perfis e permissões.
 - Política de precisão decimal e unidades.
 - Restrição de um local por empresa conforme V1.
@@ -640,7 +663,7 @@ Diretrizes:
 - Executar auditorias periódicas.
 - Validar funcionalidades afetadas.
 
-Dependabot e GitHub Actions permanecem sujeitos ao alinhamento da equipe.
+Dependabot e GitHub Actions já estão configurados nos commits locais 32b66c9 e f958fbe. Execução remota e alinhamento da equipe permanecem pendentes; não houve push nesta sessão.
 
 ## 6. Developer Tooling / DevEx
 
@@ -805,7 +828,7 @@ Compreender, adaptar, respeitar licenças e validar.
 
 ## 9. Validação consolidada do frontend
 
-Última validação: 10/12/2026.
+Última validação automatizada: 13/12/2026, repetida nesta sessão com 413/413 testes e build aprovados. Os tempos abaixo são registros da entrega de 10/12/2026.
 
 Comando:
 
@@ -852,51 +875,18 @@ Os testes automatizados não substituem a validação de integração, seguranç
 
 ## 10. Git e preservação do trabalho
 
-Branch:
+Repositório do João, branch `develop`. Na abertura desta sessão, árvore limpa e
+sete commits locais sobre `origin/develop` (0b767de), incluindo os commits de
+segurança, CI e Dependabot. Os commits 1b97f77 e 0b767de do Daniel já estavam
+integrados por rebase. Não havia alteração local de dashboard nesta cópia.
 
-develop
+Implementação do card #07 e documentação revisadas nesta sessão. Versionamento
+por arquivo, sem `git add .` e sem push. A referência remota é a conhecida localmente;
+não foi realizada integração adicional com o remoto.
 
-Último commit de implementação confirmado:
-
-1b97f77 — feat(frontend): implementa configuracoes da empresa
-
-Commits anteriores publicados:
-
-- 37e4796 — documentação e formalização dos scripts DevEx.
-- a1ee4f8 — integração dos estados de feedback.
-- 48a496a — padronização do componente Feedback.
-- 310bf55 — equipe e permissões.
-
-Referência local conhecida de origin/develop:
-
-37e4796 — docs: consolida status do projeto e formaliza uso dos scripts DevEx
-
-Situação confirmada antes da atualização documental:
-
-- Develop um commit à frente da referência local do remoto antes da atualização documental do card #24.
-- Card #25 publicado e atualizado no Trello.
-- Alteração preexistente em dashboard.scss preservada.
-
-Arquivo local:
-
-frontend/src/app/pages/dashboard/dashboard.scss
-
-A alteração anterior corresponde à remoção de duas linhas em branco.
-
-Não incluir essa alteração em commits de outras entregas.
-
-Backups locais registrados:
-
-- WIP frontend antes da manutencao de seguranca.
-- WIP frontend antes da integracao develop.
-
-Nenhum descarte desses backups foi autorizado nesta sessão.
-
-Confirmar sua presença antes do encerramento.
-
-Não utilizar git add . indiscriminadamente.
-
-Não executar comandos destrutivos sem alinhamento.
+Cinco stashes preservados sem aplicação ou descarte, incluindo
+`wip: formatacao GlobalExceptionHandler`. Os backups citados em sessões do Daniel
+continuam sendo registros daquele ambiente, não evidência de stashes nesta cópia.
 
 ## 11. Assuntos aguardando alinhamento com João
 
@@ -928,14 +918,11 @@ Preservar estas pendências até alinhamento explícito.
 
 ## 12. Próximos passos
 
-### Fechamento do card #24
+### Frontend inicial — cards #15–#25
 
-- Concluir a atualização documental.
-- Criar commit específico da documentação.
-- Conferir a situação remota com check.ps1 -Fetch.
-- Publicar os commits mediante autorização.
-- Confirmar a publicação.
-- Atualizar o Trello.
+Entregas demonstrativas concluídas pelo Daniel. Os commits 1b97f77 e 0b767de
+já estão na base da develop local após rebase. Integração real e autorização
+operacional continuam nos respectivos cards.
 
 ### Próxima sessão de frontend
 
@@ -951,7 +938,7 @@ Card #24 alinhado com João, implementado e validado no escopo demonstrativo.
 
 ### Backend e integração
 
-- Definir contratos de autenticação e autorização.
+- Integrar o contrato de autenticação documentado; completar autorização por operação no card #08.
 - Resolver lacunas de isolamento entre empresas.
 - Alinhar modelagem e regras de negócio.
 - Integrar catálogo persistente.
@@ -966,28 +953,22 @@ A ordem definitiva deve respeitar as dependências e prioridades do Trello.
 
 ## 13. Ponto de retomada
 
-Cards #24 e #25 implementados e validados no escopo demonstrativo.
+Card #07: implementação de backend disponível localmente em develop: sessão,
+login, vínculo, `/auth/me`, expiração, logout, recuperação e redefinição.
+Contrato e configuração em [AUTENTICACAO.md](../engenharia/AUTENTICACAO.md).
 
-Componente compartilhado de feedback criado e validado.
+Cards #15–#25 permanecem no estado demonstrativo já entregue pelo Daniel;
+integração real de autenticação/telas é o card #26. Nenhum sucesso remoto foi simulado.
+Gerenciamento de empresas/membros e permissões operacionais continua no card #08.
 
-413 testes automatizados aprovados.
+Pendências externas: configurar SMTP, remetente e URL HTTPS da tela de redefinição,
+validar entrega em caixa postal e integrar frontend. Sem configuração de e-mail,
+recuperação retorna 503. Contas reais não são criadas por seeds de demonstração.
 
-Validação manual 5/5 aprovada.
+O quadro compartilhado `https://trello.com/b/APnLOWO2/noestoque-copia` não ficou
+acessível pelo conector. Foi localizado apenas o quadro antigo
+`https://trello.com/b/emYEEjB0/noestoque`; ele não foi alterado. Atualizar o card #07
+no quadro compartilhado com a entrega técnica local, resultados dos testes e
+dependências externas, sem declarar publicação ou envio real de e-mail.
 
-Último commit de implementação confirmado:
-
-- 1b97f77
-
-Documentação em atualização para fechamento da entrega.
-
-Publicação e atualização do Trello do card #24 ainda pendentes.
-
-Card #24 concluído no escopo demonstrativo e aguardando integração com o backend.
-
-Integração real com backend permanece como próxima grande etapa técnica.
-
-Preservar o trabalho local de outros escopos.
-
-Trello compartilhado:
-
-https://trello.com/b/APnLOWO2/noestoque-copia
+Preservar o trabalho local e os stashes. Não fazer push sem nova autorização.
