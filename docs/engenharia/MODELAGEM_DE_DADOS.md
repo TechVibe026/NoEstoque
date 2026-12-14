@@ -107,7 +107,15 @@ O vínculo usuário–empresa concentra perfil e situação de acesso. Perfis in
 - Desativar vínculo não apaga identidade histórica. Definir política de exclusão e retenção compatível com privacidade.
 - Credenciais nunca em texto puro; se autenticação local for adotada, usar hash de senha apropriado via Spring Security. Não armazenar tokens, senhas ou segredos em auditoria.
 
-Estratégia de autenticação, unicidade do login, convites, recuperação e eventual RLS ainda precisam de decisão técnica.
+Autenticação e recuperação implementadas no card #07 em 13/12/2026: ver
+[AUTENTICACAO.md](AUTENTICACAO.md). As migrations V1–V5 existentes foram preservadas;
+V6 normaliza e-mail (único), adiciona `users.credential_version`,
+`organization_members.active`, restringe os três perfis e cria
+`password_reset_tokens` com hash SHA-256, usuário e expiração. Sessão é mantida
+no servidor; usuário/vínculo são revalidados. Múltiplos vínculos ativos não são
+selecionados arbitrariamente no login. Gestão de membros/convites e eventual RLS
+continuam pendentes no card #08. As demais seções conceituais deste documento
+não representam implementação automática de outros domínios.
 
 ## 8. Contagens e aprovações
 
