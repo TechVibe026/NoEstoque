@@ -1266,3 +1266,106 @@ Card #24 concluído no escopo demonstrativo.
 Aceite definitivo condicionado à integração.
 
 Card #25 anteriormente publicado e atualizado no Trello.
+
+
+## 13/12/2026 — Conclusão técnica do backend de autenticação
+
+Card #07, branch develop, repositório local do João. Escopo explicitamente
+autorizado: concluir sessão, usuário/vínculo, login, expiração/logout,
+recuperação/redefinição, testes e documentação, sem push.
+
+### Estado inicial e preservação
+
+Árvore limpa, HEAD 32b66c9, sete commits à frente da referência local
+origin/develop (0b767de). Os commits 1b97f77 e 0b767de do Daniel já estavam
+integrados por rebase. Inspecionados branch/status/log/diff, remotes e stash list,
+CONTEXTO_IA, status/histórico, PRD, diretrizes/modelagem e código real.
+Cinco stashes preservados, incluindo `wip: formatacao GlobalExceptionHandler`.
+GlobalExceptionHandler e migrations V1–V5 não foram alterados.
+
+### Entrega
+
+- Pacote `backend/.../auth`: entidades/repositories de usuário, vínculo e token;
+  identidade da sessão, serviço de autenticação, controller, erros, filtro de
+  revalidação e abstração/adaptador SMTP.
+- V6: e-mail normalizado, versão da credencial, vínculo ativo, três perfis e
+  tabela de hashes de tokens; reutilizadas as estruturas de V1/V2.
+- SecurityConfig, SecurityErrorHandler e WebConfig: contexto persistente,
+  rotação de sessão/CSRF, logout e CORS com credenciais em origens explícitas.
+- Configuração de cookies, prazos, SMTP/TLS/timeouts e ausência de SQL em logs.
+  Dependências de mail e H2 de teste gerenciadas pelo Spring Boot existente.
+- Endpoints sob `/api/v1/auth`: csrf, login, me, logout, recuperar-senha e
+  redefinir-senha. Payloads email/senha; retorno compatível com Sessao do frontend.
+- Testes AuthIntegrationTest, SessionHttpTest e SmtpRecoveryMailSenderTest;
+  testes anteriores de contexto/segurança agora usam banco isolado com Flyway.
+- Atualizados STATUS_ATUAL, este histórico e MODELAGEM_DE_DADOS;
+  criado `docs/engenharia/AUTENTICACAO.md` com contrato/configuração/limitações.
+
+Nenhum cadastro, convite, endpoint administrativo ou permissão operacional foi
+antecipado do card #08. Nenhuma tela foi alterada: integração é o card #26.
+Não foram criados usuários de demonstração na aplicação, apenas fixtures de teste.
+
+### Segurança e decisões
+
+Sessão no servidor, cookie HttpOnly/Secure/SameSite=Lax; HTTP local apenas no
+perfil dev. Timeout de inatividade 30m e limite absoluto 8h. Usuário e exatamente
+um vínculo ativo para login; identidade/empresa/perfil/versão revalidados em cada
+requisição. Falhas de credenciais/acesso têm resposta genérica.
+
+Token com 256 bits de SecureRandom, somente hash SHA-256 no banco, validade 30m.
+Recuperação substitui links anteriores. Redefinição bloqueia o usuário, verifica
+uso único inclusive concorrente, atualiza hash pelo PasswordEncoder, remove
+tokens e revoga sessões por versão da credencial. Nova senha entre 12 e 72
+caracteres e no máximo 72 bytes UTF-8 para evitar truncamento do BCrypt.
+
+Envio síncrono SMTP configurável, TLS obrigatório, timeouts de 5s; serviço
+indisponível/falho retorna 503 sem simular envio. Falha de envio reverte o token
+novo. Link usa fragmento para não enviar token em query/Referer. Nenhuma senha,
+token ou credencial real foi exposta ou versionada. Não há atomicidade distribuída
+entre SMTP e banco; a limitação está documentada no contrato.
+
+### Validações efetivamente executadas
+
+| Execução | Resultado |
+| --- | --- |
+| Testes focados AuthIntegrationTest, SmtpRecoveryMailSenderTest, SecurityConfigTest | 40 testes, 0 falhas/erros/ignorados, BUILD SUCCESS |
+| AuthIntegrationTest e SessionHttpTest em PostgreSQL 17.11 descartável | 31 testes, 0 falhas/erros/ignorados, BUILD SUCCESS; V1–V6 aplicadas e segunda inicialização revalidada |
+| scripts/validate-backend.ps1 | 56 testes, 0 falhas/erros/ignorados; BUILD SUCCESS; JAR gerado |
+| scripts/validate-frontend.ps1 | Build aprovado; 413/413 testes em 21 arquivos; código 0 |
+| git diff --check | Sem erros |
+
+Cobertos login dos três perfis, acesso inválido, múltiplos vínculos, CSRF real,
+troca do identificador de sessão, cookie HTTP real, expiração absoluta e por
+inatividade, logout, alteração/desativação do vínculo, e-mail indisponível/falho,
+hash de token, prazo, substituição, uso único concorrente e revogação de sessões.
+
+Primeira tentativa Maven bloqueada por acesso de escrita ao cache de dependências;
+permissão concedida e execução repetida com sucesso. Primeira tentativa PostgreSQL
+falhou por encerramento do processo temporário entre comandos; reexecutada com
+banco e testes no mesmo processo de comando, com sucesso. O banco temporário foi
+encerrado ao final. Nenhum banco de desenvolvimento foi utilizado/modificado.
+
+Java 22.0.2 local com target 21; JAVA_HOME e agente Mockito definidos apenas no
+processo, conforme ajuste já documentado no DevEx. H2 2.4.240 em modo PostgreSQL
+emitiu aviso de versão acima da verificada pelo Flyway; testes PostgreSQL reais
+também passaram. Não houve auditoria nova de vulnerabilidades nem teste de entrega
+em caixa postal real. Os totais de execuções diferentes não devem ser somados.
+
+### Entrega Git e pendências externas
+
+Versionamento local por arquivo alterado/criado, após revisão de branch/destino,
+diff e busca de segredos; sem git add ., sem descarte e sem push. Os commits da
+série devem ser considerados em conjunto. Referência remota conhecida localmente;
+nenhuma nova integração remota executada.
+
+Backend do card #07 tecnicamente concluído no escopo autorizado. Para operação
+completa externa: configurar SMTP/credenciais/remetente e URL HTTPS da tela,
+validar entrega real, provisionar contas pelo fluxo administrativo e integrar
+frontend no card #26. Sem SMTP configurado, recuperação responde 503.
+
+O conector não teve acesso ao quadro compartilhado APnLOWO2. A busca localizou
+somente o quadro antigo https://trello.com/b/emYEEjB0/noestoque, cujo card #07
+é https://trello.com/c/oQJTTDK3; essa cópia não foi alterada. No quadro compartilhado,
+registrar conclusão técnica do backend, checklist 1–11 coberto no escopo local,
+resultados acima e dependências externas; não declarar push nem entrega real de
+e-mail. Configuração/validação externa deve permanecer explicitamente pendente.
