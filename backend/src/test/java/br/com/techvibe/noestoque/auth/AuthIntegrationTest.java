@@ -226,4 +226,72 @@ class AuthIntegrationTest {
         mvc.perform(options("/api/v1/auth/login").header("Origin","https://untrusted.invalid")
                 .header("Access-Control-Request-Method","POST")).andExpect(status().isForbidden());
     }
+
+    @Autowired OrganizationAccess access;
+    static final String ORG = "/api/v1/organizations/91001";
+
+    @Test void employeeCannotManageTeamOrSettings() throws Exception {
+        jdbc.update("update organization_members set role='EMPLOYEE'");
+        Browser b = login();
+        mvc.perform(get(ORG).session(b.session())).andExpect(status().isOk());
+        mvc.perform(get(ORG + "/members").session(b.session())).andExpect(status().isForbidden());
+        mvc.perform(patch(ORG).session(b.session()).header("X-CSRF-TOKEN", b.csrf())
+                .contentType("application/json").content("{\"name\":\"Changed\"}"))
+                .andExpect(status().isForbidden());
+        mvc.perform(post(ORG + "/members").session(b.session()).header("X-CSRF-TOKEN", b.csrf())
+                .contentType("application/json").content("{\"name\":\"Test\",\"email\":\"a@example.invalid\"}"))
+                .andExpect(status().isForbidden());
+        mvc.perform(delete(ORG + "/members/93001").session(b.session()).header("X-CSRF-TOKEN", b.csrf()))
+                .andExpect(status().isForbidden());
+        assertThat(jdbc.queryForObject("select name from organizations where id=91001", String.class))
+                .isEqualTo("Auth test");
+    }
+
+    @Test void employeeCanProposeButCannotApproveOrForgeOwner() {
+        jdbc.update("update organization_members set role='EMPLOYEE'");
+        var employee = new SessionIdentity(92001L, 93001L, 91001L, "EMPLOYEE", 0, now.plusSeconds(60));
+        var forged = new SessionIdentity(92001L, 93001L, 91001L, "OWNER", 0, now.plusSeconds(60));
+        access.require(employee, 91001, OrganizationAccess.Action.PROPOSE_CHANGE);
+        for (var actor : List.of(employee, forged)) {
+            assertThatThrownBy(() -> access.require(actor, 91001, OrganizationAccess.Action.APPROVE_CHANGE))
+                    .isInstanceOf(org.springframework.web.server.ResponseStatusException.class)
+                    .hasMessageContaining("403");
+        }
+        jdbc.update("update organization_members set role='OWNER'");
+        access.require(forged, 91001, OrganizationAccess.Action.APPROVE_CHANGE);
+    }
+
+    @Test void ownerCannotAccessOtherCompanyOrDeactivateOwner() throws Exception {
+        jdbc.update("insert into users(id,name,email,password_hash) values(92002,'Other','other@example.invalid','unused')");
+        jdbc.update("insert into organization_members(id,organization_id,user_id,role) values(93002,91002,92002,'EMPLOYEE')");
+        Browser b = login();
+        mvc.perform(get("/api/v1/organizations/91002/members").session(b.session()))
+                .andExpect(status().isForbidden());
+        mvc.perform(get(ORG + "/members").session(b.session())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].role").value("OWNER"));
+        for (long member : List.of(93001L, 93002L)) {
+            mvc.perform(delete(ORG + "/members/" + member).session(b.session()).header("X-CSRF-TOKEN", b.csrf()))
+                    .andExpect(status().isNotFound());
+        }
+        assertThat(jdbc.queryForObject("select count(*) from organization_members where active", Integer.class))
+                .isEqualTo(2);
+    }
+
+    @Test void ownerCreatesOnlyLocalEmployeeAndPreservesHistory() throws Exception {
+        Browser b = login();
+        mvc.perform(patch(ORG).session(b.session()).header("X-CSRF-TOKEN", b.csrf())
+                .contentType("application/json").content("{\"name\":\" Loja \"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.name").value("Loja"));
+        String body = """
+                {"name":"Ana","email":"ana@example.invalid","role":"OWNER","organizationId":91002}
+                """;
+        var result = mvc.perform(post(ORG + "/members").session(b.session()).header("X-CSRF-TOKEN", b.csrf())
+                .contentType("application/json").content(body)).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.role").value("EMPLOYEE")).andReturn();
+        Number id = JsonPath.read(result.getResponse().getContentAsString(), "$.id");
+        mvc.perform(delete(ORG + "/members/" + id).session(b.session()).header("X-CSRF-TOKEN", b.csrf()))
+                .andExpect(status().isNoContent());
+        assertThat(jdbc.queryForObject("select active from organization_members where id=? and organization_id=91001",
+                Boolean.class, id)).isFalse();
+    }
 }

@@ -19,6 +19,16 @@ public class Account {
     private Instant updatedAt;
 
     protected Account() { }
+    static Account newEmployee(String name, String email, String randomHash, Instant now) {
+        Account account = new Account();
+        account.name = name.strip();
+        account.email = AuthService.normalizeEmail(email);
+        account.passwordHash = randomHash;
+        account.updatedAt = now;
+        account.active = true;
+        return account;
+    }
+
     public Long getId() { return id; }
     public String getName() { return name; }
     public String getEmail() { return email; }

@@ -1369,3 +1369,9 @@ somente o quadro antigo https://trello.com/b/emYEEjB0/noestoque, cujo card #07
 registrar conclusão técnica do backend, checklist 1–11 coberto no escopo local,
 resultados acima e dependências externas; não declarar push nem entrega real de
 e-mail. Configuração/validação externa deve permanecer explicitamente pendente.
+
+## 15/12/2026 — #08 Empresas, membros e permissões
+
+- Organização e vínculo do #07 com autorização por ação e empresa (V7). Referência REF12 do levantamento interno sobre InvenTree.
+- Quatro novos testes de integração cobrem restrições do funcionário, aprovação, identidade forjada, isolamento, criação e desativação.
+- Maven offline, H2, Mockito como javaagent e forkCount=0 no Windows. 60 testes passaram. PostgreSQL e SMTP externo não foram exercitados.

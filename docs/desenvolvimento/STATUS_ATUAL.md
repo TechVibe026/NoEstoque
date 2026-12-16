@@ -1,6 +1,6 @@
 # NoEstoque — Status atual
 
-Atualização: 13/12/2026
+Atualização: 15/12/2026
 Equipe: TechVibe
 Branch de desenvolvimento: develop
 
@@ -972,3 +972,16 @@ no quadro compartilhado com a entrega técnica local, resultados dos testes e
 dependências externas, sem declarar publicação ou envio real de e-mail.
 
 Preservar o trabalho local e os stashes. Não fazer push sem nova autorização.
+
+## 15/12/2026 — #08 Empresas e acessos
+
+A V7 associa ações a OWNER e EMPLOYEE. A sessão do #07 identifica o vínculo.
+OrganizationAccess.require confere o vínculo ativo, a empresa, o usuário e a
+permissão no banco. Cada consulta de negócio deve também filtrar pela empresa.
+
+- GET /api/v1/organizations/{id} consulta a própria empresa. PATCH com name altera o nome (dono).
+- GET e POST em /api/v1/organizations/{id}/members listam vínculos e criam funcionário com name e email (dono).
+- DELETE em /api/v1/organizations/{id}/members/{memberId} desativa somente funcionário (dono).
+- Escritas exigem CSRF. O primeiro acesso usa a recuperação de senha do #07 com SMTP configurado. Não há convite automático nem associação a contas existentes.
+- APPROVE_CHANGE é uma regra para o futuro serviço de aprovações. O funcionário pode propor e não pode decidir.
+- MANAGER continua reconhecido na autenticação, sem concessões novas até alinhamento. Cadastro e edição de produtos pelo funcionário seguem bloqueados enquanto em revisão.
