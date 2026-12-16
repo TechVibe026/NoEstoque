@@ -1375,3 +1375,9 @@ e-mail. Configuração/validação externa deve permanecer explicitamente penden
 - Organização e vínculo do #07 com autorização por ação e empresa (V7). Referência REF12 do levantamento interno sobre InvenTree.
 - Quatro novos testes de integração cobrem restrições do funcionário, aprovação, identidade forjada, isolamento, criação e desativação.
 - Maven offline, H2, Mockito como javaagent e forkCount=0 no Windows. 60 testes passaram. PostgreSQL e SMTP externo não foram exercitados.
+
+## 15/12/2026 — #09 Produtos, categorias e unidades
+
+- Catálogo com JDBC e transações, SKU único por empresa, categoria opcional, mínimo por unidade, saldo inicial separado e inativação lógica. V8 aplicada sobre as migrações V1 a V7.
+- Referências internas REF03, REF10 e REF16 sobre InvenTree. Sem cópia local do projeto externo para nova inspeção. Decisões provisórias e contrato HTTP registrados no STATUS_ATUAL.
+- Maven offline com Mockito como javaagent e forkCount=0, H2 em modo PostgreSQL. 69 testes passaram, incluindo 9 casos de catálogo. PostgreSQL real não validado.

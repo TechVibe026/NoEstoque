@@ -985,3 +985,47 @@ permissão no banco. Cada consulta de negócio deve também filtrar pela empresa
 - Escritas exigem CSRF. O primeiro acesso usa a recuperação de senha do #07 com SMTP configurado. Não há convite automático nem associação a contas existentes.
 - APPROVE_CHANGE é uma regra para o futuro serviço de aprovações. O funcionário pode propor e não pode decidir.
 - MANAGER continua reconhecido na autenticação, sem concessões novas até alinhamento. Cadastro e edição de produtos pelo funcionário seguem bloqueados enquanto em revisão.
+
+## 15/12/2026 — #09 Catálogo de produtos
+
+Branch feat/09-produtos-categorias-unidades baseada no #08 (db84a2b). Integrar o #08 primeiro.
+A migração V8 inclui categorias por organização, chave composta para evitar vínculos
+entre empresas e as unidades PC e M. Mantém as tabelas das migrações V3 e V4.
+
+### API
+
+Prefixo `/api/v1/organizations/{org}`. Usar a sessão do #07 e CSRF nas escritas.
+OWNER e EMPLOYEE consultam. Somente OWNER escreve na matriz atual do #08.
+
+| Método e caminho | Resultado |
+| --- | --- |
+| GET /units | Código, nome e indicador allowsFraction |
+| GET /categories | Categorias da empresa |
+| POST /categories | Cria categoria com name e devolve 201 |
+| GET /products | Lista por nome. Filtros opcionais q (nome ou SKU) e active (true ou false). Sem filtro inclui inativos |
+| POST /products | Cria produto ativo com saldo zero e devolve 201 |
+| GET /products/{id} | Detalha o cadastro com saldo e datas |
+| PUT /products/{id} | Substitui os campos de cadastro do produto ativo |
+| DELETE /products/{id} | Inativa, mantém saldo, histórico e reserva do SKU. Devolve 204 |
+
+Exemplo de corpo para POST e PUT de produto
+
+```json
+{"name":"Café","sku":"CAF-001","unit":"KG","minimumStock":0.250,"categoryId":null,"description":null}
+```
+
+Nome, SKU, código de unidade e mínimo são obrigatórios. O saldo inicial é criado
+na mesma transação, sem movimento. Saldo, empresa e situação não são campos graváveis.
+A unidade fica bloqueada após movimentação, mesmo quando o saldo volta a zero.
+
+- 400 para dados inválidos, unidade desconhecida, fração incompatível ou categoria fora da empresa.
+- 403 para empresa da rota diferente da sessão ou ação sem permissão. 404 para produto ausente na empresa.
+- 409 para SKU ou categoria duplicada, alteração bloqueada ou conflito no local de estoque.
+
+### Decisões provisórias para alinhamento
+
+- SKU sem espaços nas pontas, preservando caixa e espaços internos. A restrição única da V3 vale por empresa.
+- Categoria opcional. Mínimo não negativo com até 12 dígitos inteiros e três decimais, conforme NUMERIC(15,3). UN e PC exigem valor inteiro.
+- Reutilizar o único local ativo ou criar Principal no primeiro cadastro. Recusar ambiguidade entre locais ativos.
+- Exigir saldo zero e ausência de aprovação PENDING para PRODUCT antes de inativar. Sem reativação nesta entrega.
+- O motor de estoque deverá bloquear o mesmo produto, conferir active e aplicar a unidade antes de movimentar. Alinhar a referência de pendências com o módulo de aprovações.
