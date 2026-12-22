@@ -185,3 +185,21 @@ Decidir com João: estratégia de tenant e login; IDs; normalização de SKU; ca
 Fora da V1: múltiplos depósitos, transferências, reservas, lotes, validade, seriais, fornecedores e compras completas, custos, produção e previsões. A estrutura pode evoluir por migrations futuras, sem criar tabelas especulativas agora.
 
 Este documento deve ser revisado antes do schema físico e TRD. Nenhuma tabela, migration ou código foi criado por esta especificação.
+
+## Implementação dos cards #10 e #11 — 22/12/2026
+
+- V9 mantém locations e stock_balances, limita a um local ativo por empresa e
+  valida o vínculo entre empresa, produto e local. O motor bloqueia o produto
+  antes de ler o saldo com FOR UPDATE.
+- V10 mantém stock_movements e adiciona occurred_at e request_key, única por
+  empresa. A V1 registra um produto por operação. stock_movement_items usa
+  movement_id como chave primária. A FK composta mantém produto e quantidade
+  iguais aos campos originais. Cada novo item registra balance_before e
+  balance_after. O preenchimento dos itens antigos conserva quantidades e
+  deixa nulos os saldos e instantes de ocorrência desconhecidos.
+- V11 no PostgreSQL bloqueia UPDATE e DELETE nas duas tabelas, inclusive
+  operações em cascata que alterariam a autoria. Inative usuários e produtos.
+  O banco de testes H2 não instala essas funções. O ambiente de execução deve
+  restringir DDL e TRUNCATE ao administrador.
+- A inserção do movimento, do item e a atualização do saldo compartilham
+  a transação. Se falhar, a chave também fica disponível para nova tentativa.
