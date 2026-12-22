@@ -1,5 +1,6 @@
 package br.com.techvibe.noestoque.catalog;
 
+import br.com.techvibe.noestoque.audit.OperationJournal;
 import br.com.techvibe.noestoque.auth.OrganizationAccess;
 import br.com.techvibe.noestoque.auth.SessionIdentity;
 import java.math.BigDecimal;
@@ -29,10 +30,12 @@ public class StockEngine {
         Direction(String... reasons) { this.reasons = Set.of(reasons); }
     }
 
+    private final OperationJournal journal;
     private final OrganizationAccess access;
     private final JdbcTemplate db;
 
-    public StockEngine(OrganizationAccess access, JdbcTemplate db) {
+    public StockEngine(OrganizationAccess access, JdbcTemplate db, OperationJournal journal) {
+        this.journal = journal;
         this.access = access;
         this.db = db;
     }
@@ -101,9 +104,9 @@ public class StockEngine {
                 select unit_id from products where organization_id=? and id=? for update
                 """, Long.class, org, product);
         if (units.isEmpty()) throw new ResponseStatusException(NOT_FOUND);
-        var previous = db.query(HISTORY + " and m.request_key=?", ROW, org, key);
-        if (!previous.isEmpty()) {
-            Movement saved = previous.getFirst();
+        Long previous = journal.lookup(actor, OperationJournal.Scope.MOVEMENT, key);
+        if (previous != null) {
+            Movement saved = db.queryForObject(HISTORY + " and m.id=?", ROW, org, previous);
             if (saved.productId() == product && actor.userId().equals(saved.userId())
                     && saved.type().equals(direction.name()) && saved.quantity().compareTo(amount) == 0
                     && request.reason().equals(saved.reason()) && occurred.equals(saved.occurredAt()))
@@ -111,8 +114,11 @@ public class StockEngine {
             throw new ResponseStatusException(CONFLICT, "Chave reutilizada com dados diferentes");
         }
         Balance balance = checkedBalance(org, product, units.getFirst(), amount);
-        return persist(org, product, actor.userId(), direction.name(), request.reason(), occurred, key,
+        Movement result = persist(org, product, actor.userId(), direction.name(), request.reason(), occurred, key,
                 balance, incoming ? amount : amount.negate());
+        journal.complete(actor, OperationJournal.Scope.MOVEMENT, key, result.id());
+        journal.record(actor, result.type(), "STOCK_MOVEMENT", result.id());
+        return result;
     }
 
     record Balance(long location, BigDecimal quantity, long unit) {}
@@ -165,8 +171,10 @@ public class StockEngine {
         };
         if (delta.signum() == 0) return null;
         // Slash is outside the public Idempotency-Key alphabet.
-        return persist(org, proposal.productId(), proposal.requestedBy(), proposal.type().name(),
+        long movementId = persist(org, proposal.productId(), proposal.requestedBy(), proposal.type().name(),
                 proposal.reason(), proposal.createdAt(), "approval/" + proposal.id(), current, delta).id();
+        journal.record(reviewer, proposal.type().name(), "STOCK_MOVEMENT", movementId);
+        return movementId;
     }
 
     private Movement persist(long org, long product, long author, String type, String reason, Instant occurred,
