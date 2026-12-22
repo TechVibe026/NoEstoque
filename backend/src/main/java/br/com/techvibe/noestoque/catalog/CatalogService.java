@@ -1,5 +1,6 @@
 package br.com.techvibe.noestoque.catalog;
 
+import br.com.techvibe.noestoque.audit.OperationJournal;
 import br.com.techvibe.noestoque.auth.OrganizationAccess;
 import br.com.techvibe.noestoque.auth.SessionIdentity;
 import java.sql.PreparedStatement;
@@ -31,10 +32,12 @@ class CatalogService {
             r.getBigDecimal("balance"), r.getBoolean("active"), r.getTimestamp("created_at").toInstant(),
             r.getTimestamp("updated_at").toInstant());
 
+    private final OperationJournal journal;
     private final OrganizationAccess access;
     private final JdbcTemplate db;
 
-    CatalogService(OrganizationAccess access, JdbcTemplate db) {
+    CatalogService(OrganizationAccess access, JdbcTemplate db, OperationJournal journal) {
+        this.journal = journal;
         this.access = access;
         this.db = db;
     }
@@ -59,6 +62,7 @@ class CatalogService {
     Product.Category createCategory(SessionIdentity actor, long org, String name) {
         access.require(actor, org, PRODUCT_CREATE);
         long id = insert("insert into product_categories(organization_id, name) values (?, ?)", org, name);
+        journal.record(actor, "CREATE", "CATEGORY", id);
         return new Product.Category(id, name);
     }
 
@@ -111,6 +115,7 @@ class CatalogService {
                 """, org, body.name().strip(), body.sku().strip(), body.description(), body.categoryId(),
                 unit, body.minimumStock());
         db.update("insert into stock_balances(organization_id, product_id, location_id) values (?, ?, ?)", org, id, location);
+        journal.record(actor, "CREATE", "PRODUCT", id);
         return find(org, id);
     }
 
@@ -143,6 +148,7 @@ class CatalogService {
         } catch (DuplicateKeyException duplicate) {
             throw new ResponseStatusException(CONFLICT);
         }
+        journal.record(actor, "UPDATE", "PRODUCT", id);
         return find(org, id);
     }
 
@@ -157,6 +163,7 @@ class CatalogService {
                 """, org, id)) throw new ResponseStatusException(CONFLICT);
         db.update("update products set active=false, updated_at=current_timestamp where organization_id=? and id=?",
                 org, id);
+        journal.record(actor, "DEACTIVATE", "PRODUCT", id);
     }
 
     private boolean exists(String sql, Object... args) {
