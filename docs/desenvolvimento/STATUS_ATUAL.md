@@ -1,6 +1,6 @@
 # NoEstoque — Status atual
 
-Atualização: 15/12/2026
+Atualização: 22/12/2026
 Equipe: TechVibe
 Branch de desenvolvimento: develop
 
@@ -1029,3 +1029,15 @@ A unidade fica bloqueada após movimentação, mesmo quando o saldo volta a zero
 - Reutilizar o único local ativo ou criar Principal no primeiro cadastro. Recusar ambiguidade entre locais ativos.
 - Exigir saldo zero e ausência de aprovação PENDING para PRODUCT antes de inativar. Sem reativação nesta entrega.
 - O motor de estoque deverá bloquear o mesmo produto, conferir active e aplicar a unidade antes de movimentar. Alinhar a referência de pendências com o módulo de aprovações.
+
+## 22/12/2026 — #10 e #11 Estoque
+
+O backend da develop permite entrada, saída, retorno de cliente apto ao estoque
+e devolução a fornecedor. POST e GET em /api/v1/organizations/{org}/stock-movements.
+O POST exige Idempotency-Key e o GET filtra por productId. Contrato e matriz de
+permissões em docs/engenharia/MOTOR_DE_ESTOQUE.md. Migrações V9 a V11 detalhadas
+em docs/engenharia/MODELAGEM_DE_DADOS.md.
+
+Para alinhamento com a equipe ficam os códigos de motivo, a confirmação direta
+por quem tem APPROVE_CHANGE e o tratamento futuro de avarias. Propostas de
+funcionários e decisões sobre pendências ficam para o fluxo de aprovação.
