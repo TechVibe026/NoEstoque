@@ -266,3 +266,51 @@ quantity, reason, occurredAt, createdAt, balanceBefore e balanceAfter.
 Exemplo com saldo inicial zero e quantidades 10, 4, 2 e 1, na ordem da tabela
 acima, produz saldos 10, 6, 8 e 7. A data de ocorrência não reordena o saldo.
 Não existem rotas de edição ou exclusão. Correções exigem movimento próprio.
+
+## Card #12 — perdas, contagem física e decisão
+
+A base é `/api/v1/organizations/{org}/approval-requests`. Use a sessão da
+empresa e CSRF nos POSTs. Para propor, envie também Idempotency-Key como
+no card #11, em um espaço de chaves separado por empresa e operação.
+
+| Método e caminho relativo | Permissão | Resultado |
+| --- | --- | --- |
+| POST na base | PROPOSE_CHANGE e, para contagens, STOCK_COUNT | Proposta PENDING, sem movimentação |
+| GET na base | APPROVE_CHANGE | Pendências para revisão |
+| POST /{id}/decision | APPROVE_CHANGE | Decisão, responsável e movimento quando aplicável |
+| GET /report | APPROVAL_REPORT | Decisões para o dono, inclusive autoaprovações |
+
+Exemplo de perda de duas unidades
+
+```json
+{"productId":17,"type":"LOSS","quantity":2,"reason":"Quebra no transporte"}
+```
+
+Exemplo de contagem de oito unidades físicas
+
+```json
+{"productId":17,"type":"COUNT_ADJUSTMENT","quantity":8,"reason":"Inventário de fechamento"}
+```
+
+A quantidade de perda é positiva e a quantidade física pode ser zero.
+O motivo da proposta é obrigatório, com até 255 caracteres. A V1 separa
+registro e decisão mesmo para o dono e o gerente. Ambos podem confirmar
+a própria proposta. O relatório sinaliza selfApproved para exibir
+“Registrado e aprovado pela mesma pessoa”, com requestedBy, reviewedBy,
+createdAt, reviewedAt e movementId. O movimento atribui a ocorrência ao autor.
+
+Para aprovar, envie `{"decision":"APPROVED"}`. Para rejeitar, informe o motivo
+em `{"decision":"REJECTED","note":"Produto encontrado na conferência"}`.
+Rejeição mantém o saldo. Repetir a mesma decisão pelo mesmo responsável
+com a mesma nota devolve o resultado anterior. Outra decisão retorna 409.
+
+A aprovação bloqueia a proposta, o produto e o saldo. Revalida produto ativo,
+unidade, local e saldo disponível. A perda subtrai do saldo atual. Para contagem,
+o motor exige o mesmo saldo e a mesma última movimentação do registro inicial.
+Mesmo que uma saída seja compensada por uma entrada, o ajuste antigo retorna 409.
+Rejeite a solicitação antiga com motivo e registre outra contagem com nova chave.
+Isso também libera a pendência que impede inativação do produto.
+
+Sem movimento posterior, referência 10 e contagem 8 produzem uma baixa de 2.
+Contagem igual à referência pode ser aprovada sem gerar movimento de valor zero.
+Falhas desfazem movimento, item, saldo e decisão na mesma transação.
