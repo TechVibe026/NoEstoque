@@ -203,3 +203,20 @@ Este documento deve ser revisado antes do schema físico e TRD. Nenhuma tabela, 
   restringir DDL e TRUNCATE ao administrador.
 - A inserção do movimento, do item e a atualização do saldo compartilham
   a transação. Se falhar, a chave também fica disponível para nova tentativa.
+
+## Card #12 — solicitações de estoque (V12)
+
+approvals continua a guardar a decisão e os vínculos com empresa, produto,
+autor e revisor. A chave request_key é única por empresa nesse fluxo.
+approval_requests complementa cada aprovação de estoque com a unidade, o local,
+a quantidade informada, o saldo de referência e o identificador do último
+movimento do produto (zero se não houver). O vínculo com a decisão é 1:1.
+As chaves compostas impedem associar produto ou movimento de outra empresa.
+
+movement_id é único e pode ficar nulo em pendências, rejeições e contagens
+sem diferença. LOSS reduz o saldo. COUNT_ADJUSTMENT registra o módulo da
+diferença. Para reconstruir o efeito assinado use balance_after menos
+balance_before em stock_movement_items. O histórico do #11 permanece imutável.
+
+MANAGER recebe PRODUCT_READ, STOCK_HISTORY, STOCK_COUNT, PROPOSE_CHANGE e
+APPROVE_CHANGE. O relatório de decisões permanece exclusivo do dono.
