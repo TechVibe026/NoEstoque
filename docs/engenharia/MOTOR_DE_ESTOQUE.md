@@ -226,3 +226,43 @@ SPRING_DATASOURCE_PASSWORD no ambiente. Ajuste usuário e porta conforme necess�
 Duas saídas simultâneas disputam uma unidade. Apenas uma deve passar, com
 saldo final zero e dois movimentos contando a entrada inicial. Outra prova
 força falha após a entrada e verifica saldo zero e histórico vazio.
+
+## Card #11 — contrato de movimentações confirmadas
+
+Use sessão autenticada e CSRF no POST. A empresa vem da rota e precisa coincidir
+com o vínculo ativo. A API deriva usuário, local, direção e saldos no servidor.
+
+```http
+POST /api/v1/organizations/42/stock-movements
+Content-Type: application/json
+Idempotency-Key: recebimento-1045
+
+{"productId":17,"type":"ENTRY","quantity":10,"reason":"RECEIPT","occurredAt":"2026-12-21T14:00:00Z"}
+```
+
+| Tipo | Motivos aceitos | Efeito | Permissões |
+| --- | --- | --- | --- |
+| ENTRY | RECEIPT | soma | STOCK_ENTRY |
+| EXIT | SALE, INTERNAL_USE | subtrai | STOCK_EXIT |
+| RETURN_IN | CUSTOMER_RETURN_USABLE | soma | STOCK_ENTRY e APPROVE_CHANGE |
+| RETURN_OUT | SUPPLIER_RETURN | subtrai | STOCK_EXIT e APPROVE_CHANGE |
+
+A devolução direta é uma confirmação do usuário autorizado. Funcionários sem
+aprovação recebem 403. O fluxo de propostas pendentes pertence ao módulo de
+aprovações. Não há entrada de avariados. As combinações de tipo e motivo são
+fechadas. Datas futuras, quantidade inválida e motivo incompatível retornam 400.
+
+O POST retorna 200 com o movimento gravado. Gere uma chave única por empresa
+(1 a 80 caracteres ASCII entre letras, números, ponto, dois-pontos, hífen e
+sublinhado). Preserve a chave e os dados em cada tentativa. Uma repetição do
+mesmo autor retorna o registro anterior, inclusive os saldos originais.
+A comparação considera quantidade numérica e instante em microssegundos.
+Reutilização divergente ou saldo insuficiente retorna 409. Produto ausente ou
+inativo em nova operação retorna 404.
+
+GET /api/v1/organizations/42/stock-movements?productId=17 exige STOCK_HISTORY.
+O resultado em ordem de registro traz id, productId, locationId, userId, type,
+quantity, reason, occurredAt, createdAt, balanceBefore e balanceAfter.
+Exemplo com saldo inicial zero e quantidades 10, 4, 2 e 1, na ordem da tabela
+acima, produz saldos 10, 6, 8 e 7. A data de ocorrência não reordena o saldo.
+Não existem rotas de edição ou exclusão. Correções exigem movimento próprio.
