@@ -314,3 +314,38 @@ Isso também libera a pendência que impede inativação do produto.
 Sem movimento posterior, referência 10 e contagem 8 produzem uma baixa de 2.
 Contagem igual à referência pode ser aprovada sem gerar movimento de valor zero.
 Falhas desfazem movimento, item, saldo e decisão na mesma transação.
+
+## Card #14 — reenvio seguro e auditoria
+
+O cliente gera uma Idempotency-Key por tentativa lógica de movimento ou
+proposta. Se a conexão cair, reenvia a mesma chave e os mesmos dados.
+Mudar a chave indica uma nova intenção. O servidor revalida o acesso antes
+de consultar o resultado. A chave é única por empresa e operação. Outro
+ator ou conteúdo diferente recebe 409. Escopos distintos podem usar a mesma
+chave. A decisão usa o ID da solicitação como chave natural.
+
+| Escopo | Comparação com o registro original | Resposta repetida |
+| --- | --- | --- |
+| MOVEMENT | Autor, produto, direção, quantidade numérica, motivo e ocorrência em microssegundos | Movimento com saldos originais |
+| PROPOSAL | Autor, produto, tipo, quantidade e motivo sem espaços externos | Proposta inicial PENDING, mesmo após decisão |
+| DECISION | Revisor, decisão e nota normalizada | Decisão já confirmada |
+
+O replay de proposta é um recibo de criação. Consulte fila e relatório para
+o estado atual. O bloqueio por produto ou solicitação serializa concorrentes.
+As restrições únicas também evitam a reutilização em produtos diferentes.
+Falhas anteriores ao commit desfazem chave, auditoria, saldo e histórico.
+Nunca gere uma chave nova para repetir uma resposta incerta.
+
+A auditoria identifica empresa, usuário, vínculo, ação e entidade. Em uma
+perda aprovada, o pedido identifica o autor, a decisão e a baixa auditada
+identificam o revisor e o histórico do movimento mantém o autor original.
+Para investigar erros use o X-Correlation-ID da resposta. O filtro registra
+método, modelo da rota, status e duração, sem corpo, parâmetros ou chave.
+
+### Proposta de correção para alinhamento
+
+Preservar o lançamento original. Uma futura compensação teria ID próprio,
+referência ao movimento da mesma empresa e produto, motivo, autor e chave
+própria. Validar saldo e impedir dupla compensação. A autorização e a
+possibilidade de correção parcial ainda dependem da equipe. A V14 não
+expõe edição de saldo ou endpoint de estorno.
