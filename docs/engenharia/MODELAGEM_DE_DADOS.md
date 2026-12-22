@@ -220,3 +220,16 @@ balance_before em stock_movement_items. O histórico do #11 permanece imutável.
 
 MANAGER recebe PRODUCT_READ, STOCK_HISTORY, STOCK_COUNT, PROPOSE_CHANGE e
 APPROVE_CHANGE. O relatório de decisões permanece exclusivo do dono.
+
+## Card #13 — leitura do dashboard (V13)
+
+A permissão DASHBOARD_READ limita o painel completo ao dono. O índice
+idx_dashboard_period combina empresa, data de registro e ID. A consulta
+usa uma transação de leitura REPEATABLE_READ para manter saldos, indicadores
+e movimentos recentes na mesma visão do banco. Não há tabela de métricas.
+
+stock_movements e stock_movement_items alimentam os totais por produto e
+unidade. A direção do ajuste de contagem vem da diferença entre os saldos.
+Os tipos originais da V4 permitem classificar entradas e saídas anteriores
+à V10 mesmo quando os saldos históricos forem nulos. Vendas exigem motivo
+SALE explícito. O contrato HTTP está no STATUS_ATUAL, seção do card #13.
