@@ -1,5 +1,6 @@
 package br.com.techvibe.noestoque.catalog;
 
+import br.com.techvibe.noestoque.audit.OperationJournal;
 import br.com.techvibe.noestoque.auth.OrganizationAccess;
 import br.com.techvibe.noestoque.auth.SessionIdentity;
 import java.math.BigDecimal;
@@ -48,11 +49,13 @@ public class ApprovalService {
 
     private final JdbcTemplate db;
     private final StockEngine engine;
+    private final OperationJournal journal;
     private final OrganizationAccess access;
 
-    ApprovalService(JdbcTemplate db, StockEngine engine, OrganizationAccess access) {
+    ApprovalService(JdbcTemplate db, StockEngine engine, OrganizationAccess access, OperationJournal journal) {
         this.db = db;
         this.engine = engine;
+        this.journal = journal;
         this.access = access;
     }
 
@@ -74,15 +77,20 @@ public class ApprovalService {
                 key == null || !key.matches("[a-zA-Z0-9._:-]{1,80}"))
             throw new ResponseStatusException(BAD_REQUEST);
         String reason = reason(input.reason());
-        var balance = engine.lockBalance(org, input.productId(), qty);
-        var previous = db.query(SELECT + " and a.request_key=?", ROW, org, key);
-        if (!previous.isEmpty()) {
-            var saved = previous.getFirst();
-            if (saved.requestedBy() == actor.userId() && saved.productId() == input.productId() &&
-                    saved.type() == input.type() && saved.quantity().compareTo(qty) == 0 &&
-                    saved.reason().equals(reason)) return saved;
-            throw new ResponseStatusException(CONFLICT);
+        // Lock the product before checking the key, but replay even after deactivation.
+        if (db.queryForList("select id from products where organization_id=? and id=? for update",
+                Long.class, org, input.productId()).isEmpty()) throw new ResponseStatusException(NOT_FOUND);
+        Long previous = journal.lookup(actor, OperationJournal.Scope.PROPOSAL, key);
+        if (previous != null) {
+            var saved = db.queryForObject(SELECT + " and a.id=?", ROW, org, previous);
+            if (saved.requestedBy() != actor.userId() || saved.productId() != input.productId() ||
+                    saved.type() != input.type() || saved.quantity().compareTo(qty) != 0 ||
+                    !saved.reason().equals(reason)) throw new ResponseStatusException(CONFLICT);
+            return new Proposal(saved.id(), saved.productId(), saved.locationId(), saved.unitId(), saved.type(),
+                    saved.quantity(), saved.referenceBalance(), saved.referenceMovement(), saved.reason(),
+                    saved.requestedBy(), saved.createdAt(), "PENDING", null, null, null, null, false);
         }
+        var balance = engine.lockBalance(org, input.productId(), qty);
         if (input.type() == Type.LOSS && qty.compareTo(balance.quantity()) > 0)
             throw new ResponseStatusException(CONFLICT, "Saldo insuficiente");
         try {
@@ -99,7 +107,10 @@ public class ApprovalService {
                 select id,organization_id,entity_id,?,?,?,?,? from approvals where organization_id=? and request_key=?
                 """, balance.location(), balance.unit(), qty, balance.quantity(),
                 engine.lastMovement(org, input.productId()), org, key);
-        return db.queryForObject(SELECT + " and a.request_key=?", ROW, org, key);
+        var result = db.queryForObject(SELECT + " and a.request_key=?", ROW, org, key);
+        journal.complete(actor, OperationJournal.Scope.PROPOSAL, key, result.id());
+        journal.record(actor, "PROPOSE_" + input.type().name(), "APPROVAL", result.id());
+        return result;
     }
 
     private static String reason(String value) {
@@ -132,6 +143,8 @@ public class ApprovalService {
                 where organization_id=? and id=? and status='PENDING'
                 """, review.decision().name(), actor.userId(), note, org, id);
         if (changed != 1) throw new ResponseStatusException(CONFLICT);
+        journal.complete(actor, OperationJournal.Scope.DECISION, Long.toString(id), id);
+        journal.record(actor, review.decision().name(), "APPROVAL", id);
         return db.queryForObject(SELECT + " and a.id=?", ROW, org, id);
     }
 }
