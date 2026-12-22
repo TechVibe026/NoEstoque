@@ -201,3 +201,28 @@ As referências vêm dos relatórios estáticos anteriores, não de nova inspeç
 - Estratégia de auditoria, diagnóstico de divergências e testes de integração.
 
 Registrar decisões aprovadas nos documentos correspondentes antes da implementação. Este documento não altera o PRD nem autoriza mudanças de código por si só.
+
+## Card #10 — saldo confirmado
+
+A V9 preserva as tabelas da V4 e exige um único local ativo por empresa no máximo.
+Antes da migração, corrija locais ativos duplicados e vínculos entre empresas distintas.
+O catálogo inicia o saldo em zero. Para entradas e saídas confirmadas use
+`StockEngine.move` com a sessão, empresa, produto, direção e quantidade positiva.
+O serviço verifica a permissão, bloqueia o produto e depois o saldo e o local
+com `FOR UPDATE`. Uma saída sem saldo retorna 409. A inserção em
+`stock_movements` e a atualização de `stock_balances` participam da mesma
+transação. Uma exceção de execução desfaz as duas operações.
+O serviço é interno. Não há endpoint novo nem bloqueio de SQL direto para administradores.
+
+### Teste em PostgreSQL 17
+
+Em backend, use um banco vazio descartável chamado card10 e defina
+SPRING_DATASOURCE_PASSWORD no ambiente. Ajuste usuário e porta conforme necessário.
+
+```powershell
+.\mvnw.cmd "-Dspring.datasource.url=jdbc:postgresql://127.0.0.1:55479/card10" "-Dspring.datasource.username=tester" "-Dspring.datasource.driver-class-name=org.postgresql.Driver" "-Dspring.flyway.placeholders.generatedStorage=STORED" "-Dtest=CatalogIntegrationTest" test
+```
+
+Duas saídas simultâneas disputam uma unidade. Apenas uma deve passar, com
+saldo final zero e dois movimentos contando a entrada inicial. Outra prova
+força falha após a entrada e verifica saldo zero e histórico vazio.
