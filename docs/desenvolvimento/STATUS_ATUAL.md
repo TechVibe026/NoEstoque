@@ -1053,3 +1053,32 @@ Rotas sob /api/v1/organizations/{org}/approval-requests. Contrato em
 docs/engenharia/MOTOR_DE_ESTOQUE.md e esquema V12 em MODELAGEM_DE_DADOS.md.
 O fluxo de devoluções do #11 permanece separado. A tela de aprovação e o
 relatório visual são tarefas de frontend.
+
+## 22/12/2026 — #13 Dashboard descritivo
+
+GET /api/v1/organizations/{org}/dashboard?from=2026-12-01&to=2026-12-22
+exige sessão da empresa e DASHBOARD_READ. A V13 concede a permissão ao
+dono. Indicadores de gerente e funcionário continuam em definição no PRD.
+Datas ISO são inclusivas em America/Sao_Paulo. Sem to, usa hoje. Sem from,
+usa os últimos 30 dias terminando em to. Intervalo invertido retorna 400.
+
+| Campo | Como interpretar |
+| --- | --- |
+| activeProducts, adequateCount | Produtos ativos e quantos estão acima do mínimo |
+| lowStockCount, lowStock | Saldo positivo menor ou igual ao mínimo |
+| zeroStockCount, zeroStock | Saldo zero, inclusive quando o mínimo também é zero |
+| withoutMovementsCount, withoutMovements | Ativos atuais sem registro no período |
+| movementCount | Total de movimentos confirmados no intervalo |
+| recentMovements, lastMovement | Até dez registros mais recentes e o último, por data de registro e ID |
+| byUnit | Entradas, saídas, vendas e até dez produtos mais vendidos por unidade |
+
+O filtro considera created_at, data de registro do movimento confirmado.
+O saldo atual não é uma fotografia retroativa. Os alertas usam stockStatus
+do catálogo. Inativação retira o produto dos alertas, preservando o histórico.
+Sem movimentos, as listas do período ficam vazias e lastMovement é nulo.
+
+Em cada unidade, incoming e outgoing representam quantidades físicas.
+sold é a parcela de outgoing registrada como EXIT com motivo SALE.
+topSales ordena por quantidade vendida decrescente e ID crescente em empate.
+Perdas, uso interno, devoluções e ajustes não contam como vendas.
+Ausência de movimento não implica ausência de demanda.
