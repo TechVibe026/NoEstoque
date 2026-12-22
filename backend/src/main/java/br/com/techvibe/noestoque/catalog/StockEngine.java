@@ -3,6 +3,14 @@ package br.com.techvibe.noestoque.catalog;
 import br.com.techvibe.noestoque.auth.OrganizationAccess;
 import br.com.techvibe.noestoque.auth.SessionIdentity;
 import java.math.BigDecimal;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,7 +20,13 @@ import static org.springframework.http.HttpStatus.*;
 
 @Service
 public class StockEngine {
-    public enum Direction { ENTRY, EXIT }
+    public enum Direction {
+        ENTRY("RECEIPT"), EXIT("SALE", "INTERNAL_USE"),
+        RETURN_IN("CUSTOMER_RETURN_USABLE"), RETURN_OUT("SUPPLIER_RETURN");
+
+        private final Set<String> reasons;
+        Direction(String... reasons) { this.reasons = Set.of(reasons); }
+    }
 
     private final OrganizationAccess access;
     private final JdbcTemplate db;
@@ -22,19 +36,82 @@ public class StockEngine {
         this.db = db;
     }
 
+    public record Request(long productId, Direction type, BigDecimal quantity, String reason,
+                          Instant occurredAt) {}
+
+    public record Movement(long id, long productId, long locationId, Long userId, String type,
+                           BigDecimal quantity, String reason, Instant occurredAt, Instant createdAt,
+                           BigDecimal balanceBefore, BigDecimal balanceAfter) {}
+
+    private static final String HISTORY = """
+            select m.id, m.product_id, m.location_id, m.user_id, m.movement_type, i.quantity,
+                   m.reason, m.occurred_at, m.created_at, i.balance_before, i.balance_after
+            from stock_movements m join stock_movement_items i on i.movement_id=m.id
+            where m.organization_id=?
+            """;
+
+    private static final RowMapper<Movement> ROW = (rs, index) -> {
+        var occurred = rs.getTimestamp("occurred_at");
+        return new Movement(rs.getLong("id"), rs.getLong("product_id"), rs.getLong("location_id"),
+                rs.getObject("user_id", Long.class), rs.getString("movement_type"), rs.getBigDecimal("quantity"),
+                rs.getString("reason"), occurred == null ? null : occurred.toInstant(),
+                rs.getTimestamp("created_at").toInstant(), rs.getBigDecimal("balance_before"),
+                rs.getBigDecimal("balance_after"));
+    };
+
+    @Transactional(readOnly = true)
+    public List<Movement> history(SessionIdentity actor, long org, long product) {
+        access.require(actor, org, STOCK_HISTORY);
+        return db.query(HISTORY + " and m.product_id=? order by m.id", ROW, org, product);
+    }
+
     @Transactional
     public BigDecimal move(SessionIdentity actor, long org, long product, Direction direction, BigDecimal amount) {
-        if (direction == null || amount == null || amount.signum() <= 0
-                || amount.stripTrailingZeros().scale() > 3 || amount.compareTo(BigDecimal.TEN.pow(12)) >= 0) {
+        if (direction != Direction.ENTRY && direction != Direction.EXIT)
+            throw new ResponseStatusException(BAD_REQUEST);
+        String reason = direction == Direction.ENTRY ? "RECEIPT" : "SALE";
+        return post(actor, org, UUID.randomUUID().toString(),
+                new Request(product, direction, amount, reason, Instant.now())).balanceAfter();
+    }
+
+    @Transactional
+    public Movement post(SessionIdentity actor, long org, String key, Request request) {
+        long product = request.productId();
+        Direction direction = request.type();
+        BigDecimal amount = request.quantity();
+        if (key == null || !key.matches("[a-zA-Z0-9._:-]{1,80}") || direction == null ||
+                request.occurredAt() == null || request.occurredAt().isAfter(Instant.now()) ||
+                request.occurredAt().isBefore(Instant.parse("0001-01-01T00:00:00Z")) ||
+                request.reason() == null || !direction.reasons.contains(request.reason())) {
             throw new ResponseStatusException(BAD_REQUEST);
         }
-        access.require(actor, org, direction == Direction.ENTRY ? STOCK_ENTRY : STOCK_EXIT);
+        Instant occurred = request.occurredAt().truncatedTo(ChronoUnit.MICROS);
+        boolean incoming = direction == Direction.ENTRY || direction == Direction.RETURN_IN;
+        access.require(actor, org, incoming ? STOCK_ENTRY : STOCK_EXIT);
+        if (direction == Direction.RETURN_IN || direction == Direction.RETURN_OUT)
+            access.require(actor, org, APPROVE_CHANGE);
 
-        // Same first lock as CatalogService.edit/deactivate. Read balance only after acquiring it.
+        if (amount == null || amount.signum() <= 0 || amount.stripTrailingZeros().scale() > 3
+                || amount.compareTo(BigDecimal.TEN.pow(12)) >= 0)
+            throw new ResponseStatusException(BAD_REQUEST);
+
+        // Recheck the key after locking, including retries after product deactivation.
         var units = db.queryForList("""
-                select unit_id from products where organization_id=? and id=? and active for update
+                select unit_id from products where organization_id=? and id=? for update
                 """, Long.class, org, product);
         if (units.isEmpty()) throw new ResponseStatusException(NOT_FOUND);
+        var previous = db.query(HISTORY + " and m.request_key=?", ROW, org, key);
+        if (!previous.isEmpty()) {
+            Movement saved = previous.getFirst();
+            if (saved.productId() == product && actor.userId().equals(saved.userId())
+                    && saved.type().equals(direction.name()) && saved.quantity().compareTo(amount) == 0
+                    && request.reason().equals(saved.reason()) && occurred.equals(saved.occurredAt()))
+                return saved;
+            throw new ResponseStatusException(CONFLICT, "Chave reutilizada com dados diferentes");
+        }
+        if (!Boolean.TRUE.equals(db.queryForObject("select active from products where id=?", Boolean.class, product)))
+            throw new ResponseStatusException(NOT_FOUND);
+
         if (amount.stripTrailingZeros().scale() > 0 && !Boolean.TRUE.equals(db.queryForObject(
                 "select allows_fraction from units where id=?", Boolean.class, units.getFirst()))) {
             throw new ResponseStatusException(BAD_REQUEST);
@@ -47,20 +124,32 @@ public class StockEngine {
                 """, (rs, row) -> new Balance(rs.getLong(1), rs.getBigDecimal(2)), org, product);
         if (balances.size() != 1) throw new ResponseStatusException(CONFLICT);
         Balance balance = balances.getFirst();
-        BigDecimal next = balance.quantity().add(direction == Direction.ENTRY ? amount : amount.negate());
+        BigDecimal next = balance.quantity().add(incoming ? amount : amount.negate());
         if (next.signum() < 0) throw new ResponseStatusException(CONFLICT, "Saldo insuficiente");
         if (next.compareTo(BigDecimal.TEN.pow(12)) >= 0) throw new ResponseStatusException(CONFLICT);
 
-        db.update("""
-                insert into stock_movements(organization_id,product_id,location_id,user_id,movement_type,quantity)
-                values (?,?,?,?,?,?)
-                """, org, product, balance.location(), actor.userId(), direction.name(), amount);
+        try {
+            db.update("""
+                    insert into stock_movements(organization_id,product_id,location_id,user_id,movement_type,
+                                                quantity,reason,occurred_at,request_key)
+                    values (?,?,?,?,?,?,?,?,?)
+                    """, org, product, balance.location(), actor.userId(), direction.name(), amount,
+                    request.reason(), Timestamp.from(occurred), key);
+        } catch (DuplicateKeyException ex) {
+            // Different products can race on the same organization-wide key.
+            throw new ResponseStatusException(CONFLICT, "Chave já utilizada", ex);
+        }
+        int items = db.update("""
+                insert into stock_movement_items(movement_id,product_id,quantity,balance_before,balance_after)
+                select id,product_id,quantity,?,? from stock_movements where organization_id=? and request_key=?
+                """, balance.quantity(), next, org, key);
+        if (items != 1) throw new ResponseStatusException(CONFLICT);
         int updated = db.update("""
                 update stock_balances set quantity=?, updated_at=current_timestamp
                 where organization_id=? and product_id=? and location_id=? and quantity=?
                 """, next, org, product, balance.location(), balance.quantity());
         if (updated != 1) throw new ResponseStatusException(CONFLICT);
-        return next;
+        return db.queryForObject(HISTORY + " and m.request_key=?", ROW, org, key);
     }
 
     private record Balance(long location, BigDecimal quantity) {}
