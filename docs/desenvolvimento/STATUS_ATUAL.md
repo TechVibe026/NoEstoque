@@ -1082,3 +1082,12 @@ sold é a parcela de outgoing registrada como EXIT com motivo SALE.
 topSales ordena por quantidade vendida decrescente e ID crescente em empate.
 Perdas, uso interno, devoluções e ajustes não contam como vendas.
 Ausência de movimento não implica ausência de demanda.
+
+## 22/12/2026 — #14 Auditoria e idempotência
+
+- Auditoria transacional para movimentos, propostas, decisões, cadastro e
+  edição de produtos, inativação, categorias, nome da empresa e equipe.
+- Reenvio de movimento e proposta com Idempotency-Key. Decisão identificada
+  pela solicitação. Divergência de conteúdo ou ator retorna conflito.
+- X-Correlation-ID para diagnóstico de falhas HTTP. Ver MOTOR_DE_ESTOQUE.md
+  e MODELAGEM_DE_DADOS.md. A compensação vinculada continua como proposta.
