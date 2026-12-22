@@ -13,6 +13,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import static br.com.techvibe.noestoque.auth.OrganizationAccess.Action.*;
@@ -109,11 +110,26 @@ public class StockEngine {
                 return saved;
             throw new ResponseStatusException(CONFLICT, "Chave reutilizada com dados diferentes");
         }
+        Balance balance = checkedBalance(org, product, units.getFirst(), amount);
+        return persist(org, product, actor.userId(), direction.name(), request.reason(), occurred, key,
+                balance, incoming ? amount : amount.negate());
+    }
+
+    record Balance(long location, BigDecimal quantity, long unit) {}
+
+    Balance lockBalance(long org, long product, BigDecimal amount) {
+        var units = db.queryForList("select unit_id from products where organization_id=? and id=? for update",
+                Long.class, org, product);
+        if (units.isEmpty()) throw new ResponseStatusException(NOT_FOUND);
+        return checkedBalance(org, product, units.getFirst(), amount);
+    }
+
+    private Balance checkedBalance(long org, long product, long unit, BigDecimal amount) {
         if (!Boolean.TRUE.equals(db.queryForObject("select active from products where id=?", Boolean.class, product)))
             throw new ResponseStatusException(NOT_FOUND);
 
         if (amount.stripTrailingZeros().scale() > 0 && !Boolean.TRUE.equals(db.queryForObject(
-                "select allows_fraction from units where id=?", Boolean.class, units.getFirst()))) {
+                "select allows_fraction from units where id=?", Boolean.class, unit))) {
             throw new ResponseStatusException(BAD_REQUEST);
         }
 
@@ -121,10 +137,42 @@ public class StockEngine {
                 select b.location_id, b.quantity from stock_balances b
                 join locations l on l.id=b.location_id and l.organization_id=b.organization_id
                 where b.organization_id=? and b.product_id=? and l.active for update
-                """, (rs, row) -> new Balance(rs.getLong(1), rs.getBigDecimal(2)), org, product);
+                """, (rs, row) -> new Balance(rs.getLong(1), rs.getBigDecimal(2), unit), org, product);
         if (balances.size() != 1) throw new ResponseStatusException(CONFLICT);
-        Balance balance = balances.getFirst();
-        BigDecimal next = balance.quantity().add(incoming ? amount : amount.negate());
+        return balances.getFirst();
+    }
+
+    long lastMovement(long org, long product) {
+        return db.queryForObject("""
+                select coalesce(max(id),0) from stock_movements where organization_id=? and product_id=?
+                """, Long.class, org, product);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    Long applyApproved(SessionIdentity reviewer, long org, ApprovalService.Proposal proposal) {
+        access.require(reviewer, org, APPROVE_CHANGE);
+        Balance current = lockBalance(org, proposal.productId(), proposal.quantity());
+        if (current.location() != proposal.locationId() || current.unit() != proposal.unitId())
+            throw new ResponseStatusException(CONFLICT, "Local ou unidade mudou");
+        BigDecimal delta = switch (proposal.type()) {
+            case LOSS -> proposal.quantity().negate();
+            case COUNT_ADJUSTMENT -> {
+                if (current.quantity().compareTo(proposal.referenceBalance()) != 0 ||
+                        lastMovement(org, proposal.productId()) != proposal.referenceMovement())
+                    throw new ResponseStatusException(CONFLICT, "Contagem desatualizada");
+                yield proposal.quantity().subtract(current.quantity());
+            }
+        };
+        if (delta.signum() == 0) return null;
+        // Slash is outside the public Idempotency-Key alphabet.
+        return persist(org, proposal.productId(), proposal.requestedBy(), proposal.type().name(),
+                proposal.reason(), proposal.createdAt(), "approval/" + proposal.id(), current, delta).id();
+    }
+
+    private Movement persist(long org, long product, long author, String type, String reason, Instant occurred,
+                             String key, Balance balance, BigDecimal delta) {
+        BigDecimal amount = delta.abs();
+        BigDecimal next = balance.quantity().add(delta);
         if (next.signum() < 0) throw new ResponseStatusException(CONFLICT, "Saldo insuficiente");
         if (next.compareTo(BigDecimal.TEN.pow(12)) >= 0) throw new ResponseStatusException(CONFLICT);
 
@@ -133,8 +181,8 @@ public class StockEngine {
                     insert into stock_movements(organization_id,product_id,location_id,user_id,movement_type,
                                                 quantity,reason,occurred_at,request_key)
                     values (?,?,?,?,?,?,?,?,?)
-                    """, org, product, balance.location(), actor.userId(), direction.name(), amount,
-                    request.reason(), Timestamp.from(occurred), key);
+                    """, org, product, balance.location(), author, type, amount,
+                    reason, Timestamp.from(occurred), key);
         } catch (DuplicateKeyException ex) {
             // Different products can race on the same organization-wide key.
             throw new ResponseStatusException(CONFLICT, "Chave já utilizada", ex);
@@ -152,5 +200,4 @@ public class StockEngine {
         return db.queryForObject(HISTORY + " and m.request_key=?", ROW, org, key);
     }
 
-    private record Balance(long location, BigDecimal quantity) {}
 }
