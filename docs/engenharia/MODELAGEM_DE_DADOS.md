@@ -233,3 +233,22 @@ unidade. A direção do ajuste de contagem vem da diferença entre os saldos.
 Os tipos originais da V4 permitem classificar entradas e saídas anteriores
 à V10 mesmo quando os saldos históricos forem nulos. Vendas exigem motivo
 SALE explícito. O contrato HTTP está no STATUS_ATUAL, seção do card #13.
+
+## Card #14 — auditoria e idempotência (V14)
+
+A V14 estende audit_logs da V5 com membership_id, correlation_id e índice por
+empresa e entidade. Não duplica objetos ou credenciais nos campos de valores.
+O serviço grava eventos dentro da transação de negócio. A tabela permanece
+sujeita às regras de remoção de empresa e usuário da V5.
+
+idempotency_keys tem chave primária (organization_id, operation, request_key).
+actor_id identifica o titular e entity_id referencia logicamente o resultado
+em stock_movements ou approvals, conforme o escopo. A unicidade adicional por
+empresa, operação e entidade evita duas chaves para o mesmo resultado.
+Os próprios dados normalizados da entidade servem para comparar o pedido.
+A migração importa as chaves disponíveis e decisões identificáveis. Movimentos
+internos de aprovação pertencem à decisão. Não há expiração automática.
+
+Catálogo, empresa e equipe têm auditoria, sem contrato novo de replay HTTP.
+A idempotência cobre movimentações, propostas e decisões. O contrato de
+reenvio está em MOTOR_DE_ESTOQUE.md.
