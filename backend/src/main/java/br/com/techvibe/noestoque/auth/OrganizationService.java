@@ -1,5 +1,6 @@
 package br.com.techvibe.noestoque.auth;
 
+import br.com.techvibe.noestoque.audit.OperationJournal;
 import jakarta.persistence.EntityManager;
 import java.time.Clock;
 import java.util.List;
@@ -18,6 +19,7 @@ class OrganizationService {
     record Company(long id, String name) {}
     record Member(long id, String name, String role, boolean active) {}
 
+    private final OperationJournal journal;
     private final OrganizationAccess access;
     private final EntityManager db;
     private final AccountRepository accounts;
@@ -25,7 +27,8 @@ class OrganizationService {
     private final Clock clock;
 
     OrganizationService(OrganizationAccess access, EntityManager db, AccountRepository accounts,
-                        PasswordEncoder passwords, Clock clock) {
+                        PasswordEncoder passwords, Clock clock, OperationJournal journal) {
+        this.journal = journal;
         this.access = access;
         this.db = db;
         this.accounts = accounts;
@@ -43,6 +46,7 @@ class OrganizationService {
         access.require(actor, id, SETTINGS_MANAGE);
         Organization organization = db.find(Organization.class, id);
         organization.rename(name, clock.instant());
+        journal.record(actor, "RENAME", "ORGANIZATION", id);
         return new Company(id, organization.name());
     }
 
@@ -68,6 +72,7 @@ class OrganizationService {
         }
         Membership member = Membership.employee(id, account.getId());
         db.persist(member);
+        journal.record(actor, "CREATE", "MEMBERSHIP", member.getId());
         return new Member(member.getId(), account.getName(), member.getRole(), member.isActive());
     }
 
@@ -79,6 +84,8 @@ class OrganizationService {
                 """, Membership.class).setParameter("id", id).setParameter("memberId", memberId)
                 .getResultStream().findFirst()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if (!member.isActive()) return;
         member.deactivateEmployee();
+        journal.record(actor, "DEACTIVATE", "MEMBERSHIP", memberId);
     }
 }
