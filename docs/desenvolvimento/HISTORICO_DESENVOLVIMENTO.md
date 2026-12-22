@@ -1381,3 +1381,14 @@ e-mail. Configuração/validação externa deve permanecer explicitamente penden
 - Catálogo com JDBC e transações, SKU único por empresa, categoria opcional, mínimo por unidade, saldo inicial separado e inativação lógica. V8 aplicada sobre as migrações V1 a V7.
 - Referências internas REF03, REF10 e REF16 sobre InvenTree. Sem cópia local do projeto externo para nova inspeção. Decisões provisórias e contrato HTTP registrados no STATUS_ATUAL.
 - Maven offline com Mockito como javaagent e forkCount=0, H2 em modo PostgreSQL. 69 testes passaram, incluindo 9 casos de catálogo. PostgreSQL real não validado.
+
+## 22/12/2026 — #11 Entradas e saídas
+
+- Reaproveitado o bloqueio transacional do #10. V10 adiciona itens, devoluções,
+  ocorrência e chave de repetição. V11 impede alteração do histórico no PostgreSQL.
+- StockController confirma movimentos e consulta o histórico do produto. O motor
+  controla permissões, motivos, quantidade e saldo na mesma transação.
+- Maven offline com Java 22 e Mockito como agente. Suíte H2 com 74 testes aprovados.
+  PostgreSQL 17.11 descartável com 11 migrações e 14 testes de catálogo aprovados,
+  incluindo repetição concorrente, disputa da última unidade, rollback, acesso,
+  reconciliação dos quatro tipos e proteção contra UPDATE e DELETE.
