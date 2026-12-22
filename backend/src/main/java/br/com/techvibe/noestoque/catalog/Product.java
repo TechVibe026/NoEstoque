@@ -10,6 +10,14 @@ record Product(long id, String name, String sku, String description, Long catego
                String unit, BigDecimal minimumStock, BigDecimal balance, boolean active,
                Instant createdAt, Instant updatedAt) {
 
+    enum StockStatus { ZERO, LOW, ADEQUATE }
+
+    @com.fasterxml.jackson.annotation.JsonProperty("stockStatus")
+    public StockStatus stockStatus() {
+        if (balance.signum() == 0) return StockStatus.ZERO;
+        return balance.compareTo(minimumStock) <= 0 ? StockStatus.LOW : StockStatus.ADEQUATE;
+    }
+
     record Input(@NotBlank @Size(max = 150) String name,
                  @NotBlank @Size(max = 80) String sku,
                  @Size(max = 500) String description,
