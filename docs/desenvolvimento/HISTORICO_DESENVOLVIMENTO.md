@@ -1416,3 +1416,13 @@ e-mail. Configuração/validação externa deve permanecer explicitamente penden
   com 13 migrações e 22 testes de integração aprovados. Validados painel
   vazio, permissões, isolamento, período, limite, saldo igual ao mínimo,
   pendências, perdas, uso interno e classificação separada de KG e UN.
+
+## 22/12/2026 — #14 Auditoria e idempotência
+
+- Reutilizada audit_logs da V5. A V14 adiciona contexto do vínculo, correlação
+  HTTP e registro persistente por empresa e operação. Referências REF06,
+  REF07 e REF09. Correção compensatória documentada para alinhamento.
+- Maven offline, Java 22. H2 com 84 testes aprovados. PostgreSQL 17.11
+  atualizado da V13 para a V14 com 24 testes de integração aprovados.
+  Verificados reenvio após resposta perdida simulada no MockMvc, concorrência,
+  divergência de conteúdo e ator, atribuição de decisão e rollback das chaves.
