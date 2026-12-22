@@ -53,7 +53,23 @@ class CatalogIntegrationTest {
 
     @AfterEach void cleanup() {
         db.update("delete from approvals where organization_id in (61001,61002)");
-        db.update("delete from stock_movements where organization_id in (61001,61002)");
+        // Only in the disposable test database. DDL and fixture deletion roll back together.
+        transactions.executeWithoutResult(status -> {
+            boolean pg = postgres();
+            if (pg) {
+                db.execute("alter table stock_movement_items disable trigger immutable_item");
+                db.execute("alter table stock_movements disable trigger immutable_movement");
+            }
+            db.update("""
+                    delete from stock_movement_items where movement_id in
+                    (select id from stock_movements where organization_id in (61001,61002))
+                    """);
+            db.update("delete from stock_movements where organization_id in (61001,61002)");
+            if (pg) {
+                db.execute("alter table stock_movements enable trigger immutable_movement");
+                db.execute("alter table stock_movement_items enable trigger immutable_item");
+            }
+        });
         db.update("delete from products where organization_id in (61001,61002)");
         db.update("delete from organizations where id in (61001,61002)");
         db.update("delete from users where id in (61001,61002,61003)");
@@ -92,6 +108,78 @@ class CatalogIntegrationTest {
         return mvc.perform(delete(PRODUCTS + "/" + id).with(actor(61001)).with(csrf()));
     }
 
+    static final String MOVES = A + "/stock-movements";
+
+    ResultActions move(long actorId, long product, String key, String type, String reason, String qty)
+            throws Exception {
+        return mvc.perform(post(MOVES).with(actor(actorId)).with(csrf()).header("Idempotency-Key", key)
+                .contentType("application/json").content("""
+                    {"productId":%d,"type":"%s","quantity":%s,"reason":"%s","occurredAt":"2026-01-01T12:00:00Z"}
+                    """.formatted(product, type, qty, reason)));
+    }
+
+    @Test void movementHistoryExplainsBalanceAndGuardsReturns() throws Exception {
+        long p = id(create(product("FLOW", "KG", "0", null)));
+        move(61003, p, "a", "ENTRY", "RECEIPT", "2.25").andExpect(status().isOk())
+                .andExpect(jsonPath("$.balanceAfter").value(2.25));
+        move(61003, p, "a", "ENTRY", "RECEIPT", "3").andExpect(status().isConflict());
+        move(61003, p, "b", "EXIT", "SALE", "1").andExpect(status().isOk());
+        move(61003, p, "c", "RETURN_IN", "CUSTOMER_RETURN_USABLE", "1").andExpect(status().isForbidden());
+        move(61003, p, "d", "RETURN_OUT", "SUPPLIER_RETURN", "1").andExpect(status().isForbidden());
+        move(61003, p, "e", "ENTRY", "CUSTOMER_RETURN_USABLE", "1").andExpect(status().isBadRequest());
+        move(61001, p, "c", "RETURN_IN", "DAMAGED", "1").andExpect(status().isBadRequest());
+        move(61001, p, "c", "RETURN_IN", "CUSTOMER_RETURN_USABLE", "1").andExpect(status().isOk());
+        move(61001, p, "d", "RETURN_OUT", "SUPPLIER_RETURN", "2.25").andExpect(status().isOk());
+        move(61001, p, "f", "RETURN_OUT", "SUPPLIER_RETURN", "1").andExpect(status().isConflict());
+        checkStock(p, 4);
+        mvc.perform(get(MOVES).with(actor(61003)).param("productId", Long.toString(p)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(4))
+                .andExpect(jsonPath("$[0].userId").value(61003))
+                .andExpect(jsonPath("$[1].balanceAfter").value(1.25))
+                .andExpect(jsonPath("$[2].balanceBefore").value(1.25))
+                .andExpect(jsonPath("$[3].balanceBefore").value(2.25))
+                .andExpect(jsonPath("$[3].balanceAfter").value(0.0));
+        mvc.perform(get(MOVES).with(actor(61002)).param("productId", Long.toString(p)))
+                .andExpect(status().isForbidden());
+        if (postgres()) {
+            assertThatThrownBy(() -> db.update("update stock_movements set quantity=quantity where product_id=?", p))
+                    .hasMessageContaining("immutable");
+            assertThatThrownBy(() -> db.update("delete from stock_movement_items where product_id=?", p))
+                    .hasMessageContaining("immutable");
+        }
+    }
+
+    @Test void concurrentRequestReplaysOneMovement() throws Exception {
+        long p = id(create(product("ONCE", "UN", "0", null)));
+        var request = new StockEngine.Request(p, ENTRY, BigDecimal.ONE, "RECEIPT", Instant.now());
+        var start = new CyclicBarrier(2);
+        Callable<Long> postOnce = () -> {
+            start.await(10, TimeUnit.SECONDS);
+            return engine.post(owner, 61001, "same", request).id();
+        };
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var first = pool.submit(postOnce);
+            var retry = pool.submit(postOnce);
+            assertThat(first.get(20, TimeUnit.SECONDS)).isEqualTo(retry.get(20, TimeUnit.SECONDS));
+        }
+        assertThat(engine.history(owner, 61001, p)).hasSize(1);
+        assertThat(db.queryForObject("select quantity from stock_balances where product_id=?",
+                BigDecimal.class, p)).isEqualByComparingTo("1");
+    }
+
+    @Test void rejectsInvalidMovementAmounts() throws Exception {
+        long p = id(create(product("BAD", "UN", "0", null)));
+        for (String qty : List.of("0", "-1", "0.1", "0.0001", "1000000000000", "null"))
+            move(61001, p, "bad", "ENTRY", "RECEIPT", qty).andExpect(status().isBadRequest());
+        checkStock(p, 0);
+    }
+
+    boolean postgres() {
+        return db.execute((org.springframework.jdbc.core.ConnectionCallback<Boolean>)
+                connection -> connection.getMetaData().getDatabaseProductName().equals("PostgreSQL"));
+    }
+
+
     @Test void concurrentExitsConsumeTheLastUnitOnlyOnce() throws Exception {
         long product = id(create(product("LAST", "UN", "0", null)));
         engine.move(owner, 61001, product, ENTRY, BigDecimal.ONE);
@@ -122,6 +210,7 @@ class CatalogIntegrationTest {
             throw new IllegalStateException("rollback");
         })).isInstanceOf(IllegalStateException.class).hasMessage("rollback");
         checkStock(product, 0);
+        assertThat(db.queryForObject("select count(*) from stock_movement_items where product_id=?", Integer.class, product)).isZero();
     }
 
     private void checkStock(long product, int movements) {
