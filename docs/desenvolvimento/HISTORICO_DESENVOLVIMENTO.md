@@ -1392,3 +1392,14 @@ e-mail. Configuração/validação externa deve permanecer explicitamente penden
   PostgreSQL 17.11 descartável com 11 migrações e 14 testes de catálogo aprovados,
   incluindo repetição concorrente, disputa da última unidade, rollback, acesso,
   reconciliação dos quatro tipos e proteção contra UPDATE e DELETE.
+
+## 22/12/2026 — #12 Perdas, contagens e aprovações
+
+- V12 complementa approvals e registra referências de estoque. Aprovação e
+  movimentação usam uma única transação. Rejeições exigem justificativa.
+- João confirmou a autoaprovação rastreável do gerente e o bloqueio de ajuste
+  após qualquer movimento posterior à contagem. Exige-se nova contagem.
+- Maven offline, Java 22. H2 com 79 testes aprovados. PostgreSQL 17.11 com
+  as 12 migrações e 19 testes de integração aprovados. Cobertura inclui
+  decisões simultâneas, rejeição, permissões, relatório, revalidação, contagem
+  sem diferença e rollback da decisão junto ao movimento e ao saldo.
