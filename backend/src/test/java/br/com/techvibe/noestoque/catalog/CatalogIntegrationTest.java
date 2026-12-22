@@ -108,6 +108,129 @@ class CatalogIntegrationTest {
         return mvc.perform(delete(PRODUCTS + "/" + id).with(actor(61001)).with(csrf()));
     }
 
+    @Autowired ApprovalService approvals;
+    static final String REQUESTS = A + "/approval-requests";
+    final SessionIdentity employee = new SessionIdentity(61003L, 61003L, 61001L, "EMPLOYEE", 0,
+            Instant.now().plusSeconds(300));
+    final ApprovalService.Review approve = new ApprovalService.Review(ApprovalService.Decision.APPROVED, null);
+
+    ApprovalService.Proposal propose(long product, String key, String type, String qty) {
+        return approvals.propose(employee, 61001, key, new ApprovalService.Request(product,
+                ApprovalService.Type.valueOf(type), new BigDecimal(qty), "Inventário"));
+    }
+
+    ResultActions review(long user, long request, String body) throws Exception {
+        return mvc.perform(post(REQUESTS + "/" + request + "/decision").with(actor(user)).with(csrf())
+                .contentType("application/json").content(body));
+    }
+
+    @Test void employeeLossIsPendingAndRejectionRequiresReason() throws Exception {
+        long p = id(create(product("LOSS", "UN", "0", null)));
+        engine.move(owner, 61001, p, ENTRY, BigDecimal.TEN);
+        String body = """
+                {"productId":%d,"type":"LOSS","quantity":3,"reason":"Quebra"}
+                """.formatted(p);
+        mvc.perform(post(REQUESTS).with(actor(61003)).with(csrf()).header("Idempotency-Key", "loss")
+                .contentType("application/json").content(body.replace("Quebra", " "))).andExpect(status().isBadRequest());
+        mvc.perform(post(REQUESTS).with(actor(61003)).with(csrf()).header("Idempotency-Key", "loss")
+                .contentType("application/json").content(body)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PENDING"));
+        var row = approvals.list(owner, 61001, false).getFirst();
+        assertThat(row.requestedBy()).isEqualTo(61003);
+        String yes = "{\"decision\":\"APPROVED\"}";
+        review(61003, row.id(), yes).andExpect(status().isForbidden());
+        review(61002, row.id(), yes).andExpect(status().isForbidden());
+        review(61001, row.id(), "{\"decision\":\"REJECTED\",\"note\":\"  \"}").andExpect(status().isBadRequest());
+        review(61001, row.id(), "{\"decision\":\"REJECTED\",\"note\":\"Duplicado\"}")
+                .andExpect(status().isOk()).andExpect(jsonPath("$.reviewNote").value("Duplicado"))
+                .andExpect(jsonPath("$.status").value("REJECTED"));
+        review(61001, row.id(), yes).andExpect(status().isConflict());
+        assertThat(engine.history(owner, 61001, p)).hasSize(1);
+        assertThat(balanceOf(p)).isEqualByComparingTo("10");
+    }
+
+    BigDecimal balanceOf(long p) {
+        return db.queryForObject("select quantity from stock_balances where product_id=?", BigDecimal.class, p);
+    }
+
+    @Test void concurrentLossApprovalHasOneEffect() throws Exception {
+        long p = id(create(product("ONLY", "UN", "0", null)));
+        engine.move(owner, 61001, p, ENTRY, BigDecimal.TEN);
+        var request = propose(p, "broken", "LOSS", "3");
+        assertThat(propose(p, "broken", "LOSS", "3").id()).isEqualTo(request.id());
+        assertThatThrownBy(() -> propose(p, "broken", "LOSS", "2")).isInstanceOf(ResponseStatusException.class);
+        assertThat(balanceOf(p)).isEqualByComparingTo("10");
+        var barrier = new CyclicBarrier(2);
+        Callable<Long> decide = () -> {
+            barrier.await(10, TimeUnit.SECONDS);
+            return approvals.decide(owner, 61001, request.id(), approve).movementId();
+        };
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var first = pool.submit(decide);
+            var second = pool.submit(decide);
+            assertThat(first.get(20, TimeUnit.SECONDS)).isNotNull().isEqualTo(second.get(20, TimeUnit.SECONDS));
+        }
+        assertThat(balanceOf(p)).isEqualByComparingTo("7");
+        var history = engine.history(owner, 61001, p);
+        assertThat(history).hasSize(2);
+        assertThat(history.getLast().type()).isEqualTo("LOSS");
+        assertThat(history.getLast().userId()).isEqualTo(61003);
+    }
+
+    @Test void laterMovementsInvalidateCountAndLossIsRevalidated() throws Exception {
+        long p = id(create(product("LATER", "UN", "0", null)));
+        engine.move(owner, 61001, p, ENTRY, BigDecimal.TEN);
+        var count = propose(p, "count", "COUNT_ADJUSTMENT", "8");
+        var loss = propose(p, "loss", "LOSS", "9");
+        engine.move(owner, 61001, p, EXIT, new BigDecimal("3"));
+        assertThatThrownBy(() -> approvals.decide(owner, 61001, loss.id(), approve))
+                .isInstanceOf(ResponseStatusException.class).hasMessageContaining("409");
+        assertThat(balanceOf(p)).isEqualByComparingTo("7");
+        engine.move(owner, 61001, p, ENTRY, new BigDecimal("3"));
+        assertThatThrownBy(() -> approvals.decide(owner, 61001, count.id(), approve))
+                .isInstanceOf(ResponseStatusException.class).hasMessageContaining("409");
+        assertThat(approvals.list(owner, 61001, false)).hasSize(2);
+        assertThat(balanceOf(p)).isEqualByComparingTo("10");
+    }
+
+    @Test void countCanIncreaseDecreaseOrMatchAndRollbackIsAtomic() throws Exception {
+        long p = id(create(product("COUNT", "UN", "0", null)));
+        var up = propose(p, "up", "COUNT_ADJUSTMENT", "5");
+        checkStock(p, 0);
+        transactions.executeWithoutResult(tx -> {
+            approvals.decide(owner, 61001, up.id(), approve);
+            assertThat(balanceOf(p)).isEqualByComparingTo("5");
+            tx.setRollbackOnly();
+        });
+        checkStock(p, 0);
+        assertThat(approvals.list(owner, 61001, false)).hasSize(1);
+        review(61001, up.id(), "{\"decision\":\"APPROVED\"}").andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("APPROVED"));
+        var same = propose(p, "same", "COUNT_ADJUSTMENT", "5");
+        assertThat(approvals.decide(owner, 61001, same.id(), approve).movementId()).isNull();
+        var down = propose(p, "down", "COUNT_ADJUSTMENT", "0");
+        approvals.decide(owner, 61001, down.id(), approve);
+        checkStock(p, 2);
+        assertThat(engine.history(owner, 61001, p)).extracting(StockEngine.Movement::type)
+                .containsExactly("COUNT_ADJUSTMENT", "COUNT_ADJUSTMENT");
+    }
+
+    @Test void managerSelfApprovalIsVisibleOnlyInOwnerReport() throws Exception {
+        long p = id(create(product("SELF", "UN", "0", null)));
+        db.update("update organization_members set role='MANAGER' where id=61003");
+        var manager = new SessionIdentity(61003L, 61003L, 61001L, "MANAGER", 0, Instant.now().plusSeconds(300));
+        var row = approvals.propose(manager, 61001, "self", new ApprovalService.Request(p,
+                ApprovalService.Type.COUNT_ADJUSTMENT, BigDecimal.ONE, "Recontagem"));
+        approvals.decide(manager, 61001, row.id(), approve);
+        assertThatThrownBy(() -> approvals.list(manager, 61001, true)).isInstanceOf(ResponseStatusException.class);
+        mvc.perform(get(REQUESTS + "/report").with(actor(61001))).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].selfApproved").value(true))
+                .andExpect(jsonPath("$[0].requestedBy").value(61003))
+                .andExpect(jsonPath("$[0].reviewedBy").value(61003))
+                .andExpect(jsonPath("$[0].reviewedAt").exists());
+    }
+
+
     static final String MOVES = A + "/stock-movements";
 
     ResultActions move(long actorId, long product, String key, String type, String reason, String qty)
