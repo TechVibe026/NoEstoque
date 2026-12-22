@@ -108,6 +108,67 @@ class CatalogIntegrationTest {
         return mvc.perform(delete(PRODUCTS + "/" + id).with(actor(61001)).with(csrf()));
     }
 
+    int events(String action, String entity, long id, long user) {
+        return db.queryForObject("""
+                select count(*) from audit_logs where organization_id=61001 and action_type=?
+                and entity_type=? and entity_id=? and user_id=? and membership_id=?
+                """, Integer.class, action, entity, id, user, user);
+    }
+
+    int keys(String scope) {
+        return db.queryForObject("select count(*) from idempotency_keys where organization_id=61001 and operation=?",
+                Integer.class, scope);
+    }
+
+    @Test void lostResponseAfterCommitDoesNotDuplicateMovementOrAudit() throws Exception {
+        long p = id(create(product("RETRY", "UN", "0", null)));
+        assertThat(events("CREATE", "PRODUCT", p, 61001)).isOne();
+        // Simulate a lost response at the client boundary after Spring committed the POST.
+        assertThatThrownBy(() -> move(61003, p, "network", "ENTRY", "RECEIPT", "3")
+                .andExpect(status().isOk()).andDo(result -> {
+                    throw new java.net.SocketTimeoutException("response lost");
+                })).isInstanceOf(java.net.SocketTimeoutException.class);
+        var original = engine.history(owner, 61001, p).getFirst();
+        move(61003, p, "network", "ENTRY", "RECEIPT", "3.000")
+                .andExpect(status().isOk()).andExpect(jsonPath("$.id").value((int) original.id()))
+                .andExpect(header().exists("X-Correlation-ID"));
+        move(61001, p, "network", "ENTRY", "RECEIPT", "3").andExpect(status().isConflict());
+        move(61003, p, "network", "ENTRY", "RECEIPT", "4").andExpect(status().isConflict())
+                .andExpect(header().exists("X-Correlation-ID"));
+        assertThat(balanceOf(p)).isEqualByComparingTo("3");
+        assertThat(keys("MOVEMENT")).isOne();
+        assertThat(events("ENTRY", "STOCK_MOVEMENT", original.id(), 61003)).isOne();
+        assertThat(db.queryForObject("""
+                select correlation_id from audit_logs where organization_id=61001
+                and entity_type='STOCK_MOVEMENT' and entity_id=?
+                """, String.class, original.id())).hasSize(36);
+
+        var proposal = propose(p, "network", "LOSS", "1");
+        var decision = approvals.decide(owner, 61001, proposal.id(), approve);
+        assertThat(propose(p, "network", "LOSS", "1")).isEqualTo(proposal);
+        assertThat(approvals.decide(owner, 61001, proposal.id(), approve)).isEqualTo(decision);
+        assertThat(events("PROPOSE_LOSS", "APPROVAL", proposal.id(), 61003)).isOne();
+        assertThat(events("APPROVED", "APPROVAL", proposal.id(), 61001)).isOne();
+        assertThat(events("LOSS", "STOCK_MOVEMENT", decision.movementId(), 61001)).isOne();
+        assertThat(balanceOf(p)).isEqualByComparingTo("2");
+        assertThat(keys("PROPOSAL")).isOne();
+        assertThat(keys("DECISION")).isOne();
+    }
+
+    @Test void rollbackReleasesKeyAndDoesNotLeaveAnAuditEvent() throws Exception {
+        long p = id(create(product("ROLL", "UN", "0", null)));
+        var input = new StockEngine.Request(p, ENTRY, BigDecimal.ONE, "RECEIPT", Instant.now());
+        long failedId = transactions.execute(tx -> {
+            long id = engine.post(owner, 61001, "attempt", input).id();
+            tx.setRollbackOnly();
+            return id;
+        });
+        assertThat(events("ENTRY", "STOCK_MOVEMENT", failedId, 61001)).isZero();
+        assertThat(keys("MOVEMENT")).isZero();
+        assertThat(engine.post(owner, 61001, "attempt", input).balanceAfter()).isEqualByComparingTo("1");
+        assertThat(keys("MOVEMENT")).isOne();
+    }
+
     static final String DASHBOARD = A + "/dashboard";
 
     @Test void dashboardStartsEmptyAndRestrictsAccess() throws Exception {
@@ -248,6 +309,8 @@ class CatalogIntegrationTest {
         assertThat(history).hasSize(2);
         assertThat(history.getLast().type()).isEqualTo("LOSS");
         assertThat(history.getLast().userId()).isEqualTo(61003);
+        assertThat(keys("DECISION")).isOne();
+        assertThat(events("APPROVED", "APPROVAL", request.id(), 61001)).isOne();
     }
 
     @Test void laterMovementsInvalidateCountAndLossIsRevalidated() throws Exception {
