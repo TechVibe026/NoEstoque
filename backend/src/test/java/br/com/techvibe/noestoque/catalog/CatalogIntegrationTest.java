@@ -3,6 +3,12 @@ package br.com.techvibe.noestoque.catalog;
 import br.com.techvibe.noestoque.auth.SessionIdentity;
 import com.jayway.jsonpath.JsonPath;
 import java.time.Instant;
+import java.math.BigDecimal;
+import java.util.concurrent.*;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.web.server.ResponseStatusException;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static br.com.techvibe.noestoque.catalog.StockEngine.Direction.*;
 import java.util.List;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -24,6 +30,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 class CatalogIntegrationTest {
+    @Autowired StockEngine engine;
+    @Autowired TransactionTemplate transactions;
+    final SessionIdentity owner = new SessionIdentity(61001L, 61001L, 61001L, "OWNER", 0,
+            Instant.now().plusSeconds(300));
+
     @Autowired MockMvc mvc;
     @Autowired JdbcTemplate db;
     static final String A = "/api/v1/organizations/61001";
@@ -81,6 +92,46 @@ class CatalogIntegrationTest {
         return mvc.perform(delete(PRODUCTS + "/" + id).with(actor(61001)).with(csrf()));
     }
 
+    @Test void concurrentExitsConsumeTheLastUnitOnlyOnce() throws Exception {
+        long product = id(create(product("LAST", "UN", "0", null)));
+        engine.move(owner, 61001, product, ENTRY, BigDecimal.ONE);
+        var start = new CyclicBarrier(2);
+        Callable<Integer> withdraw = () -> {
+            start.await(10, TimeUnit.SECONDS);
+            try {
+                engine.move(owner, 61001, product, EXIT, BigDecimal.ONE);
+                return 200;
+            } catch (ResponseStatusException ex) {
+                assertThat(ex.getReason()).isEqualTo("Saldo insuficiente");
+                return ex.getStatusCode().value();
+            }
+        };
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var a = pool.submit(withdraw);
+            var b = pool.submit(withdraw);
+            assertThat(List.of(a.get(15, TimeUnit.SECONDS), b.get(15, TimeUnit.SECONDS)))
+                    .containsExactlyInAnyOrder(200, 409);
+        }
+        checkStock(product, 2);
+    }
+
+    @Test void rollbackUndoesMovementAndBalance() throws Exception {
+        long product = id(create(product("UNDO", "UN", "0", null)));
+        assertThatThrownBy(() -> transactions.executeWithoutResult(status -> {
+            assertThat(engine.move(owner, 61001, product, ENTRY, BigDecimal.ONE)).isEqualByComparingTo("1");
+            throw new IllegalStateException("rollback");
+        })).isInstanceOf(IllegalStateException.class).hasMessage("rollback");
+        checkStock(product, 0);
+    }
+
+    private void checkStock(long product, int movements) {
+        assertThat(db.queryForObject("select quantity from stock_balances where product_id=?",
+                BigDecimal.class, product)).isZero();
+        assertThat(db.queryForObject("select count(*) from stock_movements where product_id=?",
+                Integer.class, product)).isEqualTo(movements);
+    }
+
+
     @Test void catalogLifecycleAndHistory() throws Exception {
         long cat = id(mvc.perform(post(A + "/categories").with(actor(61001)).with(csrf())
                 .contentType("application/json").content("{\"name\":\"Bebidas\"}")));
@@ -93,17 +144,9 @@ class CatalogIntegrationTest {
                 .andExpect(jsonPath("$.sku").value("CAF2"));
         mvc.perform(get(PRODUCTS + "?q=af2&active=true").with(actor(61003)))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1));
-        db.update("""
-                insert into stock_movements(organization_id,product_id,location_id,movement_type,quantity)
-                select 61001,product_id,location_id,?,1 from stock_balances where product_id=?
-                """, "ENTRY", id);
-        db.update("update stock_balances set quantity=1 where product_id=?", id);
+        engine.move(owner, 61001, id, ENTRY, BigDecimal.ONE);
         disable(id).andExpect(status().isConflict());
-        db.update("""
-                insert into stock_movements(organization_id,product_id,location_id,movement_type,quantity)
-                select 61001,product_id,location_id,?,1 from stock_balances where product_id=?
-                """, "EXIT", id);
-        db.update("update stock_balances set quantity=0 where product_id=?", id);
+        engine.move(owner, 61001, id, EXIT, BigDecimal.ONE);
         edit(id, product("CAF2", "UN", "1", cat)).andExpect(status().isConflict());
         disable(id).andExpect(status().isNoContent());
         mvc.perform(get(PRODUCTS + "/" + id).with(actor(61003))).andExpect(status().isOk())
