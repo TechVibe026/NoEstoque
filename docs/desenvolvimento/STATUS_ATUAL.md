@@ -1041,3 +1041,15 @@ em docs/engenharia/MODELAGEM_DE_DADOS.md.
 Para alinhamento com a equipe ficam os códigos de motivo, a confirmação direta
 por quem tem APPROVE_CHANGE e o tratamento futuro de avarias. Propostas de
 funcionários e decisões sobre pendências ficam para o fluxo de aprovação.
+
+## 22/12/2026 — #12 Perdas, contagens e aprovações
+
+Solicitações de LOSS e COUNT_ADJUSTMENT entram pendentes, com motivo e saldo
+de referência. O dono e o gerente decidem. A autoaprovação é identificada no
+relatório do dono. Funcionários não decidem. Movimentos posteriores à contagem
+exigem nova conferência. Não há ajuste automático de contagem desatualizada.
+
+Rotas sob /api/v1/organizations/{org}/approval-requests. Contrato em
+docs/engenharia/MOTOR_DE_ESTOQUE.md e esquema V12 em MODELAGEM_DE_DADOS.md.
+O fluxo de devoluções do #11 permanece separado. A tela de aprovação e o
+relatório visual são tarefas de frontend.
