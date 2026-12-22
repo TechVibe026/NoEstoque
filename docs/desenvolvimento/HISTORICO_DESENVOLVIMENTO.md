@@ -1403,3 +1403,16 @@ e-mail. Configuração/validação externa deve permanecer explicitamente penden
   as 12 migrações e 19 testes de integração aprovados. Cobertura inclui
   decisões simultâneas, rejeição, permissões, relatório, revalidação, contagem
   sem diferença e rollback da decisão junto ao movimento e ao saldo.
+
+## 22/12/2026 — #13 Dashboard e métricas descritivas
+
+- Implementado o painel do dono por empresa com alertas atuais, itens sem
+  movimentação, últimas movimentações, entradas, saídas e vendas por unidade.
+  O catálogo e o painel usam a mesma classificação de saldo.
+- V13 adiciona DASHBOARD_READ e índice para o filtro por data de registro.
+  A janela padrão de 30 dias e o limite de dez resultados para movimentos
+  recentes e ranking por unidade são escolhas iniciais do backend.
+- Maven offline com Java 22. H2 com 82 testes aprovados. PostgreSQL 17.11
+  com 13 migrações e 22 testes de integração aprovados. Validados painel
+  vazio, permissões, isolamento, período, limite, saldo igual ao mínimo,
+  pendências, perdas, uso interno e classificação separada de KG e UN.
