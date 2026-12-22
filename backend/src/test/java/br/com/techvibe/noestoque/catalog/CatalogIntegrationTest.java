@@ -108,6 +108,79 @@ class CatalogIntegrationTest {
         return mvc.perform(delete(PRODUCTS + "/" + id).with(actor(61001)).with(csrf()));
     }
 
+    static final String DASHBOARD = A + "/dashboard";
+
+    @Test void dashboardStartsEmptyAndRestrictsAccess() throws Exception {
+        mvc.perform(get(DASHBOARD).with(actor(61001))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.activeProducts").value(0))
+                .andExpect(jsonPath("$.movementCount").value(0))
+                .andExpect(jsonPath("$.byUnit").isEmpty())
+                .andExpect(jsonPath("$.recentMovements").isEmpty())
+                .andExpect(jsonPath("$.lastMovement").doesNotExist());
+        mvc.perform(get(DASHBOARD).with(actor(61003))).andExpect(status().isForbidden());
+        mvc.perform(get(DASHBOARD).with(actor(61002))).andExpect(status().isForbidden());
+        mvc.perform(get(DASHBOARD).with(actor(61001)).param("from", "2026-02-01").param("to", "2026-01-31"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test void dashboardSeparatesUnitsAndRanksOnlyConfirmedSales() throws Exception {
+        long a = id(create(product("LOW", "UN", "5", null)));
+        long b = id(create(product("HIGH", "UN", "1", null)));
+        long kg = id(create(product("WEIGHT", "KG", "0", null)));
+        long empty = id(create(product("EMPTY", "UN", "5", null)));
+        long inactive = id(create(product("OFF", "UN", "0", null)));
+        disable(inactive).andExpect(status().isNoContent());
+        engine.move(owner, 61001, a, ENTRY, BigDecimal.TEN);
+        engine.move(owner, 61001, a, EXIT, new BigDecimal("2"));
+        move(61001, a, "internal", "EXIT", "INTERNAL_USE", "2").andExpect(status().isOk());
+        var loss = propose(a, "break", "LOSS", "1");
+        approvals.decide(owner, 61001, loss.id(), approve);
+        propose(a, "pending", "LOSS", "3");
+        engine.move(owner, 61001, b, ENTRY, BigDecimal.TEN);
+        engine.move(owner, 61001, b, EXIT, new BigDecimal("3"));
+        engine.move(owner, 61001, kg, ENTRY, new BigDecimal("15.75"));
+        engine.move(owner, 61001, kg, EXIT, new BigDecimal("12.5"));
+        mvc.perform(get(DASHBOARD).with(actor(61001))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.activeProducts").value(4))
+                .andExpect(jsonPath("$.adequateCount").value(2))
+                .andExpect(jsonPath("$.lowStockCount").value(1))
+                .andExpect(jsonPath("$.lowStock[0].id").value((int) a))
+                .andExpect(jsonPath("$.lowStock[0].stockStatus").value("LOW"))
+                .andExpect(jsonPath("$.zeroStockCount").value(1))
+                .andExpect(jsonPath("$.zeroStock[0].id").value((int) empty))
+                .andExpect(jsonPath("$.withoutMovementsCount").value(1))
+                .andExpect(jsonPath("$.withoutMovements[0].id").value((int) empty))
+                .andExpect(jsonPath("$.movementCount").value(8))
+                .andExpect(jsonPath("$.recentMovements.length()").value(8))
+                .andExpect(jsonPath("$.lastMovement.productId").value((int) kg))
+                .andExpect(jsonPath("$.byUnit[0].unit").value("KG"))
+                .andExpect(jsonPath("$.byUnit[0].sold").value(12.5))
+                .andExpect(jsonPath("$.byUnit[1].unit").value("UN"))
+                .andExpect(jsonPath("$.byUnit[1].incoming").value(20.0))
+                .andExpect(jsonPath("$.byUnit[1].outgoing").value(8.0))
+                .andExpect(jsonPath("$.byUnit[1].sold").value(5.0))
+                .andExpect(jsonPath("$.byUnit[1].topSales[0].productId").value((int) b))
+                .andExpect(jsonPath("$.byUnit[1].topSales[1].quantity").value(2.0));
+        mvc.perform(get(B + "/dashboard").with(actor(61002))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.movementCount").value(0))
+                .andExpect(jsonPath("$.recentMovements").isEmpty())
+                .andExpect(jsonPath("$.activeProducts").value(0));
+    }
+
+    @Test void dashboardFiltersRegistrationDatesAndCapsRecentList() throws Exception {
+        long p = id(create(product("TIME", "UN", "11", null)));
+        for (int i = 0; i < 11; i++) engine.move(owner, 61001, p, ENTRY, BigDecimal.ONE);
+        mvc.perform(get(DASHBOARD).with(actor(61001))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.recentMovements.length()").value(10))
+                .andExpect(jsonPath("$.movementCount").value(11))
+                .andExpect(jsonPath("$.byUnit[0].topSales").isEmpty());
+        mvc.perform(get(DASHBOARD).with(actor(61001)).param("from", "2000-01-01").param("to", "2000-01-01"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.movementCount").value(0))
+                .andExpect(jsonPath("$.byUnit").isEmpty())
+                .andExpect(jsonPath("$.withoutMovementsCount").value(1))
+                .andExpect(jsonPath("$.lowStockCount").value(1));
+    }
+
     @Autowired ApprovalService approvals;
     static final String REQUESTS = A + "/approval-requests";
     final SessionIdentity employee = new SessionIdentity(61003L, 61003L, 61001L, "EMPLOYEE", 0,
