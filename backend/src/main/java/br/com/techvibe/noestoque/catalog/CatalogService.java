@@ -110,7 +110,7 @@ class CatalogService {
                 values (?, ?, ?, ?, ?, ?, ?)
                 """, org, body.name().strip(), body.sku().strip(), body.description(), body.categoryId(),
                 unit, body.minimumStock());
-        db.update("insert into stock_balances(product_id, location_id, quantity) values (?, ?, 0)", id, location);
+        db.update("insert into stock_balances(organization_id, product_id, location_id) values (?, ?, ?)", org, id, location);
         return find(org, id);
     }
 
