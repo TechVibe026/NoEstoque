@@ -106,7 +106,10 @@ Implementação versionada e validada localmente por Daniel. Ajustes N01–N03 s
 - Login, logout, três perfis, guards, sincronização entre abas, restauração da sessão, HTTP 401/403 e indisponibilidade da API validados localmente.
 - Recuperação sem SMTP e redefinição sem token validadas. Expiração temporal validada com prazo local de um minuto, HTTP 401 e redirecionamento ao login. Envio real, redefinição completa e PWA instalado permanecem como validações complementares.
 - Lazy Loading nas sete áreas privadas. Bundle inicial de 364,06 kB, abaixo do orçamento de 500 kB.
-- Commits locais: 2c1a127 (Flyway) e c49d0f9 (autenticação).
+- Commits publicados: 2c1a127 (Flyway), c49d0f9 (autenticação), 4edf1dc (validação) e b12c5b7 (aceite).
+- Card #26 marcado como Concluído no Trello. Pendências complementares preservadas.
+- Ambiente local de Daniel: PostgreSQL 17.12, Angular em http://localhost:4200 e backend em http://127.0.0.1:8080.
+- Contas fictícias locais: dono@noestoque.invalid, gerente@noestoque.invalid e funcionario@noestoque.invalid. Senhas não documentadas.
 - Contrato e encaminhamento local em [AUTENTICACAO.md](../engenharia/AUTENTICACAO.md).
 
 ### 2.4. Dashboard

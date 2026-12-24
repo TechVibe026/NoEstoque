@@ -1,6 +1,6 @@
-﻿# NoEstoque — Contexto compartilhado para IAs
+# NoEstoque — Contexto compartilhado para IAs
 
-Versão 0.4 | 10/12/2026 | Proposta de procedimento da equipe
+Versão 0.5 | 23/12/2026 | Proposta de procedimento da equipe
 
 ## 1. Projeto e objetivo
 
@@ -51,6 +51,7 @@ Os documentos de fluxo e navegação anteriores podem apresentar divergências c
 - ../engenharia/REGRAS_DE_NEGOCIO.md
 - ../engenharia/MOTOR_DE_ESTOQUE.md
 - ../engenharia/MODELAGEM_DE_DADOS.md
+- ../engenharia/AUTENTICACAO.md
 - ../engenharia/REFERENCIAS_OPEN_SOURCE.md
 - ../engenharia/GUIA_PESQUISA_E_ADAPTACAO_OPEN_SOURCE.md
 
@@ -94,7 +95,13 @@ Não substituir essas rotinas por comandos manuais equivalentes sem justificativ
 
 Criar commits intermediários em pontos estáveis e validados.
 
-Staging, commits, push, documentação e Trello permanecem manuais.
+Quando Daniel delegar implementações ao Codex, a IA poderá editar código, escrever testes e atualizar documentação. A execução de builds, testes, servidores, staging, commits e push permanece sob controle de Daniel, utilizando os scripts DevEx.
+
+Auditorias devem distinguir falhas comprovadas, riscos e melhorias. Não ampliar critérios de aceite sem alinhamento. Validações complementares podem permanecer registradas separadamente após o cumprimento do escopo original.
+
+Atualizar o Trello conforme evidências e autorização do desenvolvedor.
+
+Durante validações locais, informar os links de acesso e os identificadores das contas de teste, sem registrar senhas.
 
 ## 5. Pesquisa e adaptação open source
 
