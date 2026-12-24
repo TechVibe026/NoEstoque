@@ -1426,3 +1426,46 @@ e-mail. Configuração/validação externa deve permanecer explicitamente penden
   atualizado da V13 para a V14 com 24 testes de integração aprovados.
   Verificados reenvio após resposta perdida simulada no MockMvc, concorrência,
   divergência de conteúdo e ator, atribuição de decisão e rollback das chaves.
+
+
+## 23/12/2026 — #26 Integração da autenticação
+
+- Base develop 3823072. Integrados login, /me, logout, recuperação e redefinição
+  com cookie, CSRF por escrita e proxy local. Ativados guards e menu por perfil.
+- Mantida a matriz de navegação. A V12 concede ao gerente PRODUCT_READ, STOCK_HISTORY,
+  STOCK_COUNT, PROPOSE_CHANGE e APPROVE_CHANGE. Conferir lacunas no #30. Backend e migrations preservados.
+- Testes escritos. Build, execução da suíte, validação manual e aceite de Daniel
+  pendentes. Fluxo de e-mail depende de SMTP, remetente e URL HTTPS da tela.
+
+## 23/12/2026 — #26 Correções após reprovação na auditoria independente
+
+- Invalidação de respostas antigas, consulta compartilhada, bloqueio no prazo
+  local e revalidação na retomada. Eventos entre abas sem dados de identidade.
+- Ajustados guards, erros CSRF/403, proteção de navegação e respostas incertas.
+  Revisadas as concessões do gerente. M07 registrado para João, sem alterar backend.
+- Regressões e testes com serviço real escritos. Pendentes nova auditoria,
+  build, testes e validações de Daniel em navegador, duas abas, PWA e SMTP.
+
+
+## 23/12/2026 — #26 Ajustes após a segunda auditoria
+
+- N01–N03. Área privada preservada e inerte durante bloqueios temporários,
+  descarte por mudança de identidade, suspensão durante logout e troca entre abas
+  nas telas públicas. Regressões de Conferência e autenticação escritas.
+- N04 reservado às integrações operacionais, N05 registrado para manutenção.
+  M07 permanece com João. Nova auditoria, build, testes e validação manual pendentes.
+
+## 23/12/2026 — #26 Validação da integração
+
+- PostgreSQL 17.12 local configurado. V1–V14 aplicadas e revalidadas após reinicialização.
+- Correção da localização do Flyway no perfil dev: 2c1a127.
+- Três contas fictícias locais com hashes BCrypt; nenhuma credencial versionada.
+- Login, logout, perfis, guards, HTTP 200/401/403, sincronização entre abas e recuperação de conexão validados.
+- Recuperação sem SMTP e redefinição sem token validadas.
+- Navegação nas sete páginas após Lazy Loading aprovada.
+- Build: 9,363 s. Testes: 457/457 em 22 arquivos, 28,37 s.
+- Bundle inicial reduzido de 532,84 para 364,06 kB (-31,7%), sem aviso de orçamento.
+- Quatro avisos NG0956 nos testes de descarte por mudança de identidade, sem falhas.
+- Commit frontend: c49d0f9.
+- Pendentes SMTP real, redefinição completa, expiração temporal, PWA instalado, nova auditoria independente e M07 com João. Revisão operacional permanece no #30.
+- Publicação e atualização do Trello pendentes.

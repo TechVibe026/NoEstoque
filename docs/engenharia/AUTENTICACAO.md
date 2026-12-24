@@ -30,12 +30,45 @@ cabeçalho retornado. Após login ou logout, buscar um novo CSRF; o token anteri
 é descartado. Não guardar credenciais ou sessão em localStorage. Um 401 exige
 limpar o estado visual; o servidor continua sendo a autoridade.
 
-O frontend existente permanece demonstrativo e informa indisponibilidade,
-sem simular sucesso. No card #26, substituir esse estado por chamadas reais,
-hidratar `/me`, ativar guards, integrar logout e criar a tela de redefinição.
-O link de recuperação leva o token no fragmento `#token=...`; a futura tela
-deve removê-lo da URL com `history.replaceState` após capturá-lo em memória,
-não incluir recursos de terceiros e enviar o token apenas no JSON do POST.
+## Integração Angular — card #26
+
+A aplicação usa URLs relativas. No servidor de desenvolvimento do Angular,
+`frontend/proxy.conf.json` encaminha `/api/v1/**` para `http://localhost:8080`.
+Usar `http://localhost:4200` com o perfil dev local. Em hospedagem, encaminhar
+a API pela mesma origem HTTPS e entregar a aplicação nas rotas do Angular.
+O proxy de desenvolvimento não acompanha os arquivos publicados.
+
+O interceptor busca um CSRF novo antes de cada escrita. Uma falha nessa etapa
+impede o POST. Um 403 operacional preserva a tela, pois o contrato não indica
+se houve falha de CSRF ou de autorização. Nenhum POST é repetido automaticamente.
+Os formulários bloqueiam a navegação interna durante o envio. O aviso ao fechar
+a aba depende do navegador. Sem confirmação de login ou logout, verificar via
+`/me`. Na recuperação, conferir o e-mail. Na redefinição, tentar a nova senha
+antes de pedir outro link.
+
+A sessão começa desconhecida. Os guards consultam `/me` inclusive ao abrir
+login ou recuperação nessa condição. Consultas simultâneas compartilham a
+requisição. A resposta de login ou de um guard pode acompanhar o redirecionamento
+imediato por `NavigationExtras.info`. Uma geração local descarta respostas
+anteriores à troca de sessão. O 401 de `/me` confirma ausência de sessão.
+Falhas de rede, respostas inválidas ou outras recusas bloqueiam o conteúdo
+e permitem verificar novamente, sem concluir que a sessão expirou.
+
+O prazo local bloqueia a tela até ação do usuário. Não há polling. Ocultar
+a aba privada suspende a apresentação e voltar ao primeiro plano reexecuta
+o guard. Quando disponível, BroadcastChannel transmite só eventos de saída,
+troca ou redefinição. Sem canal, as demais abas dependem da retomada, do prazo
+e das próximas consultas. Revogar um vínculo no servidor só é percebido após
+nova requisição. Cookie real e sincronização entre duas abas validados localmente. PWA instalado permanece pendente.
+
+O login segue LoginRequest (até 72 caracteres), sem restringir credenciais
+existentes pela regra de bytes da redefinição. A fonte externa só é solicitada
+após acesso privado. Nas telas públicas valem as fontes disponíveis no sistema.
+
+Configurar `AUTH_RESET_URL` com a URL HTTPS da rota `/redefinir-senha`.
+O frontend captura `#token=...` em memória e limpa a URL antes do bootstrap,
+sem carregar a fonte externa nessa entrada. Recarregar exige reabrir o link
+do e-mail. Somente o POST de redefinição recebe esse token no corpo JSON.
 
 ## Sessão e autorização
 
@@ -86,6 +119,17 @@ na caixa postal. SMTP e banco não compartilham transação: se SMTP aceitar a
 mensagem e o commit falhar depois, o link será inválido; solicitar outro link.
 Não registrar corpos dessas chamadas, tokens, senhas, cabeçalhos Cookie/CSRF,
 conteúdo de e-mail ou diagnósticos de SMTP com credenciais.
+
+### M07 — revisão de backend pendente com João
+
+Antes da exposição pública, avaliar a possibilidade de inferir a elegibilidade
+de contas. Em AuthService.recover, o transporte é verificado antes da consulta.
+Com SMTP configurado, contas inelegíveis retornam cedo e as elegíveis passam
+pelo envio síncrono. Uma falha em SmtpRecoveryMailSender.send pode produzir
+503 apenas neste último caminho. A diferença de tempo não foi medida.
+Verificar uniformidade de status e latência em ambiente controlado com contas
+de teste e transporte disponível, ausente e falho. Revisar limitação de tentativas.
+A mensagem genérica da interface não resolve diferenças observáveis na API.
 
 ## Configuração externa
 

@@ -1,6 +1,6 @@
 # NoEstoque — Status atual
 
-Atualização: 22/12/2026
+Atualização: 23/12/2026
 Equipe: TechVibe
 Branch de desenvolvimento: develop
 
@@ -33,13 +33,13 @@ O frontend possui sete áreas implementadas no escopo demonstrativo:
 - Conferência e ocorrências.
 - Aprovações.
 - Equipe e permissões.
-- Autenticação.
+- Configurações.
 
 A identidade visual, os tokens, a navegação e os componentes compartilhados estão estabelecidos.
 
 As interfaces foram desenvolvidas incrementalmente, com testes automatizados e validações manuais.
 
-A integração funcional com o backend permanece pendente.
+Autenticação integrada e validada localmente no card #26. Integrações operacionais e validação externa da recuperação permanecem pendentes.
 
 ### 2.1. Identidade visual e responsividade — Card #16
 
@@ -79,42 +79,35 @@ Commit de referência:
 
 - 0af949b.
 
-Pendências:
+No card #26 os guards consultam a sessão na API e o menu usa a matriz existente.
+A V12 concede ao gerente PRODUCT_READ, STOCK_HISTORY, STOCK_COUNT, PROPOSE_CHANGE
+e APPROVE_CHANGE. A V7 não concede STOCK_ENTRY, STOCK_EXIT, TEAM_MANAGE,
+APPROVAL_REPORT ou SETTINGS_MANAGE ao gerente. A V13 reserva DASHBOARD_READ ao dono.
+OrganizationAccess verifica empresa, vínculo, perfil, versão e ação no banco.
+No #30, confrontar PRD e APIs, em especial entradas, saídas e gestão de equipe.
+Equipe e Aprovações ainda usam perfil demonstrativo de dono internamente.
+O servidor decide cada operação. Validar permissões operacionais no card #30.
 
-- Integrar sessão autenticada real.
-- Ativar proteção definitiva das rotas.
-- Integrar menu dinâmico.
-- Validar permissões no servidor.
-- Integrar o contrato de autenticação disponível em `docs/engenharia/AUTENTICACAO.md`.
-- Confirmar permissões operacionais pendentes do PRD (card #08 e respectivos domínios).
+### 2.3. Autenticação — Cards #18 e #26
 
-As rotas demonstrativas permanecem acessíveis.
+Implementação versionada e validada localmente por Daniel. Ajustes N01–N03 submetidos aos testes automatizados; nova auditoria independente e validações externas permanecem pendentes.
 
-### 2.3. Autenticação — Card #18
-
-Implementado:
-
-- Tela de login.
-- Recuperação de senha.
-- Layout público separado.
-- Formulários reativos.
-- Validação de e-mail e campos obrigatórios.
-- Controle de visibilidade da senha.
-- Estados de carregamento.
-- Mensagens padronizadas de erro.
-- Estrutura de confirmação de recuperação.
-
-Pendências:
-
-- Integração com API de autenticação.
-- Identificador definido no backend: e-mail normalizado e senha.
-- Gerenciamento real da sessão.
-- Recuperação efetiva de senha.
-- Redirecionamento por perfil.
-
-Nenhuma autenticação ou recuperação bem-sucedida é simulada.
-
-Nenhuma credencial é armazenada pela demonstração.
+- Login, recuperação e redefinição com formulários reativos e Feedback.
+- Cookie do servidor, CSRF por escrita, restauração por /me, expiração e logout.
+- Dono inicia em Visão geral. Gerente e funcionário iniciam em Produtos.
+- Link temporário removido da URL antes do Angular. Sem persistência de credenciais.
+- Respostas antigas descartadas, /me compartilhado, retomada do PWA e invalidação entre abas. Sem consultas periódicas.
+- Regressões de concorrência, falhas e navegação executadas na suíte de 457 testes aprovados.
+- N01–N03. Preservar o formulário oculto e inerte durante bloqueio temporário. Descartar ao encerrar sessão ou mudar usuário, empresa, vínculo ou perfil. Revalidar na retomada após saída inconclusiva e reconciliar troca entre abas nas telas de visitante.
+- N04 — requisito das próximas integrações operacionais. Verificar a geração também nas respostas de sucesso antes de atualizar telas, serviços ou caches. Invalidar dados compartilhados ao trocar identidade ou empresa.
+- N05 — observação de manutenção. Manter explícitas as transições entre bloqueio, revalidação e encerramento. Rever o acoplamento de serviço, guards e layout antes de acrescentar estados.
+- M07 para João antes de exposição pública. Avaliar uniformidade de status e tempo na recuperação e limitação de tentativas. Ver AUTENTICACAO.md.
+- Build e 457/457 testes aprovados em 22 arquivos.
+- Login, logout, três perfis, guards, sincronização entre abas, restauração da sessão, HTTP 401/403 e indisponibilidade da API validados localmente.
+- Recuperação sem SMTP e redefinição sem token validadas. Envio real, redefinição completa, expiração temporal e PWA instalado ainda pendentes.
+- Lazy Loading nas sete áreas privadas. Bundle inicial de 364,06 kB, abaixo do orçamento de 500 kB.
+- Commits locais: 2c1a127 (Flyway) e c49d0f9 (autenticação).
+- Contrato e encaminhamento local em [AUTENTICACAO.md](../engenharia/AUTENTICACAO.md).
 
 ### 2.4. Dashboard
 
@@ -295,7 +288,7 @@ Validação da entrega:
 
 Pendências:
 
-- Sessão autenticada real.
+- Validar a integração de Equipe com a sessão do #26.
 - Contratos da API de equipe.
 - Envio e gerenciamento de convites.
 - Persistência das alterações de acesso.
@@ -828,7 +821,7 @@ Compreender, adaptar, respeitar licenças e validar.
 
 ## 9. Validação consolidada do frontend
 
-Última validação automatizada: 13/12/2026, repetida nesta sessão com 413/413 testes e build aprovados. Os tempos abaixo são registros da entrega de 10/12/2026.
+Última validação em 23/12/2026: build aprovado em 9,363 s e 457/457 testes aprovados em 22 arquivos (28,37 s). Base anterior: 413 testes. Os tempos abaixo são registros da entrega de 10/12/2026.
 
 Comando:
 
@@ -938,7 +931,7 @@ Card #24 alinhado com João, implementado e validado no escopo demonstrativo.
 
 ### Backend e integração
 
-- Integrar o contrato de autenticação documentado; completar autorização por operação no card #08.
+- Concluir validações externas do #26 e manter a revisão operacional para o #30.
 - Resolver lacunas de isolamento entre empresas.
 - Alinhar modelagem e regras de negócio.
 - Integrar catálogo persistente.
@@ -957,12 +950,11 @@ Card #07: implementação de backend disponível localmente em develop: sessão,
 login, vínculo, `/auth/me`, expiração, logout, recuperação e redefinição.
 Contrato e configuração em [AUTENTICACAO.md](../engenharia/AUTENTICACAO.md).
 
-Cards #15–#25 permanecem no estado demonstrativo já entregue pelo Daniel;
-integração real de autenticação/telas é o card #26. Nenhum sucesso remoto foi simulado.
-Gerenciamento de empresas/membros e permissões operacionais continua no card #08.
+Card #26 implementado em c49d0f9, com build, testes e validações locais aprovados nos cenários executados. Aceite integral condicionado às pendências registradas.
+As áreas operacionais continuam demonstrativas atrás dos guards.
 
 Pendências externas: configurar SMTP, remetente e URL HTTPS da tela de redefinição,
-validar entrega em caixa postal e integrar frontend. Sem configuração de e-mail,
+validar entrega em caixa postal e fluxo no frontend. Sem configuração de e-mail,
 recuperação retorna 503. Contas reais não são criadas por seeds de demonstração.
 
 O quadro compartilhado `https://trello.com/b/APnLOWO2/noestoque-copia` não ficou
@@ -983,8 +975,8 @@ permissão no banco. Cada consulta de negócio deve também filtrar pela empresa
 - GET e POST em /api/v1/organizations/{id}/members listam vínculos e criam funcionário com name e email (dono).
 - DELETE em /api/v1/organizations/{id}/members/{memberId} desativa somente funcionário (dono).
 - Escritas exigem CSRF. O primeiro acesso usa a recuperação de senha do #07 com SMTP configurado. Não há convite automático nem associação a contas existentes.
-- APPROVE_CHANGE é uma regra para o futuro serviço de aprovações. O funcionário pode propor e não pode decidir.
-- MANAGER continua reconhecido na autenticação, sem concessões novas até alinhamento. Cadastro e edição de produtos pelo funcionário seguem bloqueados enquanto em revisão.
+- A V12 também concede APPROVE_CHANGE ao gerente. O funcionário pode propor e não pode decidir.
+- A V7 não adicionou permissões para MANAGER. As cinco concessões posteriores da V12 constam na seção 2.2. Cadastro e edição de produtos pelo funcionário seguem bloqueados enquanto em revisão.
 
 ## 15/12/2026 — #09 Catálogo de produtos
 
