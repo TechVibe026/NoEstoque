@@ -1469,3 +1469,9 @@ e-mail. Configuração/validação externa deve permanecer explicitamente penden
 - Commit frontend: c49d0f9.
 - Pendentes SMTP real, redefinição completa, expiração temporal, PWA instalado, nova auditoria independente e M07 com João. Revisão operacional permanece no #30.
 - Publicação e atualização do Trello pendentes.
+
+## 23/12/2026 — Aceite do card #26
+
+- Expiração real validada com sessão de um minuto, HTTP 401 e redirecionamento ao login.
+- Critérios originais do card aprovados por Daniel.
+- SMTP, PWA e auditoria complementar permanecem registrados, sem ampliar o escopo original do card.

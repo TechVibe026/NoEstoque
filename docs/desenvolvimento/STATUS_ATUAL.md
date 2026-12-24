@@ -104,7 +104,7 @@ Implementação versionada e validada localmente por Daniel. Ajustes N01–N03 s
 - M07 para João antes de exposição pública. Avaliar uniformidade de status e tempo na recuperação e limitação de tentativas. Ver AUTENTICACAO.md.
 - Build e 457/457 testes aprovados em 22 arquivos.
 - Login, logout, três perfis, guards, sincronização entre abas, restauração da sessão, HTTP 401/403 e indisponibilidade da API validados localmente.
-- Recuperação sem SMTP e redefinição sem token validadas. Envio real, redefinição completa, expiração temporal e PWA instalado ainda pendentes.
+- Recuperação sem SMTP e redefinição sem token validadas. Expiração temporal validada com prazo local de um minuto, HTTP 401 e redirecionamento ao login. Envio real, redefinição completa e PWA instalado permanecem como validações complementares.
 - Lazy Loading nas sete áreas privadas. Bundle inicial de 364,06 kB, abaixo do orçamento de 500 kB.
 - Commits locais: 2c1a127 (Flyway) e c49d0f9 (autenticação).
 - Contrato e encaminhamento local em [AUTENTICACAO.md](../engenharia/AUTENTICACAO.md).
@@ -950,7 +950,7 @@ Card #07: implementação de backend disponível localmente em develop: sessão,
 login, vínculo, `/auth/me`, expiração, logout, recuperação e redefinição.
 Contrato e configuração em [AUTENTICACAO.md](../engenharia/AUTENTICACAO.md).
 
-Card #26 implementado em c49d0f9, com build, testes e validações locais aprovados nos cenários executados. Aceite integral condicionado às pendências registradas.
+Card #26 implementado em c49d0f9, com build, testes e validações locais aprovados nos cenários executados. Critérios originais de aceite do card #26 aprovados por Daniel. Pendências complementares registradas separadamente.
 As áreas operacionais continuam demonstrativas atrás dos guards.
 
 Pendências externas: configurar SMTP, remetente e URL HTTPS da tela de redefinição,
