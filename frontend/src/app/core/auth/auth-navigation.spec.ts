@@ -1,10 +1,11 @@
+import { HttpErrorResponse, HttpResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { of, throwError } from 'rxjs';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { Sessao } from './auth.models';
-import { AuthService } from './auth.service';
 import { protegerArea } from './auth.guard';
 import { sessaoEstaValida } from './session.utils';
 
@@ -41,13 +42,12 @@ describe('Navegacao protegida', () => {
             component: PaginaTeste,
           },
         ]),
-        {
-          provide: AuthService,
-          useValue: {
-            obterSessaoValida: () =>
-              sessaoEstaValida(sessao) ? sessao : null,
-          },
-        },
+        provideHttpClient(withInterceptors([(req) => {
+          if (req.url !== '/api/v1/auth/me') throw new Error('Requisição inesperada');
+          return sessao && sessaoEstaValida(sessao)
+            ? of(new HttpResponse({ body: sessao }))
+            : throwError(() => new HttpErrorResponse({ status: 401 }));
+        }])),
       ],
     });
   });
@@ -60,6 +60,8 @@ describe('Navegacao protegida', () => {
 
   it('bloqueia acesso direto sem permissao', async () => {
     sessao = {
+      empresaId: 'empresa',
+      membroId: 'membro',
       usuarioId: 'teste',
       perfil: 'funcionario',
       expiraEm: Date.now() + 60000,
@@ -73,6 +75,8 @@ describe('Navegacao protegida', () => {
 
   it('permite acesso direto autorizado', async () => {
     sessao = {
+      empresaId: 'empresa',
+      membroId: 'membro',
       usuarioId: 'teste',
       perfil: 'gerente',
       expiraEm: Date.now() + 60000,
@@ -86,6 +90,8 @@ describe('Navegacao protegida', () => {
 
   it('redireciona sessao expirada ao login', async () => {
     sessao = {
+      empresaId: 'empresa',
+      membroId: 'membro',
       usuarioId: 'teste',
       perfil: 'dono',
       expiraEm: Date.now() - 1000,

@@ -11,6 +11,8 @@ export type Area =
 
 export interface Sessao {
   readonly usuarioId: string;
+  readonly empresaId: string;
+  readonly membroId: string;
   readonly perfil: Perfil;
   readonly expiraEm: number;
 }

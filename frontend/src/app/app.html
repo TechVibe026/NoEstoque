@@ -1,8 +1,21 @@
-@if (layoutPublico()) {
-  <router-outlet />
-} @else {
+@if (saindo()) {
+  <app-feedback tipo="carregando" titulo="Saindo…" />
+} @else if (verificando()) {
+  <app-feedback tipo="carregando" titulo="Verificando sessão…" />
+} @else if (bloqueio()) {
+  <app-feedback tipo="aviso" [titulo]="bloqueio()" textoAcao="Verificar sessão" (acao)="verificar()" />
+} @else if (!layoutPublico() && !auth.sessao()) {
+  <app-feedback tipo="carregando" titulo="Verificando sessão…" />
+}
 
-<div class="app-layout">
+@if (layoutPublico()) {
+  <div [style.display]="bloqueio() || verificando() ? 'none' : null">
+    <router-outlet />
+  </div>
+} @else {
+@for (chave of auth.contextoPrivado(); track chave) {
+<div class="app-layout" [style.display]="ocultarPrivado() ? 'none' : null"
+     [attr.inert]="ocultarPrivado() ? '' : null">
 
   <aside
     class="sidebar"
@@ -12,7 +25,7 @@
     <div class="sidebar-header">
       <a
         class="sidebar-logo"
-        routerLink="/produtos"
+        [routerLink]="saindo() ? null : inicio()"
         (click)="fecharMenu()"
       >
         <span class="sidebar-logo-mark" aria-hidden="true">
@@ -76,105 +89,77 @@
       class="sidebar-nav"
       aria-label="Navegação principal"
     >
-      <a
-        routerLink="/dashboard"
-        routerLinkActive="active"
-        ariaCurrentWhenActive="page"
-        (click)="fecharMenu()"
-      >
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <rect x="3" y="3" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.7" />
-          <rect x="14" y="3" width="7" height="5" rx="1.5" stroke="currentColor" stroke-width="1.7" />
-          <rect x="14" y="11" width="7" height="10" rx="1.5" stroke="currentColor" stroke-width="1.7" />
-          <rect x="3" y="14" width="8" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7" />
-        </svg>
-        <span>Visão geral</span>
-      </a>
-
-      <a
-        routerLink="/produtos"
-        routerLinkActive="active"
-        ariaCurrentWhenActive="page"
-        (click)="fecharMenu()"
-      >
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="m3 7 9-4 9 4-9 4-9-4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
-          <path d="M3 7v10l9 4 9-4V7M12 11v10" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
-        </svg>
-        <span>Produtos</span>
-      </a>
-
-      <a
-        routerLink="/movimentacoes"
-        routerLinkActive="active"
-        ariaCurrentWhenActive="page"
-        (click)="fecharMenu()"
-      >
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M7 7h13l-3-3M20 7l-3 3M17 17H4l3 3M4 17l3-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-        <span>Movimentações</span>
-      </a>
-
-      <a
-        routerLink="/conferencia"
-        routerLinkActive="active"
-        ariaCurrentWhenActive="page"
-        (click)="fecharMenu()"
-      >
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M9 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-4" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
-          <rect x="9" y="2" width="6" height="4" rx="1.5" stroke="currentColor" stroke-width="1.7" />
-          <path d="m8 13 2.5 2.5L16 10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-        <span>Conferência</span>
-      </a>
-
-      <a
-        routerLink="/aprovacoes"
-        routerLinkActive="active"
-        ariaCurrentWhenActive="page"
-        (click)="fecharMenu()"
-      >
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7" />
-          <path d="m8 12 2.5 2.5L16 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-        <span>Aprovações</span>
-      </a>
-
-      <a
-        routerLink="/equipe"
-        routerLinkActive="active"
-        ariaCurrentWhenActive="page"
-        (click)="fecharMenu()"
-      >
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <circle cx="9" cy="8" r="3.5" stroke="currentColor" stroke-width="1.7" />
-          <path d="M2.5 20v-2a6.5 6.5 0 0 1 13 0v2M16 5a3.5 3.5 0 0 1 0 6.8M18 14a5 5 0 0 1 3.5 4.8V20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
-        </svg>
-        <span>Equipe</span>
-      </a>
-
-      <a
-        routerLink="/personalizacao"
-        routerLinkActive="active"
-        ariaCurrentWhenActive="page"
-        (click)="fecharMenu()"
-      >
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
-          <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="1.7" />
-        </svg>
-        <span>Configurações</span>
-      </a>
+      @for (item of menu(); track item.area) {
+        <a [routerLink]="saindo() ? null : item.rota" routerLinkActive="active"
+           ariaCurrentWhenActive="page" (click)="fecharMenu()">
+          @switch (item.area) {
+            @case ('dashboard') {
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3" y="3" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.7" />
+                <rect x="14" y="3" width="7" height="5" rx="1.5" stroke="currentColor" stroke-width="1.7" />
+                <rect x="14" y="11" width="7" height="10" rx="1.5" stroke="currentColor" stroke-width="1.7" />
+                <rect x="3" y="14" width="8" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7" />
+              </svg>
+            }
+            @case ('produtos') {
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="m3 7 9-4 9 4-9 4-9-4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+                <path d="M3 7v10l9 4 9-4V7M12 11v10" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+              </svg>
+            }
+            @case ('movimentacoes') {
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M7 7h13l-3-3M20 7l-3 3M17 17H4l3 3M4 17l3-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            }
+            @case ('conferencia') {
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M9 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-4" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+                <rect x="9" y="2" width="6" height="4" rx="1.5" stroke="currentColor" stroke-width="1.7" />
+                <path d="m8 13 2.5 2.5L16 10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            }
+            @case ('aprovacoes') {
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7" />
+                <path d="m8 12 2.5 2.5L16 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            }
+            @case ('equipe') {
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="9" cy="8" r="3.5" stroke="currentColor" stroke-width="1.7" />
+                <path d="M2.5 20v-2a6.5 6.5 0 0 1 13 0v2M16 5a3.5 3.5 0 0 1 0 6.8M18 14a5 5 0 0 1 3.5 4.8V20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              </svg>
+            }
+            @case ('personalizacao') {
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="1.7" />
+              </svg>
+            }
+          }
+          <span>{{ item.titulo }}</span>
+        </a>
+      }
+      <button type="button" class="sair" (click)="sair()" [disabled]="saindo()">
+        {{ saindo() ? 'Saindo…' : 'Sair' }}
+      </button>
     </nav>
       </div>
     </div>
   </aside>
 
   <main class="main-content">
+    @if (auth.recusa()) {
+      <app-feedback tipo="aviso" titulo="O servidor recusou a solicitação."
+        mensagem="Confira o acesso e a verificação de segurança antes de tentar novamente."
+        textoAcao="Fechar" (acao)="auth.recusa.set(false)" />
+    }
+    @if (erroSaida()) {
+      <app-feedback tipo="erro" titulo="Saída não confirmada" [mensagem]="erroSaida()" />
+    }
     <router-outlet />
   </main>
 </div>
+}
 }

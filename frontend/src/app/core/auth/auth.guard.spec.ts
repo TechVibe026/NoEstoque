@@ -1,8 +1,10 @@
+import { HttpErrorResponse, HttpResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { firstValueFrom, of, throwError } from 'rxjs';
+import { sessaoEstaValida } from './session.utils';
 import { TestBed } from '@angular/core/testing';
 import {
-  ActivatedRouteSnapshot,
+  RedirectCommand,
   Router,
-  RouterStateSnapshot,
   provideRouter,
 } from '@angular/router';
 
@@ -78,81 +80,81 @@ describe('Guard de autenticacao', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        {
-          provide: AuthService,
-          useValue: {
-            obterSessaoValida: () => sessao,
-          },
-        },
+        provideHttpClient(withInterceptors([(req) => {
+          if (req.url !== '/api/v1/auth/me') throw new Error('Requisição inesperada');
+          return sessao && sessaoEstaValida(sessao)
+            ? of(new HttpResponse({ body: sessao }))
+            : throwError(() => new HttpErrorResponse({ status: 401 }));
+        }])),
       ],
     });
   });
 
   function executarGuard(area: Area) {
     return TestBed.runInInjectionContext(() =>
-      protegerArea(area)(
-        {} as ActivatedRouteSnapshot,
-        {} as RouterStateSnapshot,
-      ),
+      firstValueFrom(protegerArea(area)()),
     );
   }
 
   function autenticar(perfil: Perfil): void {
     sessao = {
+      empresaId: 'empresa',
+      membroId: 'membro',
       usuarioId: 'usuario-teste',
       perfil,
       expiraEm: Date.now() + 60000,
     };
   }
 
-  it('redireciona usuario sem sessao ao login', () => {
+  it('redireciona usuario sem sessao ao login', async () => {
     const router = TestBed.inject(Router);
 
-    expect(executarGuard('produtos'))
+    expect(await executarGuard('produtos'))
       .toEqual(router.createUrlTree(['/login']));
   });
 
-  it('permite acesso do dono ao dashboard', () => {
+  it('permite acesso do dono ao dashboard', async () => {
     autenticar('dono');
-    expect(executarGuard('dashboard')).toBe(true);
+    expect(await executarGuard('dashboard')).toBe(true);
   });
 
-  it('permite acesso do gerente a equipe', () => {
+  it('permite acesso do gerente a equipe', async () => {
     autenticar('gerente');
-    expect(executarGuard('equipe')).toBe(true);
+    expect(await executarGuard('equipe')).toBe(true);
   });
 
-  it('bloqueia configuracoes para gerente', () => {
+  it('bloqueia configuracoes para gerente', async () => {
     autenticar('gerente');
 
     const router = TestBed.inject(Router);
 
-    expect(executarGuard('personalizacao'))
+    const resultado = await executarGuard('personalizacao');
+    expect(resultado instanceof RedirectCommand && resultado.redirectTo)
       .toEqual(router.createUrlTree(['/acesso-negado']));
   });
 
-  it('permite consulta de produtos ao funcionario', () => {
+  it('permite consulta de produtos ao funcionario', async () => {
     autenticar('funcionario');
-    expect(executarGuard('produtos')).toBe(true);
+    expect(await executarGuard('produtos')).toBe(true);
   });
 
-  it('bloqueia aprovacoes para funcionario', () => {
+  it('bloqueia aprovacoes para funcionario', async () => {
     autenticar('funcionario');
 
     const router = TestBed.inject(Router);
 
-    expect(executarGuard('aprovacoes'))
+    const resultado = await executarGuard('aprovacoes');
+    expect(resultado instanceof RedirectCommand && resultado.redirectTo)
       .toEqual(router.createUrlTree(['/acesso-negado']));
   });
 });
 
 describe('AuthService', () => {
   it('inicia sem sessao autenticada', () => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideRouter([])] });
 
     const auth = TestBed.inject(AuthService);
 
     expect(auth.sessao()).toBeNull();
-    expect(auth.obterSessaoValida()).toBeNull();
   });
 });

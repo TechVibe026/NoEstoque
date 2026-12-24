@@ -5,6 +5,8 @@ describe('Validade da sessao', () => {
   const agora = 1000000;
 
   const sessao: Sessao = {
+    empresaId: 'empresa',
+    membroId: 'membro',
     usuarioId: 'usuario-teste',
     perfil: 'dono',
     expiraEm: agora + 60000,

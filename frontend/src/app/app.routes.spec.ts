@@ -1,17 +1,42 @@
+import { HttpErrorResponse, HttpResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { of, throwError } from 'rxjs';
+import { Sessao } from './core/auth/auth.models';
+import { AuthService } from './core/auth/auth.service';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from './app.routes';
 
 describe('Navegacao do NoEstoque', () => {
+  let sessao: Sessao | null;
+  let consultas: number;
+
   beforeEach(() => {
+    consultas = 0;
+    sessao = { usuarioId: 'u', empresaId: 'e', membroId: 'm', perfil: 'dono', expiraEm: Date.now() + 60000 };
     TestBed.configureTestingModule({
-      providers: [provideRouter(routes)],
+      providers: [
+        provideRouter(routes),
+        provideHttpClient(withInterceptors([(req) => {
+          if (req.url !== '/api/v1/auth/me') throw new Error('Requisição inesperada');
+          consultas++;
+          return sessao
+            ? of(new HttpResponse({ body: sessao }))
+            : throwError(() => new HttpErrorResponse({ status: 401 }));
+        }])),
+      ],
     });
+  });
+
+  it('mostra orientação para link ausente', async () => {
+    const harness = await RouterTestingHarness.create('/redefinir-senha');
+    expect(harness.routeNativeElement?.textContent).toContain('Link inválido');
+    expect(harness.routeNativeElement?.querySelector('form')).toBeNull();
   });
 
   it('redireciona a raiz para o dashboard', async () => {
     await RouterTestingHarness.create('/');
+    expect(consultas).toBe(1);
 
     expect(TestBed.inject(Router).url).toBe('/dashboard');
   });
@@ -163,7 +188,16 @@ describe('Navegacao do NoEstoque', () => {
     expect(TestBed.inject(Router).url).toBe('/dashboard');
   });
 
+  it.each(['/login', '/recuperar-senha', '/equipe'])('valida uma vez ao abrir %s', async (url) => {
+    sessao = { ...sessao!, perfil: 'funcionario' };
+    await RouterTestingHarness.create(url);
+    expect(consultas).toBe(1);
+    expect(TestBed.inject(AuthService).sessao()).toEqual(sessao);
+    expect(TestBed.inject(Router).url).toBe(url === '/equipe' ? '/acesso-negado' : '/produtos');
+  });
+
   it('deve abrir a tela de login', async () => {
+    sessao = null;
     const harness = await RouterTestingHarness.create('/login');
 
     expect(TestBed.inject(Router).url).toBe('/login');
@@ -173,6 +207,7 @@ describe('Navegacao do NoEstoque', () => {
   });
 
   it('deve abrir a tela de recuperacao de senha', async () => {
+    sessao = null;
     const harness = await RouterTestingHarness.create(
       '/recuperar-senha',
     );

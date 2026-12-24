@@ -35,7 +35,53 @@
 
   <section class="auth-area">
     <div class="auth-conteudo">
-      @if (modoRecuperacao) {
+      @if (modoRedefinicao) {
+        <header class="auth-header">
+          <span class="auth-eyebrow">Recuperação de acesso</span>
+          <h1>Redefinir senha</h1>
+        </header>
+        @if (solicitacaoConfirmada) {
+          <app-feedback tipo="sucesso" titulo="Senha redefinida" mensagem="Entre com sua nova senha." />
+        } @else {
+          @if (linkInvalido) {
+            <app-feedback tipo="erro" titulo="Link inválido" mensagem="Abra o link do e-mail ou solicite outro." />
+          } @else {
+            <form class="auth-formulario" [formGroup]="formularioRedefinicao"
+                  (ngSubmit)="redefinirSenha()" novalidate>
+              @let senha = formularioRedefinicao.controls.senha;
+              @let confirmacao = formularioRedefinicao.controls.confirmacao;
+              <div class="auth-campo">
+                <label for="nova-senha">Nova senha</label>
+                <input id="nova-senha" type="password" formControlName="senha"
+                       autocomplete="new-password" required aria-describedby="regra"
+                       [attr.aria-invalid]="senha.touched && senha.invalid" />
+                <span id="regra" [class.auth-erro]="senha.touched && senha.invalid">
+                  Use de 12 a 72 caracteres, até 72 bytes em UTF-8. Acentos podem ocupar mais de um byte.
+                </span>
+              </div>
+              <div class="auth-campo">
+                <label for="confirmacao">Confirme a nova senha</label>
+                <input id="confirmacao" type="password" formControlName="confirmacao"
+                       autocomplete="new-password" required aria-describedby="diferentes"
+                       [attr.aria-invalid]="confirmacao.touched && (confirmacao.invalid || formularioRedefinicao.hasError('diferentes'))" />
+                <div id="diferentes" aria-live="polite">
+                  @if (confirmacao.touched && (confirmacao.invalid || formularioRedefinicao.hasError('diferentes'))) {
+                    <span class="auth-erro">Confirme a mesma senha nos dois campos.</span>
+                  }
+                </div>
+              </div>
+              @if (mensagemErro) {
+                <app-feedback tipo="erro" titulo="Senha não confirmada" [mensagem]="mensagemErro" />
+              }
+              <button class="auth-botao" type="submit" [disabled]="carregando()">
+                {{ carregando() ? 'Salvando…' : 'Salvar nova senha' }}
+              </button>
+            </form>
+          }
+          <p><a class="auth-link" [routerLink]="carregando() ? null : '/recuperar-senha'" [attr.aria-disabled]="carregando()">Solicitar outro link</a></p>
+        }
+        <a class="auth-link" [routerLink]="carregando() ? null : '/login'" [attr.aria-disabled]="carregando()">Voltar para o login</a>
+      } @else if (modoRecuperacao) {
         @if (solicitacaoConfirmada) {
           <div class="auth-confirmacao" role="status">
             <h1>Solicitação recebida</h1>
@@ -45,7 +91,7 @@
               você receberá as instruções de recuperação.
             </p>
 
-            <a class="auth-link" routerLink="/login">
+            <a class="auth-link" [routerLink]="carregando() ? null : '/login'" [attr.aria-disabled]="carregando()">
               Voltar para o login
             </a>
           </div>
@@ -65,7 +111,7 @@
             class="auth-formulario"
             [formGroup]="formularioRecuperacao"
             (ngSubmit)="recuperarSenha()"
-            novalidate
+            [attr.aria-busy]="carregando()" novalidate
           >
             <div class="auth-campo">
               <label for="recuperacao-email">E-mail</label>
@@ -113,7 +159,7 @@
               {{ carregando() ? 'Enviando...' : 'Recuperar senha' }}
             </button>
 
-            <a class="auth-link" routerLink="/login">
+            <a class="auth-link" [routerLink]="carregando() ? null : '/login'" [attr.aria-disabled]="carregando()">
               Voltar para o login
             </a>
           </form>
@@ -197,15 +243,23 @@
                 formularioLogin.controls.senha.invalid
               ) {
                 <span class="auth-erro">
-                  Informe sua senha.
+                  Informe sua senha de até 72 caracteres.
                 </span>
               }
             </div>
           </div>
 
+          @if (!mensagemErro && !carregando()) {
+            @switch (aviso) {
+              @case ('expirada') { <app-feedback tipo="aviso" titulo="Sessão expirada. Entre novamente." /> }
+              @case ('negado') { <app-feedback tipo="acesso-negado" titulo="Acesso negado" /> }
+              @case ('indisponivel') { <app-feedback tipo="erro" titulo="Não foi possível consultar sua sessão. Tente novamente." /> }
+            }
+          }
+
           <a
             class="auth-link auth-link-recuperacao"
-            routerLink="/recuperar-senha"
+            [routerLink]="carregando() ? null : '/recuperar-senha'" [attr.aria-disabled]="carregando()"
           >
             Esqueci minha senha
           </a>
@@ -229,10 +283,6 @@
         </form>
       }
 
-      <p class="auth-aviso">
-        Interface de demonstração. A autenticação real
-        ainda não está disponível.
-      </p>
     </div>
   </section>
 </main>
